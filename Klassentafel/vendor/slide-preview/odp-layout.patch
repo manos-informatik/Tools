@@ -1,0 +1,70 @@
+--- a/dist/parsers/odf/odp.js
++++ b/dist/parsers/odf/odp.js
+@@ -112,8 +112,8 @@
+         ...(reader.formatVersion !== undefined ? { formatVersion: reader.formatVersion } : {}),
+     };
+     const diagnostics = collector.list();
+-    // A presentation with no slide at all still renders: the model's renderer always shows one surface.
+-    const slides = reader.slides.length ? reader.slides : [{ title, paragraphs: [], ...reader.slideSize() }];
++    if (!reader.slides.length) throw new PreviewError("No readable slides.", "invalid-file");
++    const slides = reader.slides;
+     const model = {
+         kind: "presentation", title, slides, source,
+         ...(diagnostics.length ? { diagnostics } : {}),
+@@ -272,7 +272,10 @@
+         }
+         const name = attr(element, DRAW, "name");
+         const style = attr(element, DRAW, "style-name");
+-        this.#page = { ...(name !== undefined ? { name } : {}), ...(style !== undefined ? { style } : {}), elements: [], dropped: 0 };
++        const masters = nsFirst(this.#stylesRoot(), OFFICE, "master-styles");
++        const masterName = attr(element, DRAW, "master-page-name");
++        const master = masters && nsChildren(masters, STYLE, "master-page").find(node => nsAttr(node, STYLE, "name") === masterName);
++        this.#page = { master, ...(name !== undefined ? { name } : {}), ...(style !== undefined ? { style } : {}), elements: [], dropped: 0 };
+     }
+     #finishPage() {
+         this.#pageDepth = undefined;
+@@ -286,8 +289,8 @@
+         const slide = {
+             title: this.budget.text(page.title ?? page.name ?? ""),
+             paragraphs: [],
+-            ...this.slideSize(),
+-            ...(this.#background(page.style) ?? {}),
++            ...this.slideSize(nsAttr(page.master, STYLE, "page-layout-name")),
++            ...(this.#background(page.style) ?? this.#background(nsAttr(page.master, DRAW, "style-name")) ?? {}),
+             ...(page.elements.length ? { elements: page.elements } : {}),
+         };
+         this.slides.push(slide);
+@@ -705,11 +708,11 @@
+         return { uri: OFFICE, local: "document-styles", qname: "document-styles", attributes: [], children, namespaces: children[0].namespaces };
+     }
+     /**
+-     * The slide surface, in EMU: the size of the first page layout the styles declare, which is what a
+-     * presentation with one slide size writes. Anything not stated falls back to the ODF default.
++     * The slide surface in EMU, taken from the master page layout. Without a layout name,
++     * use the first declared layout. Missing dimensions fall back to the ODF default.
+      */
+-    slideSize() {
+-        const layout = firstPageLayout(this.#stylesRoot());
++    slideSize(layoutName) {
++        const layout = firstPageLayout(this.#stylesRoot(), layoutName);
+         const side = (name, fallback) => {
+             const points = lengthToPoints(nsAttr(layout, FO, name));
+             return points !== undefined && points > 0 ? Math.min(points, MAX_SLIDE_POINTS) : fallback;
+@@ -804,14 +807,15 @@
+     const text = child.children.filter((part) => typeof part === "string").join("").trim();
+     return text || undefined;
+ }
+-/** The first style:page-layout-properties in a styles stream: a presentation's slide size. */
+-function firstPageLayout(stylesRoot) {
++/** The page layout selected by the slide master, or the first layout if no name is given. */
++function firstPageLayout(stylesRoot, layoutName) {
+     if (!stylesRoot)
+         return undefined;
+     for (const parent of [nsFirst(stylesRoot, OFFICE, "automatic-styles"), nsFirst(stylesRoot, OFFICE, "styles")]) {
+         if (!parent)
+             continue;
+         for (const layout of nsChildren(parent, STYLE, "page-layout")) {
++            if (layoutName && nsAttr(layout, STYLE, "name") !== layoutName) continue;
+             const properties = nsFirst(layout, STYLE, "page-layout-properties");
+             if (properties)
+                 return properties;
