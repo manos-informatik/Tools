@@ -75,7 +75,7 @@
   function showSlideDrawing(presentation, index) {
     const slide = presentation.slides[index];
     const drawing = presentation.drawings[index] ??= DrawingBoard.createScene();
-    DrawingBoard.show(paper, byId("slideTools"), drawing, slide.width / slide.height);
+    DrawingBoard.show(paper, byId("slideTools"), drawing, slide.width / slide.height, presentation.navigation);
   }
 
   function slideContent(slide) {
@@ -236,7 +236,10 @@
     try {
       const slides = await readSlides(file, format, request.signal);
       if (request.signal.aborted || !dialog.open) return;
-      const loaded = { slides, drawings: [], withTasks: tasksChoice.checked };
+      const loaded = {
+        slides, drawings: [], withTasks: tasksChoice.checked,
+        navigation: { tool: "present", turnPage }
+      };
       displaySlide(loaded, 0);
       deck = loaded;
       expanded = false;

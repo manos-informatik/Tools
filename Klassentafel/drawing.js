@@ -15,7 +15,10 @@ const DrawingBoard = (() => {
     ["Grün", "#218344"], ["Gelb", "#ffd52a"], ["Violett", "#8d42bf"]
   ];
   const colors = [presets[0][1], presets[2][1], presets[3][1]];
-  const toolButtons = { pen: byId("slidePen"), marker: byId("slideMarker"), eraser: byId("slideEraser") };
+  const toolButtons = {
+    present: byId("slidePresent"), pen: byId("slidePen"),
+    marker: byId("slideMarker"), eraser: byId("slideEraser")
+  };
   const undo = byId("inkUndo");
   const redo = byId("inkRedo");
   const fix = byId("fixPaste");
@@ -23,7 +26,8 @@ const DrawingBoard = (() => {
   const removeImage = byId("removeBoardImage");
   const imageDetails = new WeakMap();
   let activeColor = 0;
-  let tool = "pen";
+  const whiteboardTools = { tool: "pen" };
+  let controls = whiteboardTools;
   let scene = null;
   let gesture = null;
   let placing = null;
@@ -33,7 +37,7 @@ const DrawingBoard = (() => {
     return { layer: svg("g"), undo: [], redo: [], nextImage: 1 };
   }
 
-  function show(paper, toolbar, nextScene, ratio) {
+  function show(paper, toolbar, nextScene, ratio, nextControls = whiteboardTools) {
     if (scene !== nextScene) {
       finishPlacement();
       finishGesture();
@@ -43,6 +47,8 @@ const DrawingBoard = (() => {
       paper.append(ink);
       toolbar.append(tools);
       tools.hidden = false;
+      controls = nextControls;
+      renderTools();
       updateHistory();
     }
     ink.setAttribute("viewBox", `0 0 1000 ${1000 / ratio}`);
@@ -54,6 +60,7 @@ const DrawingBoard = (() => {
     finishGesture();
     palette.hidePopover();
     scene = null;
+    controls = whiteboardTools;
     ink.replaceChildren();
     ink.remove();
     tools.hidden = true;
@@ -176,7 +183,14 @@ const DrawingBoard = (() => {
   function chooseTool(nextTool) {
     finishPlacement();
     finishGesture();
-    tool = nextTool;
+    controls.tool = nextTool;
+    renderTools();
+  }
+
+  function renderTools() {
+    const { tool, turnPage } = controls;
+    toolButtons.present.hidden = !turnPage;
+    ink.classList.toggle("is-presenting", tool === "present");
     ink.classList.toggle("is-erasing", tool === "eraser");
     for (const [name, button] of Object.entries(toolButtons)) {
       button.setAttribute("aria-pressed", String(name === tool));
@@ -201,7 +215,7 @@ const DrawingBoard = (() => {
 
   function useColor(color) {
     colors[activeColor] = color;
-    if (tool === "eraser") chooseTool("pen");
+    if (controls.tool === "eraser") chooseTool("pen");
     renderColors();
   }
 
@@ -377,6 +391,12 @@ const DrawingBoard = (() => {
     if (!scene || gesture || event.button !== 0) return;
     event.preventDefault();
     ink.closest("section").focus({ preventScroll: true });
+    const { tool } = controls;
+    if (tool === "present") {
+      ink.setPointerCapture(event.pointerId);
+      gesture = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, presenting: true };
+      return;
+    }
     const inverse = ink.getScreenCTM().inverse();
     const point = pointAt(event, inverse);
     const moving = placing?.node.contains(event.target) ? placing.node : null;
@@ -416,7 +436,9 @@ const DrawingBoard = (() => {
 
   function movePointer(event) {
     if (gesture?.pointerId !== event.pointerId) return;
-    if (gesture.resize) {
+    if (gesture.presenting) {
+      if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) gesture.dragged = true;
+    } else if (gesture.resize) {
       const { x, y, scale } = gesture.resize;
       const { width, height } = placing;
       const point = pointAt(event, ink.getScreenCTM().inverse());
@@ -443,7 +465,16 @@ const DrawingBoard = (() => {
   ink.addEventListener("pointerup", event => {
     if (gesture?.pointerId !== event.pointerId) return;
     movePointer(event);
+    const navigate = gesture.presenting && !gesture.dragged;
     finishGesture();
+    if (navigate) {
+      const bounds = ink.getBoundingClientRect();
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      if (x >= 0 && x < bounds.width && y >= 0 && y < bounds.height) {
+        controls.turnPage(x < bounds.width / 2 ? -1 : 1);
+      }
+    }
   });
   for (const type of ["pointercancel", "lostpointercapture"]) {
     ink.addEventListener(type, event => {
