@@ -6,9 +6,19 @@ const DrawingBoard = (() => {
   const ink = svg("svg");
   ink.id = "slideInk";
   ink.classList.add("slide-ink");
+  const widthPreview = svg("circle");
+  widthPreview.classList.add("ink-width-preview");
+  widthPreview.setAttribute("aria-hidden", "true");
   const tools = byId("drawingTools");
   const palette = byId("inkPalette");
   const spectrum = byId("inkSpectrum");
+  const widthPanel = byId("inkWidthPanel");
+  const widthSlider = byId("inkWidth");
+  const lineWidths = {
+    pen: { value: 2, min: 1, max: 14, step: .5, label: "Stiftbreite" },
+    marker: { value: 21, min: 6, max: 50, step: 1, label: "Markerbreite" }
+  };
+  const markerOpacity = .28;
   const swatches = [...byId("inkColors").children];
   const presets = [
     ["Schwarz", "#000000"], ["Weiß", "#ffffff"], ["Rot", "#d02030"], ["Blau", "#185dcc"],
@@ -42,8 +52,9 @@ const DrawingBoard = (() => {
       finishPlacement();
       finishGesture();
       palette.hidePopover();
+      widthPanel.hidePopover();
       scene = nextScene;
-      ink.replaceChildren(scene.layer);
+      ink.replaceChildren(scene.layer, widthPreview);
       paper.append(ink);
       toolbar.append(tools);
       tools.hidden = false;
@@ -51,7 +62,7 @@ const DrawingBoard = (() => {
       renderTools();
       updateHistory();
     }
-    ink.setAttribute("viewBox", `0 0 1000 ${1000 / ratio}`);
+    setViewBox(0, 0, 1000, 1000 / ratio);
     paper.style.setProperty("--slide-ratio", ratio);
   }
 
@@ -59,11 +70,18 @@ const DrawingBoard = (() => {
     finishPlacement();
     finishGesture();
     palette.hidePopover();
+    widthPanel.hidePopover();
     scene = null;
     controls = whiteboardTools;
     ink.replaceChildren();
     ink.remove();
     tools.hidden = true;
+  }
+
+  function setViewBox(x, y, width, height) {
+    ink.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
+    widthPreview.setAttribute("cx", x + width / 2);
+    widthPreview.setAttribute("cy", y + height / 2);
   }
 
   function fitWhiteboard(ratio) {
@@ -76,7 +94,7 @@ const DrawingBoard = (() => {
     const viewportRatio = ink.clientWidth / ink.clientHeight;
     const viewWidth = Math.max(width, height * viewportRatio);
     const viewHeight = Math.max(height, width / viewportRatio);
-    ink.setAttribute("viewBox", `${left - (viewWidth - width) / 2} ${top - (viewHeight - height) / 2} ${viewWidth} ${viewHeight}`);
+    setViewBox(left - (viewWidth - width) / 2, top - (viewHeight - height) / 2, viewWidth, viewHeight);
     ink.style.setProperty("--resize-handle", `${26 * viewWidth / ink.clientWidth}px`);
   }
 
@@ -181,6 +199,7 @@ const DrawingBoard = (() => {
   });
 
   function chooseTool(nextTool) {
+    widthPanel.hidePopover();
     finishPlacement();
     finishGesture();
     controls.tool = nextTool;
@@ -195,11 +214,54 @@ const DrawingBoard = (() => {
     for (const [name, button] of Object.entries(toolButtons)) {
       button.setAttribute("aria-pressed", String(name === tool));
     }
+    toolButtons.pen.title = tool === "pen" ? "Stiftbreite einstellen" : "Stift";
+    toolButtons.marker.title = tool === "marker" ? "Markerbreite einstellen" : "Marker";
+    renderWidthPreview();
   }
 
   for (const [name, button] of Object.entries(toolButtons)) {
-    button.addEventListener("click", () => chooseTool(name));
+    button.addEventListener("click", () => {
+      if (name === controls.tool && lineWidths[name]) {
+        openWidthPanel(name, button);
+      } else {
+        chooseTool(name);
+      }
+    });
   }
+
+  function openWidthPanel(tool, button) {
+    const { value, min, max, step, label } = lineWidths[tool];
+    widthSlider.min = min;
+    widthSlider.max = max;
+    widthSlider.step = step;
+    widthSlider.value = value;
+    byId("inkWidthLabel").textContent = label;
+    widthPanel.togglePopover({ source: button });
+    if (widthPanel.matches(":popover-open")) widthSlider.focus({ preventScroll: true });
+    renderWidthPreview();
+  }
+
+  function renderWidthPreview() {
+    const { tool } = controls;
+    const width = lineWidths[tool];
+    const open = Boolean(width && widthPanel.matches(":popover-open"));
+    widthPreview.classList.toggle("is-visible", open);
+    toolButtons.pen.setAttribute("aria-expanded", String(open && tool === "pen"));
+    toolButtons.marker.setAttribute("aria-expanded", String(open && tool === "marker"));
+    if (open) {
+      widthPreview.setAttribute("r", width.value / 2);
+      widthPreview.setAttribute("fill", colors[activeColor]);
+      widthPreview.setAttribute("opacity", tool === "marker" ? markerOpacity : 1);
+    }
+  }
+
+  widthPanel.addEventListener("toggle", renderWidthPreview);
+  widthSlider.addEventListener("input", () => {
+    const width = lineWidths[controls.tool];
+    if (!width || !widthPanel.matches(":popover-open")) return;
+    width.value = widthSlider.valueAsNumber;
+    renderWidthPreview();
+  });
 
   function renderColors() {
     swatches.forEach((button, index) => {
@@ -217,6 +279,7 @@ const DrawingBoard = (() => {
     colors[activeColor] = color;
     if (controls.tool === "eraser") chooseTool("pen");
     renderColors();
+    renderWidthPreview();
   }
 
   swatches.forEach((button, index) => button.addEventListener("click", () => {
@@ -391,6 +454,11 @@ const DrawingBoard = (() => {
     if (!scene || gesture || event.button !== 0) return;
     event.preventDefault();
     ink.closest("section").focus({ preventScroll: true });
+    if (widthPanel.matches(":popover-open")) {
+      widthPanel.hidePopover();
+      renderWidthPreview();
+      return;
+    }
     const { tool } = controls;
     if (tool === "present") {
       ink.setPointerCapture(event.pointerId);
@@ -421,8 +489,8 @@ const DrawingBoard = (() => {
     const stroke = svg("g");
     stroke.classList.add("ink-stroke");
     stroke.setAttribute("stroke", colors[activeColor]);
-    stroke.setAttribute("stroke-width", tool === "marker" ? "21" : "4");
-    if (tool === "marker") stroke.setAttribute("opacity", ".28");
+    stroke.setAttribute("stroke-width", lineWidths[tool].value);
+    if (tool === "marker") stroke.setAttribute("opacity", markerOpacity);
     const line = svg("polyline");
     line.id = `ink-stroke-${++strokeId}`;
     const hitArea = svg("use");

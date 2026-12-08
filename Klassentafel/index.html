@@ -217,8 +217,8 @@
   <div id="drawingTools" class="drawing-tools" hidden>
     <div class="slide-controls" role="group" aria-label="Zeichenwerkzeuge">
       <button id="slidePresent" class="button icon-button" type="button" aria-label="Präsentationsmodus" title="Präsentationsmodus (links zurück, rechts weiter)" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#icon-presentation"/></svg></button>
-      <button id="slidePen" class="button icon-button" type="button" aria-label="Stift" title="Stift" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-pen"/></svg></button>
-      <button id="slideMarker" class="button icon-button" type="button" aria-label="Marker" title="Marker" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-marker"/></svg></button>
+      <button id="slidePen" class="button icon-button" type="button" aria-label="Stift" title="Stift" aria-pressed="true" aria-controls="inkWidthPanel" aria-expanded="false"><svg aria-hidden="true"><use href="#icon-pen"/></svg></button>
+      <button id="slideMarker" class="button icon-button" type="button" aria-label="Marker" title="Marker" aria-pressed="false" aria-controls="inkWidthPanel" aria-expanded="false"><svg aria-hidden="true"><use href="#icon-marker"/></svg></button>
       <button id="slideEraser" class="button icon-button" type="button" aria-label="Radiergummi" title="Ganzen Strich radieren" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-eraser"/></svg></button>
     </div>
     <div class="slide-controls" id="inkColors" role="group" aria-label="Farbauswahl">
@@ -230,9 +230,13 @@
       <button id="inkUndo" class="button icon-button" type="button" aria-label="Rückgängig" title="Rückgängig" disabled><svg aria-hidden="true"><use href="#icon-undo"/></svg></button>
       <button id="inkRedo" class="button icon-button" type="button" aria-label="Wiederholen" title="Wiederholen" disabled><svg aria-hidden="true"><use href="#icon-redo"/></svg></button>
     </div>
-    <div id="inkPalette" class="ink-palette" popover role="group" aria-label="Farbe ändern">
+    <div id="inkPalette" class="ink-popover" popover role="group" aria-label="Farbe ändern">
       <div id="inkPresets"></div>
       <label class="spectrum-label">Farbspektrum <input id="inkSpectrum" type="color"></label>
+    </div>
+    <div id="inkWidthPanel" class="ink-popover" popover>
+      <label class="ink-width-label" for="inkWidth" id="inkWidthLabel">Stiftbreite</label>
+      <input id="inkWidth" type="range">
     </div>
   </div>
   <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
