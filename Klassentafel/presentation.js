@@ -15,6 +15,7 @@
   const whiteboard = byId("whiteboardPanel");
   const whiteboardArea = byId("whiteboardArea");
   const whiteboardButton = byId("whiteboardButton");
+  const boardChoices = byId("boardChoices");
   const presentationButton = byId("presentationButton");
   const sizeButton = byId("slideSize");
   const previous = byId("slidePrev");
@@ -24,7 +25,8 @@
   let slideIndex = 0;
   let expanded = false;
   let boardOpen = false;
-  let boardDrawing = DrawingBoard.createScene();
+  let boardDrawings = [DrawingBoard.createScene()];
+  let activeBoard = 0;
   let boardRatio = null;
   let pasteRequest = 0;
   let imageUrls = [];
@@ -35,6 +37,7 @@
     const withTasks = Boolean(deck?.withTasks && !expanded);
     panel.hidden = !deck || boardOpen;
     whiteboard.hidden = !boardOpen;
+    byId("boardSwitcher").hidden = !boardOpen;
     taskPanel.hidden = boardOpen || Boolean(deck && !withTasks);
     byId("templatesButton").hidden = taskPanel.hidden;
     boardMain.classList.toggle("with-slide-tasks", withTasks && !boardOpen);
@@ -50,7 +53,7 @@
     if (boardOpen) {
       const boardPaper = byId("whiteboardPaper");
       const toolbar = byId("whiteboardTools");
-      DrawingBoard.show(boardPaper, toolbar, boardDrawing, boardRatio ?? 16 / 9);
+      DrawingBoard.show(boardPaper, toolbar, boardDrawings[activeBoard], boardRatio ?? 16 / 9);
       const { clientWidth, clientHeight } = whiteboardArea;
       if (boardRatio === null && clientWidth && clientHeight) {
         boardRatio = clientWidth / clientHeight;
@@ -266,6 +269,33 @@
     showPasteStatus("");
     updateLayout();
   });
+  function chooseBoard(index) {
+    activeBoard = index;
+    pasteRequest++;
+    showPasteStatus("");
+    for (const button of boardChoices.children) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.board) === index));
+    }
+    updateLayout();
+  }
+
+  boardChoices.addEventListener("click", event => {
+    const option = event.target.closest("[data-board]");
+    if (option && Number(option.dataset.board) !== activeBoard) chooseBoard(Number(option.dataset.board));
+  });
+  byId("addBoard").addEventListener("click", () => {
+    const index = boardDrawings.length;
+    boardDrawings.push(DrawingBoard.createScene());
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "task-number";
+    button.dataset.board = String(index);
+    button.textContent = String(index + 1);
+    button.setAttribute("aria-label", `Tafel ${index + 1}`);
+    boardChoices.append(button);
+    chooseBoard(index);
+    button.focus();
+  });
   new ResizeObserver(() => {
     if (boardOpen && boardRatio) DrawingBoard.fitWhiteboard(boardRatio);
   }).observe(whiteboardArea);
@@ -283,7 +313,11 @@
     }
   });
   byId("resetButton").addEventListener("click", () => {
-    boardDrawing = DrawingBoard.createScene();
+    boardDrawings = [DrawingBoard.createScene()];
+    activeBoard = 0;
+    const first = boardChoices.firstElementChild;
+    first.setAttribute("aria-pressed", "true");
+    boardChoices.replaceChildren(first);
     boardRatio = null;
     pasteRequest++;
     unload();

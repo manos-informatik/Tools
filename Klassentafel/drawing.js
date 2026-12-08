@@ -19,6 +19,9 @@ const DrawingBoard = (() => {
   const undo = byId("inkUndo");
   const redo = byId("inkRedo");
   const fix = byId("fixPaste");
+  const imageChoices = byId("imageChoices");
+  const removeImage = byId("removeBoardImage");
+  const imageDetails = new WeakMap();
   let activeColor = 0;
   let tool = "pen";
   let scene = null;
@@ -27,7 +30,7 @@ const DrawingBoard = (() => {
   let strokeId = 0;
 
   function createScene() {
-    return { layer: svg("g"), undo: [], redo: [] };
+    return { layer: svg("g"), undo: [], redo: [], nextImage: 1 };
   }
 
   function show(paper, toolbar, nextScene, ratio) {
@@ -71,16 +74,71 @@ const DrawingBoard = (() => {
   }
 
   function updateHistory() {
-    undo.disabled = !placing && !scene.undo.length;
-    redo.disabled = Boolean(placing) || !scene.redo.length;
+    undo.disabled = !placing?.before && !scene.undo.length;
+    redo.disabled = Boolean(placing?.before) || !scene.redo.length;
+    updateImageChoices();
+  }
+
+  function currentImages() {
+    return [...scene.layer.children].filter(node => imageDetails.has(node));
+  }
+
+  function updateImageChoices() {
+    const images = currentImages();
+    const numbers = images.map(node => String(imageDetails.get(node).number));
+    const buttons = [...imageChoices.children];
+    if (numbers.length !== buttons.length || numbers.some((number, index) => buttons[index].dataset.image !== number)) {
+      imageChoices.replaceChildren(...numbers.map(number => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "button image-choice";
+        button.dataset.image = number;
+        button.textContent = `B${number}`;
+        button.title = `Bild ${number} auswählen`;
+        return button;
+      }));
+    }
+    const selected = imageDetails.get(placing?.node)?.number;
+    for (const button of imageChoices.children) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.image) === selected));
+    }
+    imageChoices.parentElement.hidden = !images.length;
+    removeImage.hidden = selected === undefined;
+    if (selected !== undefined) removeImage.setAttribute("aria-label", `B${selected} entfernen`);
+  }
+
+  imageChoices.addEventListener("click", event => {
+    const button = event.target.closest("[data-image]");
+    if (!scene || !button) return;
+    const node = currentImages().find(image => imageDetails.get(image).number === Number(button.dataset.image));
+    if (!node) return;
+    const wasSelected = placing?.node === node;
+    finishPlacement();
+    if (!wasSelected) startPlacement(imageDetails.get(node));
+  });
+
+  removeImage.addEventListener("click", () => {
+    if (!imageDetails.has(placing?.node)) return;
+    const { node } = placing;
+    const index = currentImages().indexOf(node);
+    finishPlacement();
+    const before = [...scene.layer.children];
+    node.remove();
+    remember(before);
+    const target = imageChoices.children[Math.min(index, imageChoices.children.length - 1)] ?? byId("pasteBoard");
+    target.focus();
+  });
+
+  function record(entry) {
+    scene.undo.push(entry);
+    scene.redo.length = 0;
+    updateHistory();
   }
 
   function remember(before) {
     const after = [...scene.layer.children];
     if (before.length === after.length && after.every((node, index) => node === before[index])) return;
-    scene.undo.push({ before, after });
-    scene.redo.length = 0;
-    updateHistory();
+    record({ before, after });
   }
 
   function stepHistory(forward) {
@@ -91,7 +149,9 @@ const DrawingBoard = (() => {
     const destination = forward ? scene.undo : scene.redo;
     const entry = source.pop();
     if (!entry) return;
-    scene.layer.replaceChildren(...(forward ? entry.after : entry.before));
+    const state = forward ? entry.after : entry.before;
+    if (entry.image) applyGeometry(entry.image, state);
+    else scene.layer.replaceChildren(...state);
     destination.push(entry);
     updateHistory();
     if (document.activeElement === (forward ? redo : undo) && (forward ? redo : undo).disabled) {
@@ -177,10 +237,11 @@ const DrawingBoard = (() => {
 
   function finishGesture() {
     if (!gesture) return;
-    const { pointerId, before } = gesture;
+    const { pointerId, before, imageBefore } = gesture;
     gesture = null;
     if (ink.hasPointerCapture(pointerId)) ink.releasePointerCapture(pointerId);
     if (before) remember(before);
+    if (imageBefore) rememberImageEdit(imageBefore);
   }
 
   function finishPlacement() {
@@ -190,7 +251,8 @@ const DrawingBoard = (() => {
     placing.handle?.remove();
     const { before } = placing;
     placing = null;
-    remember(before);
+    if (before) remember(before);
+    else updateHistory();
     fix.hidden = true;
   }
 
@@ -206,7 +268,7 @@ const DrawingBoard = (() => {
     const initialScale = resizable ? Math.max(1, 100 / Math.max(width, height)) : 1;
     const scale = Math.min(initialScale, bounds.width * .76 / width, bounds.height * .76 / height);
     const node = svg("foreignObject");
-    node.classList.add("board-item", "placing");
+    node.classList.add("board-item");
     node.setAttribute("x", bounds.x + (bounds.width - width * scale) / 2);
     node.setAttribute("y", bounds.y + (bounds.height - height * scale) / 2);
     const frame = document.createElement("div");
@@ -215,36 +277,72 @@ const DrawingBoard = (() => {
     frame.style.height = `${height}px`;
     frame.append(content);
     node.append(frame);
-    placing = { node, frame, width, height, before: [...scene.layer.children] };
-    setPlacementScale(scale);
+    const item = { node, frame, width, height };
     if (resizable) {
+      item.number = scene.nextImage++;
+      imageDetails.set(node, item);
+    }
+    const before = [...scene.layer.children];
+    setItemScale(item, scale);
+    scene.layer.append(node);
+    startPlacement(item, before);
+    const selected = imageChoices.querySelector('[aria-pressed="true"]');
+    selected?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    ink.closest("section").focus({ preventScroll: true });
+  }
+
+  function startPlacement(item, before = null) {
+    const { node, width, number } = item;
+    placing = { ...item, before };
+    node.classList.add("placing");
+    if (number !== undefined) {
       const handle = document.createElement("button");
       handle.type = "button";
       handle.className = "resize-paste";
       handle.textContent = "↘";
-      handle.setAttribute("aria-label", "Bildgröße ändern");
+      handle.setAttribute("aria-label", `Größe von B${number} ändern`);
       handle.title = "Bildgröße ändern";
       handle.addEventListener("keydown", event => {
         const larger = ["ArrowRight", "ArrowDown"].includes(event.key);
         if (!larger && !["ArrowLeft", "ArrowUp"].includes(event.key)) return;
         event.preventDefault();
-        const current = node.width.baseVal.value / width;
-        resizePlacement(current * (larger ? 1.1 : 1 / 1.1));
+        const original = readGeometry(item);
+        resizePlacement(node.width.baseVal.value / width * (larger ? 1.1 : 1 / 1.1));
+        rememberImageEdit(original);
       });
       placing.handle = handle;
       node.append(handle);
     }
-    scene.layer.append(node);
     fix.hidden = false;
     updateHistory();
-    ink.closest("section").focus({ preventScroll: true });
   }
 
-  function setPlacementScale(scale) {
-    const { node, frame, width, height } = placing;
+  function setItemScale({ node, frame, width, height }, scale) {
     node.setAttribute("width", width * scale);
     node.setAttribute("height", height * scale);
     frame.style.transform = `scale(${scale})`;
+  }
+
+  function readGeometry({ node }) {
+    return {
+      x: node.getAttribute("x"), y: node.getAttribute("y"),
+      width: node.getAttribute("width"), height: node.getAttribute("height")
+    };
+  }
+
+  function applyGeometry(item, geometry) {
+    for (const [attribute, value] of Object.entries(geometry)) item.node.setAttribute(attribute, value);
+    item.frame.style.transform = `scale(${Number(geometry.width) / item.width})`;
+  }
+
+  function rememberImageEdit(before) {
+    if (placing.before) return;
+    const after = readGeometry(placing);
+    if (Object.keys(before).every(attribute => Math.abs(Number(before[attribute]) - Number(after[attribute])) < .001)) {
+      applyGeometry(placing, before);
+      return;
+    }
+    record({ image: imageDetails.get(placing.node), before, after });
   }
 
   function resizePlacement(scale) {
@@ -253,7 +351,7 @@ const DrawingBoard = (() => {
     const maxScale = Math.min((bounds.x + bounds.width - node.x.baseVal.value) / width,
       (bounds.y + bounds.height - node.y.baseVal.value) / height);
     const minScale = Math.min(maxScale, 40 * bounds.width / ink.clientWidth / Math.max(width, height));
-    setPlacementScale(Math.max(minScale, Math.min(scale, maxScale)));
+    setItemScale(placing, Math.max(minScale, Math.min(scale, maxScale)));
   }
 
   function pointAt(event, inverse) {
@@ -286,6 +384,7 @@ const DrawingBoard = (() => {
     ink.setPointerCapture(event.pointerId);
     gesture = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
     if (moving) {
+      if (!placing.before) gesture.imageBefore = readGeometry(placing);
       if (placing.handle?.contains(event.target)) {
         gesture.resize = { x: point.x, y: point.y, scale: moving.width.baseVal.value / placing.width };
       } else {
