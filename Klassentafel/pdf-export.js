@@ -2,6 +2,9 @@
   "use strict";
 
   const download = document.getElementById("downloadBoard");
+  const dialog = document.getElementById("pdfDialog");
+  const prefixInput = document.getElementById("pdfPrefix");
+  const filenamePreview = document.getElementById("pdfFilename");
   const status = document.getElementById("pdfStatus");
   const paperStyles = document.getElementById("paperStyles").textContent;
   const svg = name => document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -13,6 +16,7 @@
   const pixelWidth = 1600;
   const graphemes = new Intl.Segmenter("de");
   let dismissStatus;
+  let pendingExport;
 
   function showStatus(message, duration) {
     clearTimeout(dismissStatus);
@@ -201,7 +205,23 @@
     return pdf;
   }
 
-  download.addEventListener("click", async () => {
+  function filename() {
+    const prefix = prefixInput.value.normalize("NFC")
+      .replace(/[\u0000-\u001f<>:"/\\|?*]+/g, "-")
+      .replace(/^[\s.-]+|[\s.-]+$/g, "");
+    return `${prefix ? `${prefix}-` : ""}Tafelbild-${pendingExport.date}.pdf`;
+  }
+
+  function showFilename() {
+    filenamePreview.textContent = filename();
+  }
+
+  prefixInput.addEventListener("input", showFilename);
+  document.getElementById("cancelPdf").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) pendingExport = null;
+  });
+  download.addEventListener("click", () => {
     if (download.disabled) return;
     const tasks = captureTasks();
     const lesson = BoardPresentation.capture();
@@ -209,12 +229,24 @@
       showStatus("Das Tafelbild ist noch leer.", 4500);
       return;
     }
-    const date = document.getElementById("clockDate").dateTime;
+    pendingExport = { tasks, lesson, date: document.getElementById("clockDate").dateTime };
+    prefixInput.value = "";
+    showFilename();
+    showStatus("");
+    dialog.showModal();
+  });
+
+  document.getElementById("pdfForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (download.disabled || !pendingExport) return;
+    const name = filename();
+    const { tasks, lesson } = pendingExport;
+    dialog.close();
     download.disabled = true;
     showStatus("Tafelbild wird als PDF erstellt …");
     try {
       const pdf = await makePdf(tasks, lesson);
-      pdf.save(`Tafelbild-${date}.pdf`);
+      pdf.save(name);
       showStatus("Tafelbild als PDF heruntergeladen.", 3500);
     } catch (error) {
       console.error(error);

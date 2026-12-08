@@ -84,7 +84,7 @@
       <button id="whiteboardButton" class="button icon-button fullscreen-button" type="button" aria-label="Whiteboard" title="Whiteboard" aria-controls="whiteboardPanel" aria-pressed="false">
         <svg aria-hidden="true"><use href="#icon-board"/></svg>
       </button>
-      <button id="downloadBoard" class="button icon-button fullscreen-button" type="button" aria-label="Tafelbild als PDF herunterladen" title="Tafelbild als PDF herunterladen">
+      <button id="downloadBoard" class="button icon-button fullscreen-button" type="button" aria-label="Tafelbild als PDF herunterladen" title="Tafelbild als PDF herunterladen" aria-haspopup="dialog" aria-controls="pdfDialog">
         <svg aria-hidden="true"><use href="#icon-download"/></svg>
       </button>
       <button id="fullscreenButton" class="button icon-button fullscreen-button" type="button" aria-label="Vollbild anzeigen" title="Vollbild anzeigen" aria-pressed="false">
@@ -225,6 +225,18 @@
         <button id="closeDeck" class="button" type="button" hidden>Präsentation beenden</button>
         <button id="cancelImport" class="button" type="button">Abbrechen</button>
         <button id="applyPresentation" class="button primary-button" type="submit">Laden</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="pdfDialog" class="templates-dialog" aria-labelledby="pdfHeading">
+    <form id="pdfForm">
+      <h2 id="pdfHeading">Tafelbild herunterladen</h2>
+      <label class="file-label" for="pdfPrefix">Klasse oder Bezeichnung (optional)</label>
+      <input id="pdfPrefix" type="text" placeholder="z. B. 7a" maxlength="100" autocomplete="off" spellcheck="false" autofocus>
+      <p id="pdfFilename"></p>
+      <div class="dialog-actions">
+        <button id="cancelPdf" class="button" type="button">Abbrechen</button>
+        <button class="button primary-button" type="submit">PDF herunterladen</button>
       </div>
     </form>
   </dialog>
