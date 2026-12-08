@@ -84,13 +84,18 @@ const DrawingBoard = (() => {
     widthPreview.setAttribute("cy", y + height / 2);
   }
 
-  function fitWhiteboard(ratio) {
-    if (!scene || !ink.clientWidth || !ink.clientHeight) return;
-    const drawing = scene.layer.getBBox();
+  function whiteboardBounds(layer, ratio) {
+    const drawing = layer.getBBox();
     const left = Math.min(0, drawing.x - 12);
     const top = Math.min(0, drawing.y - 12);
     const width = Math.max(1000, drawing.x + drawing.width + 12) - left;
     const height = Math.max(1000 / ratio, drawing.y + drawing.height + 12) - top;
+    return { left, top, width, height };
+  }
+
+  function fitWhiteboard(ratio) {
+    if (!scene || !ink.clientWidth || !ink.clientHeight) return;
+    const { left, top, width, height } = whiteboardBounds(scene.layer, ratio);
     const viewportRatio = ink.clientWidth / ink.clientHeight;
     const viewWidth = Math.max(width, height * viewportRatio);
     const viewHeight = Math.max(height, width / viewportRatio);
@@ -549,5 +554,13 @@ const DrawingBoard = (() => {
       if (gesture?.pointerId === event.pointerId) finishGesture();
     });
   }
-  return { createScene, show, hide, place, finishGesture, fitWhiteboard };
+
+  function capture(drawing) {
+    if (!drawing?.layer.childElementCount) return null;
+    const layer = drawing.layer.cloneNode(true);
+    layer.querySelectorAll(".ink-stroke > use, .resize-paste").forEach(element => element.remove());
+    layer.querySelectorAll(".placing").forEach(element => element.classList.remove("placing"));
+    return layer;
+  }
+  return { createScene, show, hide, place, finishGesture, fitWhiteboard, whiteboardBounds, capture };
 })();

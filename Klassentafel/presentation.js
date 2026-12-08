@@ -1,4 +1,13 @@
-(() => {
+function asDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+const BoardPresentation = (() => {
   "use strict";
 
   const byId = id => document.getElementById(id);
@@ -26,6 +35,7 @@
   let expanded = false;
   let boardOpen = false;
   let boardDrawings = [DrawingBoard.createScene()];
+  const lessonDecks = [];
   let activeBoard = 0;
   let boardRatio = null;
   let pasteRequest = 0;
@@ -100,10 +110,7 @@
     return elements.filter(element => !hidden.has(element));
   }
 
-  function displaySlide(presentation, index) {
-    const slide = presentation.slides[index];
-    const ratio = slide.width / slide.height;
-    if (!Number.isFinite(ratio) || ratio <= 0) throw new Error("Ungültiges Folienformat");
+  function makeSlide(slide) {
     const elements = document.createDocumentFragment();
     const urls = [];
     let background;
@@ -123,7 +130,14 @@
       SlidePreview.revokeImageUrls(urls);
       throw error;
     }
+    return { elements, background, urls };
+  }
 
+  function displaySlide(presentation, index) {
+    const slide = presentation.slides[index];
+    const ratio = slide.width / slide.height;
+    if (!Number.isFinite(ratio) || ratio <= 0) throw new Error("Ungültiges Folienformat");
+    const { elements, background, urls } = makeSlide(slide);
     content.replaceChildren(elements);
     content.style.background = background;
     SlidePreview.revokeImageUrls(imageUrls);
@@ -242,6 +256,7 @@
       };
       displaySlide(loaded, 0);
       deck = loaded;
+      lessonDecks.push(loaded);
       expanded = false;
       boardOpen = false;
       pasteRequest++;
@@ -317,6 +332,7 @@
   });
   byId("resetButton").addEventListener("click", () => {
     boardDrawings = [DrawingBoard.createScene()];
+    lessonDecks.length = 0;
     activeBoard = 0;
     const first = boardChoices.firstElementChild;
     first.setAttribute("aria-pressed", "true");
@@ -347,15 +363,6 @@
       return {};
     }
     return { text: await navigator.clipboard.readText() };
-  }
-
-  function asDataUrl(blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(blob);
-    });
   }
 
   async function pasteFrom(read) {
@@ -398,4 +405,15 @@
     const text = event.clipboardData.getData("text/plain");
     pasteFrom(() => ({ image, text }));
   });
+
+  function capture() {
+    return {
+      decks: lessonDecks.map(({ slides, drawings }) => slides.map((slide, index) => ({
+        slide, annotation: DrawingBoard.capture(drawings[index])
+      }))),
+      boards: boardDrawings.map(DrawingBoard.capture),
+      boardRatio: boardRatio ?? 16 / 9
+    };
+  }
+  return { capture, makeSlide };
 })();

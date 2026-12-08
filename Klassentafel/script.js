@@ -1,4 +1,4 @@
-(() => {
+const captureTasks = (() => {
   "use strict";
 
   const STORAGE_KEY = "tools-klassentafel-v1";
@@ -512,4 +512,5 @@
       // Die lokale Zustandsspeicherung funktioniert unabhängig vom Offline-Cache.
     });
   }
+  return () => state.tasks.slice();
 })();

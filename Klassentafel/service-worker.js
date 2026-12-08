@@ -1,10 +1,11 @@
 "use strict";
 
 const CACHE_PREFIX = `klassentafel:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v14`;
+const CACHE_NAME = `${CACHE_PREFIX}v15`;
 const ASSETS = ["./", "./index.html", "./style.css", "./script.js", "./favicon.svg",
   "./vorlagen.ods", "./vendor/fflate/fflate.js", "./vendor/slide-preview/slides.js",
-  "./presentation.js", "./slide-reader.js", "./drawing.js"]
+  "./presentation.js", "./slide-reader.js", "./drawing.js", "./pdf-export.js",
+  "./vendor/jspdf/jspdf.umd.min.js"]
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {
