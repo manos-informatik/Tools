@@ -325,7 +325,9 @@
   }
 
   const clockTime = document.getElementById("clockTime");
+  const clockDate = document.getElementById("clockDate");
   const timeFormat = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
+  const dateFormat = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
 
   function updateClock() {
     const now = new Date();
@@ -333,6 +335,12 @@
     if (clockTime.textContent !== time) {
       clockTime.textContent = time;
       clockTime.dateTime = now.toISOString();
+    }
+    const date = dateFormat.format(now);
+    if (clockDate.textContent !== date) {
+      clockDate.textContent = date;
+      const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      clockDate.dateTime = localDate.toISOString().slice(0, 10);
     }
   }
 

@@ -39,8 +39,10 @@
 
   <header class="topbar">
     <h1 class="sr-only">Klassentafel</h1>
-    <div class="clock">
+    <div class="clock" aria-label="Uhrzeit und Datum">
       <time id="clockTime" class="clock-time" aria-label="Uhrzeit">00:00</time>
+      <span class="clock-divider" aria-hidden="true"></span>
+      <time id="clockDate" class="clock-date"></time>
     </div>
     <div class="topbar-actions">
       <button id="resetButton" class="button icon-button fullscreen-button" type="button" aria-label="Seite zurücksetzen" title="Seite zurücksetzen">

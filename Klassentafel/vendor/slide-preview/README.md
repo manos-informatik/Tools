@@ -4,7 +4,9 @@
 
 Der lokale Patch `odp-layout.patch` löst das Seitenformat und die Hintergrundfarbe über die jeweilige Masterfolie auf. Damit können LibreOffice-Dateien getrennte Formate für Notizen und Folien verwenden. Eine leere Präsentation meldet einen Importfehler.
 
-Für einen Neubau das npm-Paket entpacken und im Paketverzeichnis `git apply /pfad/zu/odp-layout.patch` ausführen. Dort eine `entry.js` mit diesen Exporten anlegen.
+`slide-footer.patch` blendet Datums- und Foliennummernfelder in Präsentationen aus.
+
+Für einen Neubau das npm-Paket entpacken und im Paketverzeichnis `git apply /pfad/zu/odp-layout.patch /pfad/zu/slide-footer.patch` ausführen. Dort eine `entry.js` mit diesen Exporten anlegen.
 
 ```js
 export { parsePptx } from "./dist/parsers/ooxml.js";

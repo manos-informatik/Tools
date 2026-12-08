@@ -67,6 +67,7 @@ const DrawingBoard = (() => {
     const viewWidth = Math.max(width, height * viewportRatio);
     const viewHeight = Math.max(height, width / viewportRatio);
     ink.setAttribute("viewBox", `${left - (viewWidth - width) / 2} ${top - (viewHeight - height) / 2} ${viewWidth} ${viewHeight}`);
+    ink.style.setProperty("--resize-handle", `${26 * viewWidth / ink.clientWidth}px`);
   }
 
   function updateHistory() {
@@ -186,6 +187,7 @@ const DrawingBoard = (() => {
     if (!placing) return;
     finishGesture();
     placing.node.classList.remove("placing");
+    placing.handle?.remove();
     const { before } = placing;
     placing = null;
     remember(before);
@@ -197,29 +199,61 @@ const DrawingBoard = (() => {
     finishPlacement();
   });
 
-  function place(content, width, height) {
+  function place(content, width, height, { resizable = false } = {}) {
     finishPlacement();
     finishGesture();
     const bounds = ink.viewBox.baseVal;
-    const scale = Math.min(1, bounds.width * .76 / width, bounds.height * .76 / height);
+    const initialScale = resizable ? Math.max(1, 100 / Math.max(width, height)) : 1;
+    const scale = Math.min(initialScale, bounds.width * .76 / width, bounds.height * .76 / height);
     const node = svg("foreignObject");
     node.classList.add("board-item", "placing");
     node.setAttribute("x", bounds.x + (bounds.width - width * scale) / 2);
     node.setAttribute("y", bounds.y + (bounds.height - height * scale) / 2);
-    node.setAttribute("width", width * scale);
-    node.setAttribute("height", height * scale);
     const frame = document.createElement("div");
     frame.className = "board-item-frame";
     frame.style.width = `${width}px`;
     frame.style.height = `${height}px`;
-    frame.style.transform = `scale(${scale})`;
     frame.append(content);
     node.append(frame);
-    placing = { node, before: [...scene.layer.children] };
+    placing = { node, frame, width, height, before: [...scene.layer.children] };
+    setPlacementScale(scale);
+    if (resizable) {
+      const handle = document.createElement("button");
+      handle.type = "button";
+      handle.className = "resize-paste";
+      handle.textContent = "↘";
+      handle.setAttribute("aria-label", "Bildgröße ändern");
+      handle.title = "Bildgröße ändern";
+      handle.addEventListener("keydown", event => {
+        const larger = ["ArrowRight", "ArrowDown"].includes(event.key);
+        if (!larger && !["ArrowLeft", "ArrowUp"].includes(event.key)) return;
+        event.preventDefault();
+        const current = node.width.baseVal.value / width;
+        resizePlacement(current * (larger ? 1.1 : 1 / 1.1));
+      });
+      placing.handle = handle;
+      node.append(handle);
+    }
     scene.layer.append(node);
     fix.hidden = false;
     updateHistory();
     ink.closest("section").focus({ preventScroll: true });
+  }
+
+  function setPlacementScale(scale) {
+    const { node, frame, width, height } = placing;
+    node.setAttribute("width", width * scale);
+    node.setAttribute("height", height * scale);
+    frame.style.transform = `scale(${scale})`;
+  }
+
+  function resizePlacement(scale) {
+    const { node, width, height } = placing;
+    const bounds = ink.viewBox.baseVal;
+    const maxScale = Math.min((bounds.x + bounds.width - node.x.baseVal.value) / width,
+      (bounds.y + bounds.height - node.y.baseVal.value) / height);
+    const minScale = Math.min(maxScale, 40 * bounds.width / ink.clientWidth / Math.max(width, height));
+    setPlacementScale(Math.max(minScale, Math.min(scale, maxScale)));
   }
 
   function pointAt(event, inverse) {
@@ -252,7 +286,11 @@ const DrawingBoard = (() => {
     ink.setPointerCapture(event.pointerId);
     gesture = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
     if (moving) {
-      gesture.move = { node: moving, dx: point.x - moving.x.baseVal.value, dy: point.y - moving.y.baseVal.value };
+      if (placing.handle?.contains(event.target)) {
+        gesture.resize = { x: point.x, y: point.y, scale: moving.width.baseVal.value / placing.width };
+      } else {
+        gesture.move = { node: moving, dx: point.x - moving.x.baseVal.value, dy: point.y - moving.y.baseVal.value };
+      }
       return;
     }
 
@@ -279,7 +317,13 @@ const DrawingBoard = (() => {
 
   function movePointer(event) {
     if (gesture?.pointerId !== event.pointerId) return;
-    if (gesture.move) {
+    if (gesture.resize) {
+      const { x, y, scale } = gesture.resize;
+      const { width, height } = placing;
+      const point = pointAt(event, ink.getScreenCTM().inverse());
+      const change = ((point.x - x) * width + (point.y - y) * height) / (width ** 2 + height ** 2);
+      resizePlacement(scale + change);
+    } else if (gesture.move) {
       const { node, dx, dy } = gesture.move;
       const point = pointAt(event, ink.getScreenCTM().inverse());
       const bounds = ink.viewBox.baseVal;

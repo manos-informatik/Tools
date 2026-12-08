@@ -1,0 +1,49 @@
+--- a/dist/parsers/ooxml.js
++++ b/dist/parsers/ooxml.js
+@@ -928,6 +928,17 @@
+                     return ref && (placeholderIndex !== "0" ? (attribute(ref, "idx") ?? "0") === placeholderIndex : pptPlaceholderFamily(attribute(ref, "type")) === pptPlaceholderFamily(placeholderType));
+                 }) : undefined;
+                 const masterFamily = pptPlaceholderFamily(attribute(placeholderOf(layoutShapeEntry ?? entry), "type") ?? placeholderType);
++                const footerPlaceholder = placeholderType ?? attribute(placeholderOf(layoutShapeEntry ?? entry), "type");
++                if (footerPlaceholder === "dt" || footerPlaceholder === "sldNum")
++                    continue;
++                const shapeTextBody = child(item, "txBody");
++                if (shapeTextBody) {
++                    const fields = descendants(shapeTextBody, "fld");
++                    const isDateOrNumber = field => /^(?:slidenum|datetime\d*)$/i.test(attribute(field, "type") ?? "");
++                    if (fields.length && fields.every(isDateOrNumber) &&
++                        !descendants(shapeTextBody, "r").some(run => textContent(child(run, "t") ?? run).trim()))
++                        continue;
++                }
+                 const masterShapeEntry = placeholder ? masterShapeEntries.find(candidate => pptPlaceholderFamily(attribute(placeholderOf(candidate), "type")) === masterFamily && Boolean(placeholderOf(candidate))) : undefined;
+                 const layoutShape = layoutShapeEntry?.item, masterShape = masterShapeEntry?.item;
+                 const shapeProps = child(item, "spPr");
+--- a/dist/parsers/odf/odp.js
++++ b/dist/parsers/odf/odp.js
+@@ -312,7 +312,7 @@
+         if (!textBox)
+             return this.#defer(frameContent(frame) ?? "frame");
+         const paragraphs = this.#paragraphsOf(textBox);
+-        if (!paragraphs.length)
++        if (!paragraphs.some(paragraph => paragraph.runs.some(run => run.text.trim())))
+             return undefined;
+         // The title placeholder's text is the slide's title, which is what a reader sees as its name.
+         if (this.#page && !this.#page.title && nsAttr(frame, PRESENTATION, "class") === "title") {
+@@ -416,6 +416,8 @@
+                 continue;
+             }
+             const { uri, local } = child;
++            if ((uri === TEXT && local === "page-number") || (uri === PRESENTATION && local === "date-time"))
++                continue;
+             if (uri === TEXT && local === "span") {
+                 const own = this.styles?.run(nsAttr(child, TEXT, "style-name"));
+                 this.#runs(child, own ? { ...inherited, ...own } : inherited, runs, depth + 1);
+@@ -477,6 +479,8 @@
+      * and a text element over it, which is how the model represents a shape with a caption.
+      */
+     #object(node, local) {
++        if (["date-time", "page-number"].includes(nsAttr(node, PRESENTATION, "class")))
++            return [];
+         if (local === "frame")
+             return list(this.#frame(node));
+         if (local === "line")

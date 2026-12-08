@@ -75,6 +75,28 @@
     DrawingBoard.show(paper, byId("slideTools"), drawing, slide.width / slide.height);
   }
 
+  function slideContent(slide) {
+    const elements = slide.elements ?? [];
+    // Manche Exporte speichern Datum und Foliennummer als gewöhnliche Textfelder.
+    // Die Paarung auf gleicher Höhe grenzt sie von Datumsangaben und Zahlen im Inhalt ab.
+    const footer = elements.filter(element => element.kind === "text" && element.top >= slide.height * .85);
+    const textOf = element => element.paragraphs
+      .map(paragraph => paragraph.runs.map(run => run.text).join("")).join("\n").trim().replace(/^[•●]\s*/, "");
+    const dates = footer.filter(element => element.left < slide.width * .5 &&
+      /^(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2})\.?$/.test(textOf(element)));
+    const numbers = footer.filter(element => element.left >= slide.width * .5 && /^\d{1,4}$/.test(textOf(element)));
+    const hidden = new Set();
+    for (const date of dates) {
+      for (const number of numbers) {
+        if (Math.abs(date.top - number.top) <= slide.height * .04) {
+          hidden.add(date);
+          hidden.add(number);
+        }
+      }
+    }
+    return elements.filter(element => !hidden.has(element));
+  }
+
   function displaySlide(presentation, index) {
     const slide = presentation.slides[index];
     const ratio = slide.width / slide.height;
@@ -84,10 +106,10 @@
     let background;
     try {
       background = slide.background ? SlidePreview.pptFillCss(slide.background) : "white";
-      for (const element of slide.elements ?? []) {
+      for (const element of slideContent(slide)) {
         elements.append(SlidePreview.renderPptxElement(element, slide, urls));
       }
-      if (!elements.childElementCount) {
+      if (!slide.elements?.length) {
         for (const paragraph of slide.paragraphs) {
           const line = document.createElement("p");
           line.textContent = paragraph.runs.map(run => run.text).join("");
@@ -312,7 +334,7 @@
         element.draggable = false;
         element.src = await asDataUrl(image);
         await element.decode();
-        if (available()) DrawingBoard.place(element, element.naturalWidth, element.naturalHeight);
+        if (available()) DrawingBoard.place(element, element.naturalWidth, element.naturalHeight, { resizable: true });
       } else if (text?.trim()) {
         const element = document.createElement("div");
         element.className = "board-paste-text measure-paste";
