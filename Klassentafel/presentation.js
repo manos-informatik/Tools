@@ -12,38 +12,56 @@
   const taskPanel = boardMain.querySelector(".task-panel");
   const paper = byId("slidePaper");
   const content = byId("slideContent");
-  const ink = byId("slideInk");
+  const whiteboard = byId("whiteboardPanel");
+  const whiteboardArea = byId("whiteboardArea");
+  const whiteboardButton = byId("whiteboardButton");
+  const presentationButton = byId("presentationButton");
   const sizeButton = byId("slideSize");
   const previous = byId("slidePrev");
   const next = byId("slideNext");
-  const pen = byId("slidePen");
-  const eraser = byId("slideEraser");
-  const color = byId("inkColor");
   const slideError = byId("slideError");
-  const svgElement = name => document.createElementNS("http://www.w3.org/2000/svg", name);
   let deck = null;
   let slideIndex = 0;
   let expanded = false;
+  let boardOpen = false;
+  let boardDrawing = DrawingBoard.createScene();
+  let boardRatio = null;
+  let pasteRequest = 0;
   let imageUrls = [];
   let pendingRead = null;
-  let gesture = null;
-  let strokeId = 0;
-
-  function endGesture() {
-    if (!gesture) return;
-    const { pointerId } = gesture;
-    gesture = null;
-    if (ink.hasPointerCapture(pointerId)) ink.releasePointerCapture(pointerId);
-  }
 
   function updateLayout() {
-    endGesture();
+    DrawingBoard.finishGesture();
     const withTasks = Boolean(deck?.withTasks && !expanded);
-    panel.hidden = !deck;
-    taskPanel.hidden = Boolean(deck && !withTasks);
+    panel.hidden = !deck || boardOpen;
+    whiteboard.hidden = !boardOpen;
+    taskPanel.hidden = boardOpen || Boolean(deck && !withTasks);
     byId("templatesButton").hidden = taskPanel.hidden;
-    boardMain.classList.toggle("with-slide-tasks", withTasks);
-    document.body.classList.toggle("slides-expanded", expanded);
+    boardMain.classList.toggle("with-slide-tasks", withTasks && !boardOpen);
+    document.body.classList.toggle("slides-expanded", expanded && !boardOpen);
+    document.body.classList.toggle("whiteboard-open", boardOpen);
+    whiteboardButton.setAttribute("aria-pressed", String(boardOpen));
+    const presentationLabel = boardOpen && deck ? "Zur Präsentation wechseln" : "Präsentation öffnen";
+    presentationButton.setAttribute("aria-label", presentationLabel);
+    presentationButton.title = presentationLabel;
+    if (boardOpen && deck) presentationButton.removeAttribute("aria-haspopup");
+    else presentationButton.setAttribute("aria-haspopup", "dialog");
+
+    if (boardOpen) {
+      const boardPaper = byId("whiteboardPaper");
+      const toolbar = byId("whiteboardTools");
+      DrawingBoard.show(boardPaper, toolbar, boardDrawing, boardRatio ?? 16 / 9);
+      const { clientWidth, clientHeight } = whiteboardArea;
+      if (boardRatio === null && clientWidth && clientHeight) {
+        boardRatio = clientWidth / clientHeight;
+      }
+      DrawingBoard.fitWhiteboard(boardRatio ?? 16 / 9);
+    } else if (deck) {
+      showSlideDrawing(deck, slideIndex);
+    } else {
+      DrawingBoard.hide();
+    }
+
     const label = expanded ? "Folie verkleinern" : "Folie vergrößern";
     sizeButton.title = label;
     sizeButton.setAttribute("aria-label", label);
@@ -51,11 +69,10 @@
     sizeButton.querySelector("use").setAttribute("href", expanded ? "#icon-exit-fullscreen" : "#icon-fullscreen");
   }
 
-  function setEraser(active) {
-    endGesture();
-    ink.classList.toggle("is-erasing", active);
-    pen.setAttribute("aria-pressed", String(!active));
-    eraser.setAttribute("aria-pressed", String(active));
+  function showSlideDrawing(presentation, index) {
+    const slide = presentation.slides[index];
+    const drawing = presentation.drawings[index] ??= DrawingBoard.createScene();
+    DrawingBoard.show(paper, byId("slideTools"), drawing, slide.width / slide.height);
   }
 
   function displaySlide(presentation, index) {
@@ -82,17 +99,11 @@
       throw error;
     }
 
-    endGesture();
     content.replaceChildren(elements);
     content.style.background = background;
     SlidePreview.revokeImageUrls(imageUrls);
     imageUrls = urls;
-    paper.style.setProperty("--slide-ratio", ratio);
-    ink.setAttribute("viewBox", `0 0 1000 ${1000 / ratio}`);
-    const drawing = presentation.drawings[index] ??= svgElement("g");
-    ink.replaceChildren(drawing);
     slideIndex = index;
-    byId("slideNumber").textContent = `${index + 1} / ${presentation.slides.length}`;
     previous.disabled = index === 0;
     next.disabled = index === presentation.slides.length - 1;
     slideError.hidden = true;
@@ -103,6 +114,7 @@
     if (!deck || index < 0 || index >= deck.slides.length) return;
     try {
       displaySlide(deck, index);
+      showSlideDrawing(deck, index);
     } catch {
       slideError.textContent = `Folie ${index + 1} konnte nicht angezeigt werden.`;
       slideError.hidden = false;
@@ -112,10 +124,8 @@
   function unload() {
     deck = null;
     expanded = false;
-    ink.replaceChildren();
     content.replaceChildren();
     SlidePreview.revokeImageUrls(imageUrls);
-    setEraser(false);
     updateLayout();
   }
 
@@ -153,12 +163,16 @@
     updateImportButton();
   }
 
-  byId("presentationButton").addEventListener("click", () => {
+  presentationButton.addEventListener("click", () => {
+    if (boardOpen && deck) {
+      boardOpen = false;
+      pasteRequest++;
+      updateLayout();
+      return;
+    }
     fileInput.value = "";
     tasksChoice.checked = deck?.withTasks ?? false;
     byId("closeDeck").hidden = !deck;
-    byId("currentDeck").hidden = !deck;
-    byId("currentDeck").textContent = deck ? `Geöffnet: ${deck.name}` : "";
     status.textContent = "";
     updateImportButton();
     dialog.showModal();
@@ -197,13 +211,12 @@
     try {
       const slides = await readSlides(file, format, request.signal);
       if (request.signal.aborted || !dialog.open) return;
-      const loaded = { name: file.name, slides, drawings: [], withTasks: tasksChoice.checked };
+      const loaded = { slides, drawings: [], withTasks: tasksChoice.checked };
       displaySlide(loaded, 0);
       deck = loaded;
       expanded = false;
-      byId("slideTitle").textContent = file.name.replace(/\.(pptx|odp)$/i, "");
-      byId("slideTitle").title = file.name;
-      setEraser(false);
+      boardOpen = false;
+      pasteRequest++;
       updateLayout();
       dialog.close();
     } catch {
@@ -225,8 +238,17 @@
     expanded = !expanded;
     updateLayout();
   });
+  whiteboardButton.addEventListener("click", () => {
+    boardOpen = !boardOpen;
+    pasteRequest++;
+    showPasteStatus("");
+    updateLayout();
+  });
+  new ResizeObserver(() => {
+    if (boardOpen && boardRatio) DrawingBoard.fitWhiteboard(boardRatio);
+  }).observe(whiteboardArea);
   document.addEventListener("keydown", event => {
-    if (!deck || document.querySelector("dialog[open]") || event.defaultPrevented ||
+    if (!deck || boardOpen || document.querySelector("dialog[open], :popover-open") || event.defaultPrevented ||
         event.altKey || event.ctrlKey || event.metaKey ||
         event.target.closest("input, textarea, select, [contenteditable]")) return;
     if (event.key === "Escape" && expanded) {
@@ -238,74 +260,83 @@
       turnPage(event.key === "ArrowLeft" ? -1 : 1);
     }
   });
-  byId("resetButton").addEventListener("click", unload);
-  pen.addEventListener("click", () => setEraser(false));
-  eraser.addEventListener("click", () => setEraser(true));
-  color.addEventListener("input", () => setEraser(false));
-
-  function addPoint(event) {
-    const point = ink.createSVGPoint();
-    point.x = event.clientX;
-    point.y = event.clientY;
-    gesture.line.points.appendItem(point.matrixTransform(ink.getScreenCTM().inverse()));
-  }
-
-  function eraseTo(x, y) {
-    // Auch zwischen zwei schnellen Zeigerereignissen jede gekreuzte Linie treffen.
-    const dx = x - gesture.x;
-    const dy = y - gesture.y;
-    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
-    for (let i = 1; i <= steps; i++) {
-      const hit = document.elementFromPoint(gesture.x + dx * i / steps, gesture.y + dy * i / steps);
-      if (hit && ink.contains(hit)) hit.closest(".ink-stroke")?.remove();
-    }
-    gesture.x = x;
-    gesture.y = y;
-  }
-
-  ink.addEventListener("pointerdown", event => {
-    if (!deck || gesture || event.button !== 0) return;
-    event.preventDefault();
-    panel.focus({ preventScroll: true });
-    ink.setPointerCapture(event.pointerId);
-    gesture = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    if (ink.classList.contains("is-erasing")) {
-      eraseTo(event.clientX, event.clientY);
-      return;
-    }
-    const stroke = svgElement("g");
-    stroke.classList.add("ink-stroke");
-    stroke.setAttribute("stroke", color.value);
-    stroke.setAttribute("stroke-width", "3.5");
-    const line = svgElement("polyline");
-    line.id = `ink-stroke-${++strokeId}`;
-    const hitArea = svgElement("use");
-    hitArea.setAttribute("href", `#${line.id}`);
-    stroke.append(line, hitArea);
-    deck.drawings[slideIndex].append(stroke);
-    gesture.line = line;
-    addPoint(event);
-    addPoint(event); // Ein einzelnes Antippen ergibt einen Punkt.
+  byId("resetButton").addEventListener("click", () => {
+    boardDrawing = DrawingBoard.createScene();
+    boardRatio = null;
+    pasteRequest++;
+    unload();
   });
 
-  function movePointer(event) {
-    if (gesture?.pointerId !== event.pointerId) return;
-    if (gesture.line) {
-      const samples = event.getCoalescedEvents?.();
-      for (const sample of samples?.length ? samples : [event]) addPoint(sample);
-    } else {
-      eraseTo(event.clientX, event.clientY);
-    }
+  function showPasteStatus(message) {
+    const output = byId("pasteStatus");
+    output.textContent = message;
+    output.hidden = !message;
   }
-  ink.addEventListener("pointermove", movePointer);
-  ink.addEventListener("pointerup", event => {
-    if (gesture?.pointerId !== event.pointerId) return;
-    movePointer(event);
-    endGesture();
-  });
-  for (const name of ["pointercancel", "lostpointercapture"]) {
-    ink.addEventListener(name, event => {
-      if (gesture?.pointerId === event.pointerId) endGesture();
+
+  const imageTypes = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp"];
+
+  async function readClipboard() {
+    if (navigator.clipboard?.read) {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = imageTypes.find(candidate => item.types.includes(candidate));
+        if (type) return { image: await item.getType(type) };
+      }
+      for (const item of items) {
+        if (item.types.includes("text/plain")) return { text: await (await item.getType("text/plain")).text() };
+      }
+      return {};
+    }
+    return { text: await navigator.clipboard.readText() };
+  }
+
+  function asDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
     });
   }
+
+  async function pasteFrom(read) {
+    const request = ++pasteRequest;
+    const available = () => request === pasteRequest && boardOpen;
+    showPasteStatus("");
+    try {
+      const { image, text } = await read();
+      if (!available()) return;
+      if (image) {
+        const element = new Image();
+        element.alt = "Bild aus der Zwischenablage";
+        element.draggable = false;
+        element.src = await asDataUrl(image);
+        await element.decode();
+        if (available()) DrawingBoard.place(element, element.naturalWidth, element.naturalHeight);
+      } else if (text?.trim()) {
+        const element = document.createElement("div");
+        element.className = "board-paste-text measure-paste";
+        element.textContent = text;
+        document.body.append(element);
+        const { width, height } = element.getBoundingClientRect();
+        element.remove();
+        element.classList.remove("measure-paste");
+        DrawingBoard.place(element, Math.ceil(width), Math.ceil(height));
+      } else {
+        showPasteStatus("Die Zwischenablage enthält keinen Text und kein unterstütztes Bild.");
+      }
+    } catch {
+      if (available()) showPasteStatus("Einfügen per Tastatur versuchen (Strg+V oder ⌘+V).");
+    }
+  }
+
+  byId("pasteBoard").addEventListener("click", () => pasteFrom(readClipboard));
+  document.addEventListener("paste", event => {
+    if (!boardOpen || document.querySelector("dialog[open], :popover-open") ||
+        event.target.closest("input, textarea, [contenteditable]")) return;
+    event.preventDefault();
+    const image = [...event.clipboardData.files].find(file => imageTypes.includes(file.type));
+    const text = event.clipboardData.getData("text/plain");
+    pasteFrom(() => ({ image, text }));
+  });
 })();
