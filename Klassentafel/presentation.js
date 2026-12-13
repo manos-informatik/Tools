@@ -378,7 +378,7 @@ const BoardPresentation = (() => {
         element.draggable = false;
         element.src = await asDataUrl(image);
         await element.decode();
-        if (available()) DrawingBoard.place(element, element.naturalWidth, element.naturalHeight, { resizable: true });
+        if (available()) DrawingBoard.place(element, element.naturalWidth, element.naturalHeight);
       } else if (text?.trim()) {
         const element = document.createElement("div");
         element.className = "board-paste-text measure-paste";

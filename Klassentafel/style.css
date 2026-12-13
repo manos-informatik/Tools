@@ -479,20 +479,24 @@ h2 { margin: 0; color: var(--primary); font-size: clamp(22px, 1.7vw, 32px); font
   padding: 4px;
   scrollbar-width: thin;
 }
-.board-images { flex: 1 1 150px; justify-content: flex-end; min-width: 0; }
-.image-choice { flex: 0 0 auto; min-height: 42px; padding: 6px 12px; }
-#removeBoardImage { color: var(--danger); }
+.board-edit { margin-left: auto; gap: 8px; min-width: 198px; justify-content: flex-end; }
+#editBoardItems { min-height: 42px; min-width: 148px; padding: 8px 12px; }
+#editBoardItems[aria-pressed="true"] { color: var(--on-primary); background: var(--primary); }
+#removeBoardItem { color: var(--danger); }
 .board-item { pointer-events: none; }
-.board-item.placing { pointer-events: auto; cursor: move; }
-.board-item.placing .board-item-frame { outline: 3px dashed #1185bc; outline-offset: -3px; }
+.slide-ink.is-editing { cursor: default; }
+.is-editing .stroke-layer { opacity: .35; pointer-events: none; }
+.is-editing .board-item { pointer-events: auto; cursor: move; outline: 2px dashed #5484a3; outline-offset: -1px; }
+.is-editing .board-item.placing { outline: 3px solid #1185bc; overflow: visible; }
 .resize-paste {
   position: absolute;
   right: 0;
   bottom: 0;
   display: grid;
   place-items: center;
-  width: min(var(--resize-handle, 24px), 70%);
-  height: min(var(--resize-handle, 24px), 70%);
+  width: var(--resize-handle, 24px);
+  height: var(--resize-handle, 24px);
+  transform: translate(45%, 45%);
   padding: 0;
   border: 1px solid white;
   border-radius: 4px;
@@ -505,7 +509,6 @@ h2 { margin: 0; color: var(--primary); font-size: clamp(22px, 1.7vw, 32px); font
 .resize-paste:focus-visible { outline: 2px solid #126897; outline-offset: -4px; }
 .measure-paste { position: fixed; top: 0; left: 0; visibility: hidden; width: max-content; max-width: 630px; }
 #pasteStatus { position: absolute; bottom: 64px; left: 20px; right: 20px; margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--bg); pointer-events: none; }
-#fixPaste { min-height: 42px; padding: 8px 12px; }
 #pdfStatus {
   position: fixed;
   z-index: 2;
