@@ -196,10 +196,12 @@
         addPage(`Präsentation ${deckIndex + 1} - Folie ${slideIndex + 1}`, canvas);
       }
     }
-    for (const [index, layer] of boards.entries()) {
-      if (!layer) continue;
-      const bounds = boardBounds(layer, boardRatio);
-      const canvas = await toCanvas([drawingSvg(layer, bounds)], bounds.width / bounds.height);
+    for (const [index, board] of boards.entries()) {
+      if (!board) continue;
+      const bounds = boardBounds(board.layer, boardRatio);
+      const drawing = drawingSvg(board.layer, bounds);
+      DrawingBoard.renderBackground(drawing, board.background);
+      const canvas = await toCanvas([drawing], bounds.width / bounds.height);
       addPage(`Whiteboard ${index + 1}`, canvas);
     }
     return pdf;

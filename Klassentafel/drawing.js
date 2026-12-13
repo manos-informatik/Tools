@@ -14,6 +14,7 @@ const DrawingBoard = (() => {
   const spectrum = byId("inkSpectrum");
   const widthPanel = byId("inkWidthPanel");
   const widthSlider = byId("inkWidth");
+  const backgroundPanel = byId("backgroundPanel");
   const lineWidths = {
     pen: { value: 2, min: 1, max: 14, step: .5, label: "Stiftbreite" },
     marker: { value: 21, min: 6, max: 50, step: 1, label: "Markerbreite" }
@@ -39,26 +40,32 @@ const DrawingBoard = (() => {
   const whiteboardTools = { tool: "pen" };
   let controls = whiteboardTools;
   let scene = null;
-  let gesture = null;
+  const gestures = new Map();
+  let eraseBefore = null;
   let placing = null;
   let strokeId = 0;
 
   function createScene() {
-    return { layer: svg("g"), undo: [], redo: [], nextImage: 1 };
+    return {
+      layer: svg("g"), undo: [], redo: [], nextImage: 1,
+      background: { pattern: "plain", spacing: 28 }
+    };
   }
 
   function show(paper, toolbar, nextScene, ratio, nextControls = whiteboardTools) {
     if (scene !== nextScene) {
       finishPlacement();
-      finishGesture();
+      finishGestures();
       palette.hidePopover();
       widthPanel.hidePopover();
+      backgroundPanel.hidePopover();
       scene = nextScene;
       ink.replaceChildren(scene.layer, widthPreview);
       paper.append(ink);
       toolbar.append(tools);
       tools.hidden = false;
       controls = nextControls;
+      if (controls === whiteboardTools) updateBackgroundChoices();
       renderTools();
       updateHistory();
     }
@@ -68,9 +75,10 @@ const DrawingBoard = (() => {
 
   function hide() {
     finishPlacement();
-    finishGesture();
+    finishGestures();
     palette.hidePopover();
     widthPanel.hidePopover();
+    backgroundPanel.hidePopover();
     scene = null;
     controls = whiteboardTools;
     ink.replaceChildren();
@@ -82,9 +90,62 @@ const DrawingBoard = (() => {
     ink.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
     widthPreview.setAttribute("cx", x + width / 2);
     widthPreview.setAttribute("cy", y + height / 2);
+    if (controls === whiteboardTools) renderBackground(ink, scene.background);
+  }
+
+  function updateBackgroundChoices() {
+    const { pattern, spacing } = scene.background;
+    for (const button of backgroundPanel.querySelectorAll("[data-pattern]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.pattern === pattern));
+    }
+    for (const button of backgroundPanel.querySelectorAll("[data-spacing]")) {
+      button.disabled = pattern === "plain";
+      button.setAttribute("aria-pressed", String(!button.disabled && Number(button.dataset.spacing) === spacing));
+    }
+  }
+
+  backgroundPanel.addEventListener("click", event => {
+    const button = event.target.closest("[data-pattern], [data-spacing]");
+    if (!button || !scene || controls !== whiteboardTools) return;
+    const { pattern, spacing } = button.dataset;
+    scene.background = {
+      pattern: pattern ?? scene.background.pattern,
+      spacing: spacing ? Number(spacing) : scene.background.spacing
+    };
+    updateBackgroundChoices();
+    renderBackground(ink, scene.background);
+  });
+
+  // Das Muster liegt unter der Zeichnung und bleibt bei Größenwechsel und PDF-Export
+  // an denselben Tafelkoordinaten ausgerichtet. Es gehört nicht zum Zeichenverlauf.
+  function renderBackground(target, { pattern, spacing }) {
+    target.querySelector(".board-guides")?.remove();
+    if (pattern === "plain") return;
+    const { x, y, width, height } = target.viewBox.baseVal;
+    const left = Math.floor(x / spacing) * spacing;
+    const top = Math.floor(y / spacing) * spacing;
+    const paths = [];
+    for (let row = top; row < y + height; row += spacing) {
+      paths.push(`M${left} ${row}H${x + width}`);
+    }
+    if (pattern === "grid") {
+      for (let column = left; column < x + width; column += spacing) {
+        paths.push(`M${column} ${top}V${y + height}`);
+      }
+    }
+    const guides = svg("path");
+    guides.classList.add("board-guides");
+    guides.setAttribute("pointer-events", "none");
+    guides.setAttribute("d", paths.join(""));
+    const dots = pattern === "dots";
+    guides.setAttribute("stroke", dots ? "#88a3bf" : "#b9cde0");
+    guides.setAttribute("stroke-width", dots ? 2.2 : .8);
+    if (dots) guides.setAttribute("stroke-dasharray", `0 ${spacing}`);
+    target.prepend(guides);
   }
 
   function whiteboardBounds(layer, ratio) {
+    if (!layer.childElementCount) return { left: 0, top: 0, width: 1000, height: 1000 / ratio };
     const drawing = layer.getBBox();
     const left = Math.min(0, drawing.x - 12);
     const top = Math.min(0, drawing.y - 12);
@@ -144,6 +205,7 @@ const DrawingBoard = (() => {
     if (!node) return;
     const wasSelected = placing?.node === node;
     finishPlacement();
+    finishGestures();
     if (!wasSelected) startPlacement(imageDetails.get(node));
   });
 
@@ -174,7 +236,7 @@ const DrawingBoard = (() => {
   function stepHistory(forward) {
     if (!scene) return;
     finishPlacement();
-    finishGesture();
+    finishGestures();
     const source = forward ? scene.redo : scene.undo;
     const destination = forward ? scene.undo : scene.redo;
     const entry = source.pop();
@@ -206,7 +268,7 @@ const DrawingBoard = (() => {
   function chooseTool(nextTool) {
     widthPanel.hidePopover();
     finishPlacement();
-    finishGesture();
+    finishGestures();
     controls.tool = nextTool;
     renderTools();
   }
@@ -317,18 +379,42 @@ const DrawingBoard = (() => {
   spectrum.addEventListener("input", () => useColor(spectrum.value));
   renderColors();
 
-  function finishGesture() {
+  function finishGestures() {
+    for (const pointerId of gestures.keys()) finishGesture(pointerId);
+  }
+
+  function finishGesture(pointerId) {
+    const gesture = gestures.get(pointerId);
     if (!gesture) return;
-    const { pointerId, before, imageBefore } = gesture;
-    gesture = null;
+    gestures.delete(pointerId);
     if (ink.hasPointerCapture(pointerId)) ink.releasePointerCapture(pointerId);
-    if (before) remember(before);
-    if (imageBefore) rememberImageEdit(imageBefore);
+    // Ein Verlaufsschritt pro Finger, auch wenn die Finger in anderer Reihenfolge abheben.
+    if (gesture.stroke) {
+      const active = new Set(Array.from(gestures.values(), item => item.stroke));
+      const after = [...scene.layer.children].filter(node => !active.has(node));
+      record({ before: after.filter(node => node !== gesture.stroke), after });
+    } else if (gesture.erased) {
+      if (gesture.erased.size) {
+        const after = eraseBefore.filter(node => !gesture.erased.has(node));
+        record({ before: eraseBefore, after });
+        eraseBefore = after;
+      }
+      if (!gestures.size) eraseBefore = null;
+    } else if (gesture.point) {
+      if (placing.pinch) {
+        placing.pinch = null;
+        const [remaining] = gestures.values();
+        startDrag(remaining);
+      } else if (placing.imageBefore) {
+        rememberImageEdit(placing.imageBefore);
+        placing.imageBefore = null;
+      }
+    }
   }
 
   function finishPlacement() {
     if (!placing) return;
-    finishGesture();
+    finishGestures();
     placing.node.classList.remove("placing");
     placing.handle?.remove();
     const { before } = placing;
@@ -345,7 +431,7 @@ const DrawingBoard = (() => {
 
   function place(content, width, height, { resizable = false } = {}) {
     finishPlacement();
-    finishGesture();
+    finishGestures();
     const bounds = ink.viewBox.baseVal;
     const initialScale = resizable ? Math.max(1, 100 / Math.max(width, height)) : 1;
     const scale = Math.min(initialScale, bounds.width * .76 / width, bounds.height * .76 / height);
@@ -427,13 +513,67 @@ const DrawingBoard = (() => {
     record({ image: imageDetails.get(placing.node), before, after });
   }
 
-  function resizePlacement(scale) {
+  function movePlacement(x, y) {
+    const { node } = placing;
+    const bounds = ink.viewBox.baseVal;
+    node.setAttribute("x", Math.max(bounds.x, Math.min(x, bounds.x + bounds.width - node.width.baseVal.value)));
+    node.setAttribute("y", Math.max(bounds.y, Math.min(y, bounds.y + bounds.height - node.height.baseVal.value)));
+  }
+
+  function resizePlacement(scale, center = null) {
     const { node, width, height } = placing;
     const bounds = ink.viewBox.baseVal;
-    const maxScale = Math.min((bounds.x + bounds.width - node.x.baseVal.value) / width,
-      (bounds.y + bounds.height - node.y.baseVal.value) / height);
+    const availableWidth = center ? bounds.width : bounds.x + bounds.width - node.x.baseVal.value;
+    const availableHeight = center ? bounds.height : bounds.y + bounds.height - node.y.baseVal.value;
+    const maxScale = Math.min(availableWidth / width, availableHeight / height);
     const minScale = Math.min(maxScale, 40 * bounds.width / ink.clientWidth / Math.max(width, height));
-    setItemScale(placing, Math.max(minScale, Math.min(scale, maxScale)));
+    const actual = Math.max(minScale, Math.min(scale, maxScale));
+    setItemScale(placing, actual);
+    if (center) movePlacement(center.x - placing.pinch.dx * actual, center.y - placing.pinch.dy * actual);
+  }
+
+  function startDrag(gesture) {
+    gesture.resize = null;
+    gesture.dx = gesture.point.x - placing.node.x.baseVal.value;
+    gesture.dy = gesture.point.y - placing.node.y.baseVal.value;
+  }
+
+  function touchPair() {
+    const [{ point: a }, { point: b }] = gestures.values();
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+  }
+
+  function startPlacementGesture(gesture, point, event) {
+    const { node, width } = placing;
+    const scale = node.width.baseVal.value / width;
+    gesture.point = point;
+    gesture.touch = event.pointerType === "touch";
+    if (gestures.size === 2) {
+      // Der Bildpunkt zwischen den Fingern bleibt beim Skalieren unter ihrer Mitte.
+      const { x, y, distance } = touchPair();
+      placing.pinch = {
+        scale, distance, dx: (x - node.x.baseVal.value) / scale, dy: (y - node.y.baseVal.value) / scale
+      };
+      return;
+    }
+    if (!placing.before) placing.imageBefore = readGeometry(placing);
+    if (placing.handle?.contains(event.target)) gesture.resize = { x: point.x, y: point.y, scale };
+    else startDrag(gesture);
+  }
+
+  function movePlacementGesture(gesture, point) {
+    gesture.point = point;
+    if (placing.pinch) {
+      const center = touchPair();
+      resizePlacement(placing.pinch.scale * center.distance / placing.pinch.distance, center);
+    } else if (gesture.resize) {
+      const { x, y, scale } = gesture.resize;
+      const { width, height } = placing;
+      const change = ((point.x - x) * width + (point.y - y) * height) / (width ** 2 + height ** 2);
+      resizePlacement(scale + change);
+    } else {
+      movePlacement(point.x - gesture.dx, point.y - gesture.dy);
+    }
   }
 
   function pointAt(event, inverse) {
@@ -443,52 +583,68 @@ const DrawingBoard = (() => {
     return point.matrixTransform(inverse);
   }
 
-  function eraseTo(x, y) {
+  function eraseTo(gesture, x, y) {
     const dx = x - gesture.x;
     const dy = y - gesture.y;
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
     for (let i = 1; i <= steps; i++) {
       const hit = document.elementFromPoint(gesture.x + dx * i / steps, gesture.y + dy * i / steps);
-      if (ink.contains(hit)) hit.closest(".ink-stroke")?.remove();
+      const stroke = hit?.closest(".ink-stroke");
+      if (stroke && ink.contains(stroke)) {
+        gesture.erased.add(stroke);
+        stroke.remove();
+      }
     }
     gesture.x = x;
     gesture.y = y;
   }
 
+  // Die Zeichenfläche verarbeitet Mehrfingerbewegungen selbst. Sonst kann der
+  // Browser den ersten Tipp auf die Werkzeugleiste danach unterdrücken.
+  ink.addEventListener("touchstart", event => {
+    if (event.cancelable && event.touches.length > 1) event.preventDefault();
+  }, { passive: false });
+
   ink.addEventListener("pointerdown", event => {
-    if (!scene || gesture || event.button !== 0) return;
+    const { pointerId, clientX: x, clientY: y } = event;
+    if (!scene || gestures.has(pointerId) || event.button !== 0) return;
     event.preventDefault();
     ink.closest("section").focus({ preventScroll: true });
+    if (backgroundPanel.matches(":popover-open")) {
+      backgroundPanel.hidePopover();
+      return;
+    }
     if (widthPanel.matches(":popover-open")) {
       widthPanel.hidePopover();
       renderWidthPreview();
       return;
     }
     const { tool } = controls;
+    const moving = placing?.node.contains(event.target);
+    if (placing && gestures.size) {
+      const [first] = gestures.values();
+      if (!moving || !placing.handle || gestures.size > 1 || !first.touch || event.pointerType !== "touch") return;
+    }
+    ink.setPointerCapture(pointerId);
     if (tool === "present") {
-      ink.setPointerCapture(event.pointerId);
-      gesture = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, presenting: true };
+      // Mehrere gleichzeitige Kontakte sind kein Tippen zum Umblättern.
+      for (const active of gestures.values()) active.dragged = true;
+      gestures.set(pointerId, { x, y, presenting: true, dragged: gestures.size > 0 });
       return;
     }
-    const inverse = ink.getScreenCTM().inverse();
-    const point = pointAt(event, inverse);
-    const moving = placing?.node.contains(event.target) ? placing.node : null;
+    const point = pointAt(event, ink.getScreenCTM().inverse());
     if (!moving) finishPlacement();
-    ink.setPointerCapture(event.pointerId);
-    gesture = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    const gesture = { x, y };
+    gestures.set(pointerId, gesture);
     if (moving) {
-      if (!placing.before) gesture.imageBefore = readGeometry(placing);
-      if (placing.handle?.contains(event.target)) {
-        gesture.resize = { x: point.x, y: point.y, scale: moving.width.baseVal.value / placing.width };
-      } else {
-        gesture.move = { node: moving, dx: point.x - moving.x.baseVal.value, dy: point.y - moving.y.baseVal.value };
-      }
+      startPlacementGesture(gesture, point, event);
       return;
     }
 
-    gesture.before = [...scene.layer.children];
     if (tool === "eraser") {
-      eraseTo(event.clientX, event.clientY);
+      eraseBefore ??= [...scene.layer.children];
+      gesture.erased = new Set();
+      eraseTo(gesture, x, y);
       return;
     }
     const stroke = svg("g");
@@ -502,27 +658,19 @@ const DrawingBoard = (() => {
     hitArea.setAttribute("href", `#${line.id}`);
     stroke.append(line, hitArea);
     scene.layer.append(stroke);
+    gesture.stroke = stroke;
     gesture.line = line;
     line.points.appendItem(point);
     line.points.appendItem(point); // Ein einzelnes Antippen ergibt einen Punkt.
   });
 
   function movePointer(event) {
-    if (gesture?.pointerId !== event.pointerId) return;
+    const gesture = gestures.get(event.pointerId);
+    if (!gesture) return;
     if (gesture.presenting) {
       if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) gesture.dragged = true;
-    } else if (gesture.resize) {
-      const { x, y, scale } = gesture.resize;
-      const { width, height } = placing;
-      const point = pointAt(event, ink.getScreenCTM().inverse());
-      const change = ((point.x - x) * width + (point.y - y) * height) / (width ** 2 + height ** 2);
-      resizePlacement(scale + change);
-    } else if (gesture.move) {
-      const { node, dx, dy } = gesture.move;
-      const point = pointAt(event, ink.getScreenCTM().inverse());
-      const bounds = ink.viewBox.baseVal;
-      node.setAttribute("x", Math.max(bounds.x, Math.min(point.x - dx, bounds.x + bounds.width - node.width.baseVal.value)));
-      node.setAttribute("y", Math.max(bounds.y, Math.min(point.y - dy, bounds.y + bounds.height - node.height.baseVal.value)));
+    } else if (gesture.point) {
+      movePlacementGesture(gesture, pointAt(event, ink.getScreenCTM().inverse()));
     } else if (gesture.line) {
       const inverse = ink.getScreenCTM().inverse();
       const samples = event.getCoalescedEvents?.();
@@ -530,16 +678,17 @@ const DrawingBoard = (() => {
         gesture.line.points.appendItem(pointAt(sample, inverse));
       }
     } else {
-      eraseTo(event.clientX, event.clientY);
+      eraseTo(gesture, event.clientX, event.clientY);
     }
   }
 
   ink.addEventListener("pointermove", movePointer);
   ink.addEventListener("pointerup", event => {
-    if (gesture?.pointerId !== event.pointerId) return;
+    const gesture = gestures.get(event.pointerId);
+    if (!gesture) return;
     movePointer(event);
     const navigate = gesture.presenting && !gesture.dragged;
-    finishGesture();
+    finishGesture(event.pointerId);
     if (navigate) {
       const bounds = ink.getBoundingClientRect();
       const x = event.clientX - bounds.left;
@@ -550,9 +699,7 @@ const DrawingBoard = (() => {
     }
   });
   for (const type of ["pointercancel", "lostpointercapture"]) {
-    ink.addEventListener(type, event => {
-      if (gesture?.pointerId === event.pointerId) finishGesture();
-    });
+    ink.addEventListener(type, event => finishGesture(event.pointerId));
   }
 
   function capture(drawing) {
@@ -562,5 +709,5 @@ const DrawingBoard = (() => {
     layer.querySelectorAll(".placing").forEach(element => element.classList.remove("placing"));
     return layer;
   }
-  return { createScene, show, hide, place, finishGesture, fitWhiteboard, whiteboardBounds, capture };
+  return { createScene, show, hide, place, finishGestures, fitWhiteboard, whiteboardBounds, renderBackground, capture };
 })();

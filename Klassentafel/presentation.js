@@ -43,7 +43,7 @@ const BoardPresentation = (() => {
   let pendingRead = null;
 
   function updateLayout() {
-    DrawingBoard.finishGesture();
+    DrawingBoard.finishGestures();
     const withTasks = Boolean(deck?.withTasks && !expanded);
     panel.hidden = !deck || boardOpen;
     whiteboard.hidden = !boardOpen;
@@ -411,7 +411,10 @@ const BoardPresentation = (() => {
       decks: lessonDecks.map(({ slides, drawings }) => slides.map((slide, index) => ({
         slide, annotation: DrawingBoard.capture(drawings[index])
       }))),
-      boards: boardDrawings.map(DrawingBoard.capture),
+      boards: boardDrawings.map(board => {
+        const layer = DrawingBoard.capture(board);
+        return layer && { layer, background: board.background };
+      }),
       boardRatio: boardRatio ?? 16 / 9
     };
   }
