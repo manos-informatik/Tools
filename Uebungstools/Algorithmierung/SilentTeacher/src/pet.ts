@@ -11,18 +11,25 @@ export const animals = {
 export type Animal = keyof typeof animals
 
 export const foods = {
-  rainbow: { name: 'Regenbogenfrucht', price: 30, joy: 3 },
-  cloud: { name: 'Wolkenkeks', price: 40, joy: 4 },
-  magicBerry: { name: 'Zauberbeere', price: 60, joy: 5 },
-  ice: { name: 'Schneekristall', price: 75, joy: 5 },
-  star: { name: 'Sternenfutter', price: 100, joy: 5 },
+  rainbow: { name: 'Regenbogenfrucht', price: 30, xp: 3 },
+  cloud: { name: 'Wolkenkeks', price: 40, xp: 4 },
+  magicBerry: { name: 'Zauberbeere', price: 60, xp: 6 },
+  ice: { name: 'Schneekristall', price: 75, xp: 8 },
+  star: { name: 'Sternenfutter', price: 100, xp: 10 },
 }
 export type Food = keyof typeof foods
 export const menu = Object.keys(foods) as Food[]
-export const duration = 10
+export const minute = 60_000
+export const durationMinutes = 5
+type Transformation = { food: Food, expiresAt: number }
+
+export function minutesLeft(effect: Transformation | null, now = Date.now()) {
+  return effect ? Math.max(0, Math.ceil((effect.expiresAt - now) / minute)) : 0
+}
+
 export const transformations = {
   rainbow: { name: 'Regenbogen', description: 'Regenbogenfarben und Polarlicht' },
-  cloud: { name: 'Schweben', description: 'Dein Tier schwebt unter silbrigen Wolken' },
+  cloud: { name: 'Wolkenbett', description: 'Dein Tier schwebt auf einer Wolke im Mondlicht' },
   magicBerry: { name: 'Zauberflügel', description: 'Kleine Flügel und Glühwürmchen im Wald' },
   ice: { name: 'Wintertraum', description: 'Winterträume und verschneite Gipfel' },
   star: { name: 'Sternenspur', description: 'Sternenspur und leuchtende Sternbilder' },
@@ -43,14 +50,13 @@ export function newPet() {
     life: newLife(),
     practiceHits: 0,
     inventory: Object.fromEntries(menu.map(key => [key, 0])) as Record<Food, number>,
-    transformation: null as { food: Food, left: number } | null,
+    transformation: null as Transformation | null,
   }
 }
 export type Pet = ReturnType<typeof newPet>
 
 export function rewardCorrect(pet: Pet) {
   pet.coins += reward.correct
-  if (pet.transformation && --pet.transformation.left === 0) pet.transformation = null
 }
 
 export function rewardPractice(pet: Pet) {
@@ -70,9 +76,10 @@ export function buy(pet: Pet, food: Food) {
   return true
 }
 
-export function feed(pet: Pet, food: Food) {
+export function feed(pet: Pet, food: Food, now = Date.now()) {
   if (!pet.kind || !pet.inventory[food]) return false
   pet.inventory[food]--
-  pet.transformation = { food, left: duration }
+  pet.life.foodXp += foods[food].xp
+  pet.transformation = { food, expiresAt: now + durationMinutes * minute }
   return true
 }

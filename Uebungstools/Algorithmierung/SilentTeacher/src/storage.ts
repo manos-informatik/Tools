@@ -2,7 +2,7 @@ import { byId, catalog, concept } from './catalog'
 import { limits, storageKey, type Policy } from './config'
 import { materialize, start, type Progress, type Stats } from './learning'
 import { check } from './check'
-import { animals, duration, menu, reward, roundSize } from './pet'
+import { animals, durationMinutes, menu, minute, reward, roundSize } from './pet'
 import { items, petProgress, slot, unlocked, type Item } from './pet-items'
 import { achievements } from './achievements'
 
@@ -55,7 +55,7 @@ function stats(s: Stats): Stats {
   }
 }
 
-export function deserialize(raw: string): Progress {
+export function deserialize(raw: string, now = Date.now()): Progress {
   insist(raw.length < 2_000_000)
   const data = JSON.parse(raw) as Progress
   insist(data.version === 1)
@@ -107,15 +107,26 @@ export function deserialize(raw: string): Progress {
     }
     if (effect !== undefined && effect !== null) {
       insist(kind && menu.includes(effect.food))
-      const left = number(effect.left, duration)
-      insist(left > 0)
-      p.pet.transformation = { food: effect.food, left }
+      // Old saves counted ten answers. Keep the same fraction of the new five minutes.
+      let expiresAt: number
+      if ('left' in effect) {
+        const left = number(effect.left, 10)
+        insist(left > 0 && !Object.hasOwn(effect, 'expiresAt'))
+        expiresAt = now + durationMinutes * minute * left / 10
+      } else {
+        expiresAt = number(effect.expiresAt)
+        insist(expiresAt > 0)
+      }
+      if (expiresAt > now) {
+        p.pet.transformation = { food: effect.food, expiresAt: Math.min(expiresAt, now + durationMinutes * minute) }
+      }
     }
     // Older versions only saved the unfinished practice round.
     p.pet.life.practice = p.pet.practiceHits
     const life = data.pet.life
     if (life !== undefined) {
       const state = p.pet.life
+      if (life.foodXp !== undefined) state.foodXp = number(life.foodXp)
       state.practice = number(life.practice)
       insist(state.practice % roundSize === p.pet.practiceHits)
       const { learned, hits } = petProgress(p)

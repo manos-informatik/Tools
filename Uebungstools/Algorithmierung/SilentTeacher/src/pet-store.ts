@@ -3,10 +3,10 @@ import { achievements } from './achievements'
 import { awardList, showcase } from './award-view'
 import type { Progress } from './learning'
 import { panel, close } from './panels'
-import { animals, buy, coinUnit, duration, feed, foods, menu, reward, roundSize,
+import { animals, buy, coinUnit, durationMinutes, feed, foods, menu, minutesLeft, reward, roundSize,
   transformations, type Food } from './pet'
 import { pixels, type Sprite } from './pet-art'
-import { itemKeys, items, petProgress, stages, trickKeys, tricks, unlocked, useItem, wearable,
+import { itemKeys, items, petProgress, stages, topicXp, trickKeys, tricks, unlocked, useItem, wearable,
   type Trick } from './pet-items'
 import { petScene } from './pet-scene'
 import { el, escape, icon } from './view'
@@ -24,13 +24,13 @@ const trickIcons: Record<Trick, Sprite> = {
   choose: 'apple', jump: 'spark', collect: 'comet', dance: 'note', finale: 'crown',
 }
 
-export function petStore(p: Progress, save: () => void, eat: (food: Food) => void, edit: () => void, hide: () => void) {
+export function petStore(p: Progress, save: () => void, eat: (food: Food, levelUp?: string) => void, edit: () => void, hide: () => void) {
   const { pet } = p
   if (!pet.kind) return
   const { life } = pet
-  const { learned, stage, progress, known } = petProgress(p)
+  const { learned, xp, stage, progress, known } = petProgress(p)
   const next = stages[stage + 1]
-  panel('Mein Haustier', `
+  panel('Haustier', `
     <div id="store">
       <div class="portrait">
         <b>${escape(pet.name)}</b>
@@ -44,10 +44,10 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
         </button>
         <button class="showcase" id="homeAwards" aria-label="Ausgestellte Abzeichen ändern">${showcase(p)}</button>
       </div>
-      <button id="growth" title="Entwicklung und Tricks">
+      <button id="growth" title="Erfahrungspunkte, Stufen und Tricks">
         <span>${next ? 'Nächste Stufe · ' + next.name : 'Alle Stufen erreicht'}</span>
-        <progress value="${learned}" max="${next?.at ?? 72}"></progress>
-        <span>${learned} / ${next?.at ?? 72} Themen</span>
+        <progress value="${xp}" max="${next?.at ?? xp}" aria-label="Erfahrungspunkte"></progress>
+        <span>${next ? xp + ' / ' + next.at : xp} XP</span>
       </button>
       <div class="pet-nav" role="group" aria-label="Bereich wählen">
         ${sections.map(id => `<button data-section="${id}">${pixels(pages[id][1])}<span>${pages[id][0]}</span></button>`).join('')}
@@ -76,17 +76,14 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
   function refresh() {
     el('wallet').innerHTML = balance(pet.coins)
   }
+  let updateFood: (() => void) | undefined
   function foodShop() {
-    const effect = pet.transformation
-    receipt.textContent = effect
-      ? `${transformations[effect.food].name} · Noch ${effect.left} ${effect.left === 1 ? 'richtige Antwort' : 'richtige Antworten'}. Wechseln ersetzt den Effekt.`
-      : `Jede Portion verändert dein Tier und die Landschaft für ${duration} richtige Antworten.`
     function row(key: Food) {
       const food = foods[key]
-      return `<div class="food${effect?.food === key ? ' enchanted' : ''}" role="group" aria-label="${food.name}">
+      return `<div class="food" role="group" aria-label="${food.name}">
         ${pixels(key)}
         <div class="flavour">${food.name}
-          <span aria-label="Freude ${food.joy} von 5" role="img">${pixels('heart').repeat(food.joy)}</span>
+          <span>+${food.xp} XP</span>
           <small>${transformations[key].description}</small>
         </div>
         <button class="secondary" id="buy-${key}" aria-label="${food.name} kaufen für ${food.price} Münzen">
@@ -103,9 +100,11 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
       <p>Fehler kosten nichts. Dein Tier kann jederzeit ohne Futter schlafen.</p>
     </details>`
     function stock() {
+      const effect = pet.transformation
       for (const key of menu) {
         el<HTMLButtonElement>('buy-' + key).disabled = pet.coins < foods[key].price
         const button = el<HTMLButtonElement>('feed-' + key)
+        button.closest('.food')!.classList.toggle('enchanted', key === effect?.food)
         const count = pet.inventory[key]
         const action = effect ? (key === effect.food ? 'Erneuern' : 'Wechseln') : 'Füttern'
         button.textContent = `${action} (${count})`
@@ -113,7 +112,14 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
         button.setAttribute('aria-label', `${foods[key].name} ${action.toLowerCase()}, ${count} im Vorrat`)
       }
     }
-    stock()
+    updateFood = () => {
+      const effect = pet.transformation
+      receipt.textContent = effect
+        ? `${transformations[effect.food].name} · Noch ${minutesLeft(effect)} Min. Wechseln ersetzt den Effekt.`
+        : `Jede Portion verzaubert Tier und Landschaft für ${durationMinutes} Minuten. Die XP bleiben.`
+      stock()
+    }
+    updateFood()
     for (const key of menu) {
       el('buy-' + key).onclick = () => {
         if (!buy(pet, key)) return
@@ -127,7 +133,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
         if (!feed(pet, key)) return
         save()
         close()
-        eat(key)
+        eat(key, next && petProgress(p).stage > stage ? next.name : undefined)
         el('companion').scrollIntoView({ block: 'nearest' })
       }
     }
@@ -170,9 +176,11 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
 
   function showTricks() {
     receipt.textContent = `${known.length} von ${trickKeys.length} Tricks gelernt. Sichere die Themen, um weitere Tricks zu lernen.`
-    goods.innerHTML = `<div class="stages">${stages.map((s, i) => `
+    goods.innerHTML = `<p>Jedes erstmals gesicherte Thema bringt ${topicXp} Erfahrungspunkte (XP).
+      Dein Tier hat ${learned * topicXp} XP durch Lernen und ${life.foodXp} XP durch Zauberfutter gesammelt.</p>
+      <div class="stages">${stages.map((s, i) => `
       <span class="${i <= stage ? 'reached' : ''}" ${i === stage ? 'aria-current="step"' : ''}>
-        <b>${s.at}</b>${s.name}
+        <b>${s.at} XP</b>${s.name}
       </span>`).join('')}</div>
       <div class="trick-list">${trickKeys.map(key => {
         const trick = tricks[key]
@@ -204,6 +212,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
   }
 
   function select(key: Section) {
+    updateFood = undefined
     for (const id of sections) tab(id).setAttribute('aria-pressed', String(id === key))
     if (key === 'food') foodShop()
     else if (key === 'tricks') showTricks()
@@ -219,4 +228,11 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
   }
   refresh()
   select('food')
+  let active = pet.transformation
+  return () => {
+    if (!active) return
+    active = pet.transformation
+    if (!active) scene.refresh()
+    updateFood?.()
+  }
 }

@@ -57,6 +57,7 @@
 }
 #activeMagic {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 5px;
   font-variant-numeric: tabular-nums;
@@ -134,6 +135,17 @@
   font: bold 12px/1 var(--mono);
   color: var(--ice);
 }
+#reaction .xp {
+  color: #a7f4ff;
+  background: #10243aef;
+  border: 1px solid #377584;
+  border-radius: 9px;
+  padding: 3px 6px;
+  font-size: .73rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#reaction:has(.xp) { bottom: 112%; }
 .feeling {
   position: absolute;
   pointer-events: none;
@@ -237,12 +249,15 @@
   height: 100%;
   max-height: none;
 }
-#companion[data-effect="cloud"][data-state="sleep"]:not(.bedded) canvas {
-  animation: float-nap 10s ease-in-out infinite;
+#companion[data-effect="cloud"][data-state="sleep"] canvas {
+  animation: float-nap 7s ease-in-out infinite;
+}
+#companion[data-effect="cloud"][data-state="sleep"] #reaction {
+  bottom: 106%;
 }
 @keyframes float-nap {
-  0%, 45%, 85%, 100% { translate: 0 0; }
-  65% { translate: 0 -7px; }
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
 }
 .dreaming .snores {
   opacity: 0;
@@ -331,12 +346,14 @@
   overflow-wrap: anywhere;
 }
 .flavour span {
-  display: flex;
-  gap: 3px;
-  margin-top: 5px;
-}
-.flavour svg {
-  width: 12px;
+  display: inline-block;
+  margin-left: 4px;
+  background: #143747;
+  color: #8debdc;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: .75rem;
+  white-space: nowrap;
 }
 .flavour small {
   display: block;
@@ -406,8 +423,6 @@
   .food button { font-size: .8rem; }
   .food .secondary { grid-column: span 2; }
   .food .pixel-coin { width: 14px; }
-  .flavour svg { width: 10px; }
-  .flavour span { gap: 2px; }
 }
 @media (max-width: 450px) {
   #petMenu:has(#activeMagic:not([hidden])) {
@@ -819,8 +834,15 @@
   .award { padding: 8px; gap: 8px; font-size: .82rem; }
   .award > svg { width: 26px; }
   .award-action { font-size: .74rem; padding: 6px; }
-  #growth progress { display: none; }
-  #growth { justify-content: space-between; font-size: .7rem; }
+  #growth {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    text-align: left;
+    gap: 4px;
+    padding-block: 8px;
+    font-size: .73rem;
+  }
+  #growth progress { grid-area: 2 / 1 / auto / span 2; width: 100%; }
   .portrait { padding-right: 43px; }
   #store .actions { font-size: .79rem; }
   #store .actions button { padding: 0 8px; }

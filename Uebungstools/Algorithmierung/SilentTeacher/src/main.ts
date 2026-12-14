@@ -201,6 +201,7 @@ el('form').onsubmit = (e) => {
     friend.react(award ? 'award' : recovered ? 'gold' : learned ? 'trick' : cheer ? 'cheer' : 'good',
       !award && now.hits % 3 === 0)
     const news = [
+      now.xp > previous.xp && '+' + (now.xp - previous.xp) + ' XP',
       recovered && 'Goldenes Herz',
       now.stage > previous.stage && stages[now.stage].name,
       learned && 'Neuer Trick · ' + tricks[learned].name,

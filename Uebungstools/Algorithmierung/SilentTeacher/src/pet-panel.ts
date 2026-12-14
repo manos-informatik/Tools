@@ -1,7 +1,7 @@
 import { companion } from './companion'
 import type { Progress } from './learning'
 import { close, panel } from './panels'
-import { animals, transformations, type Animal, type Food, type Pet } from './pet'
+import { animals, minute, minutesLeft, transformations, type Animal, type Food, type Pet } from './pet'
 import { petProgress } from './pet-items'
 import { balance, petStore } from './pet-store'
 import { drawPet, pixels } from './pet-art'
@@ -19,11 +19,31 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
   const kitten = el<HTMLCanvasElement>('kitten')
   drawPet(kitten, 'cat', 'idle')
   let current: Pet | undefined
+  let timer: number | undefined
+  let refreshShop: (() => void) | undefined
+
+  function tick() {
+    sync()
+    refreshShop?.()
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tick()
+  })
+  window.addEventListener('pageshow', tick)
 
   function sync(hard?: boolean) {
     const { pet } = progress()
     const { stage } = petProgress(progress())
+    const now = Date.now()
+    const minutes = minutesLeft(pet.transformation, now)
+    window.clearTimeout(timer)
+    if (pet.transformation && !minutes) {
+      pet.transformation = null
+      persist()
+    }
     const effect = pet.transformation
+    // Only wake the clock at the next visible minute boundary, including expiry.
+    if (effect) timer = window.setTimeout(tick, effect.expiresAt - now - (minutes - 1) * minute)
     setScenery(pet.hidden ? undefined : effect?.food)
     const look = { stage, active: pet.life.active, effect: effect?.food }
     const changed = pet !== current
@@ -35,12 +55,17 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
     } else friend.update(look)
     magic.hidden = !effect || pet.hidden
     if (effect && !pet.hidden) {
-      magic.title = transformations[effect.food].name + ' · Noch ' + effect.left + (effect.left === 1 ? ' Aufgabe' : ' Aufgaben')
-      magic.innerHTML = pixels(effect.food) + effect.left + '<span class="sr-only"> · ' + magic.title + '</span>'
+      magic.title = transformations[effect.food].name + ' · Noch ' + minutes + (minutes === 1 ? ' Minute' : ' Minuten')
+      magic.innerHTML = pixels(effect.food) + minutes + ' Min.'
+      magic.setAttribute('aria-label', magic.title)
+    } else {
+      magic.replaceChildren()
+      magic.removeAttribute('title')
+      magic.removeAttribute('aria-label')
     }
     if (hard !== undefined) friend.difficulty(hard)
     if (changed) el('petLabel').innerHTML = !pet.kind ? 'Haustier wählen'
-      : icon('paw') + (pet.hidden ? 'Haustier zeigen' : 'Mein Tier')
+      : icon('paw') + (pet.hidden ? 'Haustier zeigen' : 'Haustier')
     el('trail').style.setProperty('--pet-size', [72, 77, 82, 87, 92, 96][stage] + 'px')
     purse.hidden = pet.hidden || (!pet.kind && !pet.coins)
     if (purse.dataset.value !== String(pet.coins)) {
@@ -101,10 +126,15 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
   }
 
   function shop(pet: Pet) {
-    petStore(progress(), () => { persist(); sync() }, friend.interact, () => choose(pet), () => {
+    sync()
+    refreshShop = petStore(progress(), () => { persist(); sync() }, friend.interact, () => {
+      refreshShop = undefined
+      choose(pet)
+    }, () => {
       pet.hidden = true
       apply()
     })
+    el('modal').addEventListener('close', () => { refreshShop = undefined }, { once: true })
   }
 
   open.onclick = () => {

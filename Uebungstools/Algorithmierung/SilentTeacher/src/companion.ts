@@ -55,7 +55,6 @@ export function companion() {
   function appearance(next: Look) {
     look = next
     button.dataset.effect = next.effect ?? ''
-    button.classList.toggle('bedded', next.active.includes('basket') || next.active.includes('pillow'))
     if (next.effect !== 'star') stars.replaceChildren()
   }
 
@@ -174,7 +173,7 @@ export function companion() {
     el('petStatus').textContent = ''
   }
 
-  function interact(food?: Food) {
+  function interact(food?: Food, levelUp?: string) {
     if (!animal) return
     stars.replaceChildren()
     clearSignal()
@@ -183,21 +182,22 @@ export function companion() {
     window.clearTimeout(timer)
     timer = window.setTimeout(sleep, awakeFor)
     const waking = button.dataset.state === 'sleep'
-    const joy = food ? foods[food].joy : 2
     const heart = pixels('heart')
-    const hearts = !food && kind === 'cat'
-      ? `${heart}<span class="purr">prrr</span>${heart}` : heart.repeat(joy)
+    const delight = food
+      ? `<span class="xp">+${foods[food].xp} XP${levelUp ? '<br>↑ ' + levelUp : ''}</span>`
+      : kind === 'cat' ? `${heart}<span class="purr">prrr</span>${heart}` : heart.repeat(2)
     const meal = food ? pixels(food) : ''
-    const message = food ? `${name} freut sich über das Futter. ${joy} von 5 Herzen.`
+    const message = food ? `${name} bekommt ${foods[food].xp} XP.${levelUp ? ' Neue Stufe · ' + levelUp + '.' : ''}`
       : kind === 'cat' ? `${name} schnurrt.` : `${name} freut sich!`
     el('petStatus').textContent = message + (food ? ' ' + transformations[food].description + '.' : '')
     button.setAttribute('aria-label', name + ' ist wach. Erneut streicheln.')
     button.dataset.state = 'awake'
     reaction.classList.remove('dreaming', 'left')
-    reaction.innerHTML = meal || hearts
+    reaction.innerHTML = meal || delight
     if (reduced.matches) {
       draw('happy')
-      reaction.innerHTML = hearts
+      reaction.innerHTML = delight
+      if (food) feelingTimer = window.setTimeout(() => reaction.replaceChildren(), 3000)
       return
     }
 
@@ -225,7 +225,7 @@ export function companion() {
       } else if (frame < bites) {
         pose = frame % 2 ? 'idle' : 'eat'
       } else if (frame < walkAt) {
-        if (meal && lastFrame < bites) reaction.innerHTML = hearts
+        if (meal && lastFrame < bites) reaction.innerHTML = delight
         pose = greeting[frame - bites] ?? 'happy'
       } else if (frame >= playAt && frame < playAt + pastime.moves.length) {
         if (reaction.firstChild) reaction.replaceChildren()

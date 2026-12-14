@@ -2,13 +2,14 @@ import { catalog } from './catalog'
 import type { Progress } from './learning'
 import type { Food, Pet } from './pet'
 
+export const topicXp = 10
 export const stages = [
   { at: 0, name: 'Baby' },
-  { at: 5, name: 'Jungtier' },
-  { at: 15, name: 'Heranwachsend' },
-  { at: 30, name: 'Erwachsen' },
-  { at: 50, name: 'Zauberform' },
-  { at: 72, name: 'Legendär' },
+  { at: 50, name: 'Jungtier' },
+  { at: 150, name: 'Heranwachsend' },
+  { at: 300, name: 'Erwachsen' },
+  { at: 500, name: 'Zauberform' },
+  { at: 720, name: 'Legendär' },
 ]
 
 export const items = {
@@ -48,7 +49,7 @@ export function unlocked(key: Item, learned: number) {
 
 export function newLife() {
   return {
-    practice: 0, gold: 0,
+    practice: 0, gold: 0, foodXp: 0,
     owned: [] as Item[], active: [] as Item[],
   }
 }
@@ -74,11 +75,12 @@ export const trickKeys = Object.keys(tricks) as Trick[]
 export function petProgress(p: Progress) {
   const secured = (id: string) => p.stats[id].interval > 0
   const learned = catalog.filter(c => secured(c.id)).length
-  const stage = stages.filter(s => s.at <= learned).length - 1
+  const xp = learned * topicXp + p.pet.life.foodXp
+  const stage = stages.filter(s => s.at <= xp).length - 1
   const hits = Object.values(p.stats).reduce((sum, s) => sum + s.right, p.pet.life.practice)
   const progress = (key: Trick) => tricks[key].ids.filter(secured).length
   const known = trickKeys.filter(key => progress(key) === tricks[key].ids.length)
-  return { learned, stage, hits, progress, known }
+  return { learned, xp, stage, hits, progress, known }
 }
 export type Look = { stage: number, active: Item[], effect?: Food }
 

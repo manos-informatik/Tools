@@ -113,25 +113,41 @@ export function landscape(canvas: HTMLCanvasElement) {
           box(mx + x, my + y, 1, 1, d > radius - 1.6 ? '#88cce4' : '#dcfaff')
       }
     if (effect === 'cloud') {
-      // Moonlit banks of cloud with a stepped outline and a flat, wispy base.
-      const cloud = (x: number, y: number, size: number) => {
-        const tall = Math.min(h * .058, size * .19)
+      // Layer the moonlit edges above a darker, scalloped underside.
+      function cloud(x: number, y: number, size: number, opacity: number, flip = false) {
+        const height = Math.min(h * .102, size * .26)
+        glow(x + size * .45, y - height * .32, size * .58, '#81bbff26')
+        g.globalAlpha = opacity
         for (let i = 0; i < size; i++) {
-          const t = i / size
-          const lobe = (mid: number, breadth: number) => Math.sqrt(Math.max(0, 1 - ((t-mid)/breadth)**2))
-          const depth = tall * Math.max(.3*lobe(.19,.19), .62*lobe(.36,.15), lobe(.54,.18),
-            .52*lobe(.72,.15), .22*lobe(.84,.16))
-          const top = y - Math.floor(depth / 2) * 2
-          box(x + i, top, 1, y - top + 1, '#91b5ea29')
-          box(x + i, top, 1, 1, '#d4ebff44')
+          const t = flip ? 1 - i / size : i / size
+          const lobe = (mid: number, width: number) => Math.sqrt(Math.max(0, 1 - ((t-mid)/width)**2))
+          const depth = Math.max(.17*lobe(.09,.09), .52*lobe(.21,.105), .69*lobe(.34,.095),
+            lobe(.495,.14), .58*lobe(.68,.106), .34*lobe(.82,.09), .14*lobe(.91,.09))
+          const top = y - Math.round(depth * height)
+          const light = Math.max(1, Math.round(height * depth * (.14 + .09 * Math.cos(t * 36))))
+          const shade = Math.max(.25*lobe(.17,.13), .44*lobe(.33,.11), .33*lobe(.51,.13), .21*lobe(.71,.14))
+          const foot = Math.max(.075*lobe(.19,.13), .15*lobe(.39,.14), .11*lobe(.6,.11), .07*lobe(.76,.11))
+          const base = y - Math.round(shade * height)
+          box(x + i, top, 1, y - top + 1, '#7194c9')
+          box(x + i, top, 1, light, '#b8dafa')
+          box(x + i, top, 1, 1, '#defaff')
+          box(x + i, base, 1, y - base + 1 + Math.round(foot * height), '#46689f')
         }
-        box(x - size*.12, y + 1, size*1.07, 1, '#9ccaff38')
-        box(x + size*.2, y + 4, size*.65, 1, '#9ccaff24')
+        box(x - size*.04, y + 1, size*.27, 1, '#92b8e4')
+        box(x + size*.64, y + 1, size*.39, 1, '#92b8e4')
+        box(x + size*.29, y + height*.15 + 2, size*.48, 1, '#82afdb80')
+        g.globalAlpha = 1
       }
-      cloud(-w*.035, h*(high + .05), w*.24)
-      cloud(w*.095, h*(high + .09), w*.17)
-      cloud(w*.76, h*.326, w*.28)
-      cloud(w*.68, h*.36, w*.16)
+      if (width < 800) {
+        cloud(-w*.03, h*.188, w*.54, .69)
+        cloud(w*.46, h*.164, w*.29, .42, true)
+      } else {
+        cloud(w*.15, h*.193, w*.12, .32, true)
+        cloud(-w*.035, h*.303, w*.295, .62)
+        cloud(w*.075, h*.385, w*.15, .34, true)
+        cloud(w*.71, h*.359, w*.31, .56, true)
+        cloud(w*.875, h*.434, w*.16, .37)
+      }
     }
     for (let i = 0; i < 20; i++) {
       const x = int(w),

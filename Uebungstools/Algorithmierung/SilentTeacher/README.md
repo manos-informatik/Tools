@@ -19,29 +19,31 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - Jede richtige Antwort bringt 1 Münze. Für ein erstmals sicheres Thema gibt es 5 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 2 Münzen zusätzlich. Fehler kosten nichts.
 - Während du übst, reagiert dein schlafendes Tier mit kleinen Zeichen. Nach jedem dritten Treffer siehst du kurz seinen Lieblingstraum. Wenn du eine schwierige Aufgabe nach mehreren Versuchen löst, freut es sich besonders.
 
-Öffne **Mein Tier** und tippe in der Landschaft auf dein Tier. Jedes hat drei eigene Beschäftigungen. Die Katze spielt zum Beispiel mit Wolle, der Hund gräbt einen Knochen aus und der Pinguin jongliert mit Fischen.
+Öffne **Haustier** und tippe in der Landschaft auf dein Tier. Jedes hat drei eigene Beschäftigungen. Die Katze spielt zum Beispiel mit Wolle, der Hund gräbt einen Knochen aus und der Pinguin jongliert mit Fischen.
 
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
 - **Zubehör** enthält unter anderem eine Schleife, eine Krone und einen Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
 - **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe auf den Ball, um zu spielen, oder auf das Körbchen, damit sich dein Tier hineinkuschelt. Zubehör und Einrichtung kaufst du nur einmal.
-- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks. Dein Tier wächst vom Baby über fünf weitere Stufen bei 5, 15, 30, 50 und 72 gesicherten Themen bis zur legendären Form.
+- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks.
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
-Du musst dein Tier nie versorgen. Unter **Mein Tier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Abzeichen und Tricks bleiben erhalten.
+Du musst dein Tier nie versorgen. Unter **Haustier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Erfahrungspunkte, Abzeichen und Tricks bleiben erhalten.
 
-## Zauberfutter
+## Erfahrung und Zauberfutter
 
-Unter **Mein Tier → Zauberfutter** kannst du eine Portion kaufen und verfüttern. Beim Füttern verändern sich dein Tier und die große Landschaft hinter der Aufgabe. Die Verwandlung hält für die nächsten zehn richtigen Antworten im Kurs oder im freien Üben. Das kleine Symbol neben **Mein Tier** zeigt die verbleibende Anzahl. Fehler und Pausen kosten keine Treffer. Der Effekt bleibt beim Speichern und Laden erhalten.
+Für jedes erstmals gesicherte Thema bekommt dein Tier **10 Erfahrungspunkte (XP)**. Mit Zauberfutter sammelst du zusätzliche XP, sobald du eine Portion verfütterst. Dein Tier beginnt als Baby und steigt bei 50, 150, 300, 500 und 720 XP bis zur legendären Form auf. Tippe auf den Fortschrittsbalken bei **Haustier**, um alle Stufen und die Herkunft der XP zu sehen.
 
-| Zauberfutter | Münzen | Verwandlung | Hintergrund der Aufgabe |
-| --- | ---: | --- | --- |
-| Regenbogenfrucht | 30 | Dein Tier schillert in Regenbogenfarben. | Polarlicht und farbige Reflexe im See |
-| Wolkenkeks | 40 | Beim Laufen schwebt dein Tier ab und zu auf einer kleinen Wolke. | Silbrige Wolken und leichter Nebel über dem Wasser |
-| Zauberbeere | 60 | Deinem Tier wachsen helle Zauberflügel. | Violetter Himmel und Glühwürmchen am Waldrand |
-| Schneekristall | 75 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Schneebedeckte Gipfel und einzelne Schneeflocken |
-| Sternenfutter | 100 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und Lichtreflexe im See |
+Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfüttern. Die Verwandlung von Tier und Landschaft dauert **fünf Minuten**, ganz gleich, wie viele Aufgaben du löst. Neben **Haustier** siehst du die verbleibende Zeit in aufgerundeten Minuten. Die Zeit läuft auch in Pausen und nach dem Schließen der Seite weiter. Die XP bleiben dauerhaft erhalten.
 
-Mit **Wechseln** ersetzt du die aktuelle Verwandlung durch eine andere. Mit **Erneuern** setzt du sie auf zehn richtige Antworten zurück. Wenn du das Tier ausblendest, siehst du die normale Landschaft. Die Einrichtung im Zuhause bleibt unverändert.
+| Zauberfutter | Münzen | XP | Verwandlung | Hintergrund der Aufgabe |
+| --- | ---: | ---: | --- | --- |
+| Regenbogenfrucht | 30 | +3 | Dein Tier schillert in Regenbogenfarben. | Polarlicht und farbige Reflexe im See |
+| Wolkenkeks | 40 | +4 | Dein Tier schwebt und schläft auf einer kleinen Wolke. | Silbrige Wolken und leichter Nebel über dem Wasser |
+| Zauberbeere | 60 | +6 | Deinem Tier wachsen helle Zauberflügel. | Violetter Himmel und Glühwürmchen am Waldrand |
+| Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Schneebedeckte Gipfel und einzelne Schneeflocken |
+| Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und Lichtreflexe im See |
+
+Mit **Wechseln** ersetzt du die aktuelle Verwandlung durch eine andere. Mit **Erneuern** behältst du sie. Beides kostet eine Portion, gibt XP und startet die fünf Minuten neu. Wenn du das Tier ausblendest, siehst du die normale Landschaft. Die Einrichtung im Zuhause bleibt unverändert.
 
 Beim Laden älterer Spielstände erhältst du für noch vorhandene Portionen des entfernten Futters einmalig den früheren Kaufpreis in Münzen zurück.
 
@@ -49,7 +51,7 @@ Beim Laden älterer Spielstände erhältst du für noch vorhandene Portionen des
 
 Für jeden der neun Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
 
-Öffne **Fortschritt → Erfolge** oder **Mein Tier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle neun gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
+Öffne **Fortschritt → Erfolge** oder **Haustier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle neun gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
 
 ## Themen wechseln und überspringen
 
@@ -119,7 +121,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 46 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 48 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

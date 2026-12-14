@@ -235,16 +235,28 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   const headX = penguin ? 9 + (move?.look ?? step)
     : kind === 'dog' ? Math.min(13, 12 + look) : (bed ? 13 : 14) + look
   const headY = move?.head ?? (sleep ? 14 : pose === 'eat' ? 11 : 9 - bounce)
-  const float = effect === 'cloud' && walk ? Math.round(4 * Math.max(0, -Math.cos(frame * Math.PI / 14))) : 0
+  const onCloud = effect === 'cloud'
+  const float = onCloud && walk ? Math.round(3 * Math.max(0, -Math.cos(frame * Math.PI / 14))) : 0
   const rise = (move?.rise ?? 0) + float
   g.save()
   g.translate(0, canvas.height - 26)
   box(6 + rise, 24, 21 - rise * 2, 2, '#040a1c88')
+  if (onCloud) {
+    stamp(0, 18, [
+      '...uuu.....................uu...',
+      '..uuuuu....uuuu.........uuuuuu..',
+      '.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.',
+      'uuuuuuuuaauuuuuuuuuuuaaauuuuuuuu',
+      'uuuaauuuuuuuuuuccuuuuuuuuuuuuaau',
+      '.accaauuuuccuuuuuuuuuuuuccuaacc.',
+      '..aa..acccaaaccccuuucccaaa..aa..',
+      '.......aaaa...aaaccccaa.........',
+    ], false)
+    // Keep the entire bed on the cloud, including its front rim and the paws.
+    g.translate(0, tucked ? -5 : -2)
+  }
   if (basket) stamp(0, 14, basketBack)
   if (cushion) stamp(0, 18, pillow)
-  if (effect === 'cloud' && (float || pose === 'idle' || happy || rise)) {
-    stamp(4, 21, ['......www....wwww.....','..wwwwuuuwwwwuuuuww...','.wuuuuuuuuuuuuuuuuwww.','awwwwwwwwwwwwwwwwwwwwa','.acccccccccccccccccca.'], false)
-  }
   if (effect === 'star' && !walk) {
     paint(g, 'spark', 1, 6)
     paint(g, 'spark', 7, 1)
