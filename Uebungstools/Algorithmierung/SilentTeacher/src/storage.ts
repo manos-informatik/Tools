@@ -1,0 +1,114 @@
+import { byId, catalog, concept } from './catalog'
+import { limits, storageKey, type Policy } from './config'
+import { materialize, start, type Progress, type Stats } from './learning'
+import { check } from './check'
+
+function insist(ok: unknown): asserts ok {
+  if (!ok) throw Error('Ungültiger Java-Lernstand')
+}
+function number(n: unknown, max = Number.MAX_SAFE_INTEGER - 1_000_000_000) {
+  insist(typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= max)
+  return n
+}
+function str(s: unknown, max = 1500) {
+  insist(typeof s === 'string' && s.length <= max)
+  return s
+}
+function flag(b: unknown) {
+  insist(typeof b === 'boolean')
+  return b
+}
+function stats(s: Stats): Stats {
+  insist(Array.isArray(s.evidence) && s.evidence.length <= 10)
+  insist(Array.isArray(s.recent) && s.recent.length <= 5)
+  const patterns = Object.fromEntries(
+    Object.entries(s.patterns).map(([k, v]) => {
+      insist(/^[\p{L} ]{1,40}$/u.test(k) && !Object.hasOwn(Object.prototype, k))
+      return [k, number(v)]
+    }),
+  )
+  insist(s.streak <= s.right && s.misses <= s.wrong && (!s.streak || !s.misses))
+  insist(Object.values(patterns).reduce((a, b) => a + b, 0) === s.wrong)
+  return {
+    right: number(s.right),
+    wrong: number(s.wrong),
+    streak: number(s.streak),
+    misses: number(s.misses),
+    mastered: flag(s.mastered),
+    last: number(s.last),
+    due: number(s.due),
+    dueTurn: number(s.dueTurn),
+    interval: number(s.interval, 32),
+    pattern: str(s.pattern, 40),
+    repeats: number(s.repeats),
+    patterns,
+    evidence: s.evidence.map((e) => ({
+      key: str(e.key),
+      variant: str(e.variant, 32),
+      result: str(e.result, 80),
+      level: number(e.level, 2) as 0 | 1 | 2,
+    })),
+    recent: s.recent.map((v) => str(v)),
+  }
+}
+
+export function deserialize(raw: string): Progress {
+  insist(raw.length < 2_000_000)
+  const data = JSON.parse(raw) as Progress
+  insist(data.version === 1)
+  const p = start()
+  for (const k of Object.keys(limits) as (keyof Policy)[]) {
+    const [min, max] = limits[k]
+    p.policy[k] = number(data.policy[k], max)
+    insist(p.policy[k] >= min)
+  }
+  let sum = 0
+  for (const c of catalog) {
+    const s = stats(data.stats[c.id])
+    p.stats[c.id] = s
+    sum += s.right + s.wrong
+  }
+  p.turns = number(data.turns)
+  insist(sum === p.turns)
+  p.sinceReview = number(data.sinceReview, p.turns)
+  p.checked = flag(data.checked)
+  p.draft = str(data.draft, 80)
+  const { id, level, seed, mode, resume } = data.current
+  insist(byId.has(id) && ['learn', 'review', 'foundation'].includes(mode))
+  insist(mode === 'foundation' ? byId.has(resume) && concept(resume).requires.includes(id) : resume === '')
+  number(level, 2)
+  p.current = { id, level, seed: number(seed, 4294967295), mode, resume }
+  if (p.checked) {
+    const result = check(materialize(p.current), p.draft)
+    insist(result.valid && result.correct === p.stats[id].streak > 0)
+  }
+  return p
+}
+
+export function restore() {
+  try {
+    const raw = localStorage.getItem(storageKey)
+    if (raw) return { state: deserialize(raw), warning: '' }
+    return { state: start(), warning: '' }
+  } catch {
+    return { state: start(), warning: 'Lernstand nicht lesbar. Bitte nutze den JSON-Export.' }
+  }
+}
+export function save(p: Progress) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(p))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function download(p: Progress) {
+  const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.download = 'Java-Lernstand.json'
+  link.href = url
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 4000)
+}

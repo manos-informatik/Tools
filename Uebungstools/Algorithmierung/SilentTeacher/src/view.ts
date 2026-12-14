@@ -1,0 +1,74 @@
+import type { Task } from './model'
+import { display } from './check'
+
+const paths: Record<string, string> = {
+  chart: 'M4 20v-6m6 6V9m6 11V4m5 16H2',
+  cap: 'M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7',
+  expand: 'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
+  exit: 'M8 3v6H2m20 0h-6V3M8 21v-6H2m20 0h-6v6',
+  close: 'm6 6 12 12M6 18 18 6',
+  enter: 'M20 5v8H4m5-5-5 5 5 5',
+  next: 'M4 12h16m-6-6 6 6-6 6',
+  bulb: 'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9Zm1 3h4',
+  skip: 'M5 5v14l11-7zM20 5v14',
+  eye: 'M2 12Q12-4 22 12 12 28 2 12Zm7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  math: 'M3 6h6M6 3v6m9-3h6M4 16l5 5m-5 0 5-5m6 0h6m-6 4h6',
+  code: 'M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16',
+  check: 'm4 12 5 5L20 6',
+  down: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  up: 'M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4',
+}
+export function icon(name: string) {
+  return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
+}
+export function el<T extends HTMLElement = HTMLElement>(id: string) {
+  return document.getElementById(id) as T
+}
+export function escape(text: string) {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}
+function highlight(code: string) {
+  const words =
+    /("[^"]*"|\b(?:boolean|float|int|String|void|if|else|for|while|return|new|true|false)\b|\b\d+(?:\.\d+)?f?\b|[a-zA-Z]+(?=\()|[!%+*=<>|&/-]+)/g
+  return code
+    .split(words)
+    .map((token, i) => {
+      if (i % 2 === 0) return escape(token)
+      const type = token.startsWith('"')
+        ? 'string'
+        : /^\d/.test(token)
+          ? 'number'
+          : /^(if|else|for|while|return|new)$/.test(token)
+            ? 'keyword'
+            : /^(boolean|float|int|String|void|true|false)$/.test(token)
+              ? 'type'
+              : /^[a-z]/i.test(token)
+                ? 'function'
+                : 'op'
+      return `<span class="tok-${type}">${escape(token)}</span>`
+    })
+    .join('')
+}
+
+export function problem(item: Task, solution = false) {
+  const block = (s: string) =>
+    `<pre tabindex="0"><code>${s
+      .split('\n')
+      .map(
+        (line, i) =>
+          `<span class="line"><span class="gutter" aria-hidden="true">${i + 1}</span>${highlight(line)}</span>`,
+      )
+      .join('')}</code></pre>`
+  const listing = [item.members, item.code].filter(Boolean).join('\n\n')
+  const compact = listing || item.query.length > 10
+  const result = solution ? escape(display(item.answer)) : '?'
+  const expr = `<div class="expression ${compact ? 'compact' : ''}"><code>${highlight(item.query)}</code><span class="outcome"><span class="link">${listing || typeof item.answer !== 'number' ? '→' : '='}</span><strong>${result}</strong></span></div>`
+  return (listing ? block(listing) : '') + expr
+}
+export function steps(item: Task) {
+  return `<code class="steps">${escape(item.trace)}</code>`
+}

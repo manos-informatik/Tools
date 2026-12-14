@@ -1,0 +1,22 @@
+{
+  "name": "java-silent-learning",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "test:java": "tsx tests/java.ts",
+    "test:browser": "playwright test",
+    "verify": "npm run build && npm test && npm run test:java && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

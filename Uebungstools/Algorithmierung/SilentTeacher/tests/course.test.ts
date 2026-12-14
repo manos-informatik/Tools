@@ -1,0 +1,175 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { catalog, concept, course } from '../src/catalog'
+import { day } from '../src/config'
+import { check, display } from '../src/check'
+import { Params, signature, task, type Level } from '../src/model'
+import {
+  advance,
+  due,
+  freshRound,
+  mastered,
+  materialize,
+  start,
+  submit,
+  type Progress,
+} from '../src/learning'
+import { deserialize } from '../src/storage'
+import { random } from './random'
+
+test('Abhängigkeiten und 1.000 Varianten pro Generator', () => {
+  const rng = random(9145),
+    seen = new Set<string>()
+  for (const c of course) {
+    assert.ok(!seen.has(c.id))
+    assert.ok(
+      c.requires.every((id) => seen.has(id)),
+      c.id,
+    )
+    seen.add(c.id)
+    const variants = [new Set(), new Set(), new Set()]
+    for (let i = 0; i < 1000; i++) {
+      const level = (i % 3) as Level
+      const t = c.generate(new Params(level, rng))
+      variants[level].add(signature(t))
+      assert.ok(t.query && !/undefined|NaN|Infinity|[/%]\s*0(?:\D|$)/.test(signature(t)), signature(t))
+      if (typeof t.answer === 'number') assert.ok(Number.isFinite(t.answer) && Math.abs(t.answer) < 150)
+      assert.ok(check(t, display(t.answer)).correct)
+      assert.ok(!check(t, '').valid)
+      assert.ok(!check(t, typeof t.answer === 'boolean' ? String(!t.answer) : '999').correct)
+      const next = freshRound(c.id, level, [signature(t)])
+      assert.notEqual(signature(t), signature(materialize(next)))
+    }
+    assert.ok(
+      variants.every((s) => s.size >= 4),
+      c.id,
+    )
+  }
+  assert.equal(seen.size, catalog.length)
+  console.log(seen.size * 1000, 'Aufgaben')
+})
+
+test('Eingaben, Text und Kommazahlen', () => {
+  const n = task('0', 0)
+  for (const v of [' ', '', 'Infinity', '1+2', '0x0', '1e2', '--3']) assert.ok(!check(n, v).valid)
+  assert.ok(check(task('n', -1.25), '−1,25').correct)
+  assert.ok(check(task('s', '01'), '"01"').correct)
+  assert.ok(!check(task('s', '01'), '1').correct)
+  assert.ok(!check(task('s', 'Wald'), 'wald').correct)
+})
+
+function reply(p: Progress, yes = true, time = 1000 + p.turns) {
+  const item = materialize(p.current)
+  const answer = yes ? display(item.answer) : typeof item.answer === 'boolean' ? String(!item.answer) : '900'
+  const result = submit(p, answer, time)
+  assert.equal(result.correct, yes)
+  advance(p, time)
+}
+function run(errors: number) {
+  const p = start()
+  const rng = random()
+  let reviews = 0
+  while (mastered(p).length < catalog.length && p.turns < 1600) {
+    const { id, mode } = p.current
+    if (mode === 'review') reviews++
+    if (mode === 'learn') assert.ok(concept(id).requires.every((x) => p.stats[x].mastered))
+    const wasMastered = p.stats[id].mastered
+    const prev = signature(materialize(p.current))
+    reply(p, rng() >= errors)
+    assert.notEqual(signature(materialize(p.current)), prev)
+    if (!wasMastered && p.stats[id].mastered) {
+      for (const tag of concept(id).cases)
+        assert.ok(
+          p.stats[id].evidence.some((e) => e.variant === tag),
+          id,
+        )
+    }
+  }
+  console.log(`Fehlerquote ${errors}: ${p.turns} Antworten, davon ${reviews} im Wiederholungsmodus`)
+  assert.equal(mastered(p).length, catalog.length)
+  assert.ok(reviews > 0)
+  assert.equal(p.current.mode, 'review')
+  assert.deepEqual(deserialize(JSON.stringify(p)), p)
+  return p
+}
+test('Perfekter Weg und gelegentliche Fehler', () => {
+  const perfect = run(0)
+  assert.ok(perfect.turns < 350)
+  assert.ok(run(0.14).turns > perfect.turns)
+})
+test('Gleiche falsche Strategie, Vereinfachung und gezielte Rückkehr', () => {
+  const p = start()
+  while (p.current.id !== 'mul') reply(p)
+  reply(p)
+  const level = p.current.level
+  const wrong = () => {
+    const v = materialize(p.current).traps.Addition
+    if (v === materialize(p.current).answer)
+      p.current = freshRound('mul', p.current.level, [signature(materialize(p.current))])
+    const t = materialize(p.current)
+    if (t.answer === t.traps.Addition) return wrong()
+    submit(p, String(t.traps.Addition))
+    advance(p)
+  }
+  wrong()
+  assert.equal(p.current.level, level)
+  wrong()
+  assert.equal(p.current.mode, 'foundation')
+  assert.equal(p.current.id, 'add')
+  reply(p)
+  assert.equal(p.current.id, 'mul')
+  assert.equal(p.current.level, 0)
+  for (let i = 0; i < 35; i++) reply(p, p.current.mode === 'foundation')
+  assert.equal(p.stats.mul.mastered, false)
+  assert.ok(p.stats.mul.wrong > 20)
+  for (let i = 0; i < 12; i++) reply(p)
+  assert.ok(p.stats.mul.mastered)
+})
+test('Zufallsantworten und dauernd true reichen nicht', () => {
+  const p = start(),
+    rng = random(5)
+  for (let i = 0; i < 500; i++) {
+    submit(p, String(Math.floor(rng() * 100)))
+    advance(p)
+  }
+  assert.ok(mastered(p).length < 3)
+  while (p.current.id !== 'bool') reply(p)
+  for (let i = 0; i < 60; i++) {
+    if (p.current.id === 'bool') {
+      submit(p, 'true')
+      advance(p)
+    } else reply(p)
+  }
+  assert.ok(!p.stats.bool.mastered)
+})
+test('Nach längerer Pause fällige Wiederholung, bei Fehler erneute Sicherung', () => {
+  const p = start()
+  while (p.turns < 9) reply(p)
+  const now = 1000 + day * 40
+  assert.ok(due(p, now).length > 0)
+  for (let i = 0; i < 10 && p.current.mode !== 'review'; i++) reply(p, true, now)
+  assert.equal(p.current.mode, 'review')
+  assert.equal(p.current.level, 0)
+  const id = p.current.id
+  reply(p, false, now)
+  assert.ok(!p.stats[id].mastered)
+  assert.equal(p.current.id, id)
+  for (let i = 0; i < 8; i++) reply(p, true, now)
+  assert.ok(p.stats[id].mastered)
+})
+test('Exportierte Aufgabe, Entwurf, Rückmeldung und falsche Dateien', () => {
+  const p = start()
+  p.draft = '12'
+  assert.deepEqual(deserialize(JSON.stringify(p)), p)
+  submit(p, '900')
+  assert.deepEqual(deserialize(JSON.stringify(p)), p)
+  for (const wrong of [
+    { version: 2 },
+    { stats: null },
+    { current: { ...p.current, seed: -1 } },
+    { turns: 999 },
+    { policy: {} },
+  ])
+    assert.throws(() => deserialize(JSON.stringify({ ...p, ...wrong })))
+  assert.throws(() => deserialize('keine JSON-Datei'))
+})

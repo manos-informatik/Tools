@@ -1,0 +1,20 @@
+# Arbeitsstand · Java – Silent Learning
+
+- [x] Getrennte Referenzsitzungen mit richtigen und falschen Antworten, Hilfe und Rückstufung untersuchen. Beobachtungen in ANALYSE.md sichern.
+- [x] Umgebung klären. Eigenständiges Projekt im Verzeichnis SilentTeacher. Die vorhandene Klassentafel und der Pages-Pfad bleiben erhalten.
+- [x] Vite, TypeScript und Testwerkzeuge einrichten. Relative URLs und eine einbettbare HTML-Ausgabe vorbereiten.
+- [x] Kleine Java-Kompetenzen mit Abhängigkeiten, parametrisierten Generatoren und nachvollziehbaren Lösungen modellieren.
+- [x] Eingabeprüfung und Lernsteuerung mit Fehlerprofil, Rückkehr zur Zielkompetenz und zeitversetzten Abrufen entwickeln.
+- [x] Lokalen Zustand, kontrollierten JSON-Transfer und getrennten Übungsmodus umsetzen.
+- [x] Tastatur- und Touchoberfläche mit Schullayout, Lernstand, Lehrkraftwerkzeugen und Vollbild erstellen.
+- [x] Je Generator mindestens 1.000 Varianten, Java-Stichproben und fünf Lernverläufe testen.
+- [x] Browser, Bildschirmgrößen, Offlinebetrieb und Pages-Unterpfad prüfen, Schwächen nacharbeiten.
+- [x] DIDAKTIK.md, README.md, Produktionsbuild und gemeinsamen Pages-Workflow vorbereiten.
+- [ ] Veröffentlichten Unterpfad und Klassentafel live prüfen.
+
+## Prüfung am 14.12.2026
+
+- [x] 72.000 Java-Ausgaben mit JDK 17 abgeglichen. Alle stimmten überein.
+- [x] Saubere Installation aus dem Git-Baum geprüft. Build, sieben Logiktests, 2.592 zusätzliche Java-Vergleiche und zwölf Playwright-Tests bestanden.
+- [x] Veröffentlichungsstruktur lokal nachgebildet. Der automatische Test konnte den exakten Build abrufen, die erste Aufgabe lösen und den Stand wieder laden. Alle versionierten Dateien der Klassentafel blieben bytegleich.
+- [ ] Push auf main mit einem für dieses Repository und die Workflow-Datei berechtigten GitHub-Zugang ausführen. Die Integration verweigerte den Schreibzugriff mit HTTP 403. Nach dem Push prüft der Pages-Workflow die öffentliche Adresse automatisch.

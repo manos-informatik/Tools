@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Java – Silent Learning</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2322d3ee' d='M1 6h11v1h3v5h-3v2H3v-1H1z M4 1h2v3H4zm4 1h2v3H8z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <header class="hero">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#d4f7ff" d="M8 3h2v3H8v3H6V5h2zm6-2h2v4h-2v4h-2V5h2zm6 2h2v3h-2v3h-2V6h2z" />
+          <path fill="#168daa" d="M3 12h21v11h-2v2h-2v2H7v-2H5v-2H3zm-2 16h26v2H1z" />
+          <path
+            fill="#22d3ee"
+            fill-rule="evenodd"
+            d="M3 11h21v2h5v2h2v5h-2v2h-6v-2h4v-1h1v-3h-5v5h-2v2h-2v2H7v-2H5v-2H3z"
+          />
+          <path fill="#a5f3fc" d="M3 11h20v2H3zm3 4h2v6H6zM1 27h25v2H1z" />
+        </svg>
+        <h1>Java <span>Silent Learning</span></h1>
+      </div>
+      <nav aria-label="Werkzeuge">
+        <button id="progress" title="Fortschritt" aria-label="Fortschritt" data-icon="chart">
+          <span>Fortschritt</span>
+        </button>
+        <button id="teacher" title="Lehrkraftmodus" aria-label="Lehrkraftmodus" data-icon="cap">
+          <span>Lehrkraft</span>
+        </button>
+        <button id="fullscreen" title="Vollbild" aria-label="Vollbild" data-icon="expand"></button>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="workspace">
+        <div id="banner" hidden><span>Freies Üben</span><button id="end">Beenden</button></div>
+        <article class="card" aria-labelledby="topic">
+          <div class="card-head">
+            <div class="subject">
+              <span id="symbol" aria-hidden="true"></span>
+              <h2 id="topic"></h2>
+            </div>
+            <div id="number"></div>
+          </div>
+          <div id="exercise" aria-live="polite"></div>
+          <form id="form" autocomplete="off" novalidate>
+            <div class="answer-row">
+              <input
+                id="answer"
+                placeholder="Deine Antwort"
+                aria-label="Deine Antwort"
+                maxlength="80"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                enterkeyhint="done"
+              />
+              <div id="binary" role="group" aria-label="Wahrheitswert" hidden>
+                <button type="button" aria-pressed="false">true</button>
+                <button type="button" aria-pressed="false">false</button>
+              </div>
+              <button type="submit" class="primary" id="submit"></button>
+            </div>
+            <div id="feedback" aria-live="polite"></div>
+          </form>
+          <div class="card-foot">
+            <button id="hint" data-icon="bulb">Beispiel anzeigen</button>
+            <div id="meter"></div>
+          </div>
+        </article>
+        <div id="practiceTools" hidden>
+          <button id="solution" data-icon="eye">Lösung</button>
+          <button id="skip" data-icon="skip">Neue Aufgabe</button>
+        </div>
+        <p id="warning" role="status"></p>
+      </div>
+    </main>
+    <footer class="footer"><p>&copy; 2026 Martin-Andersen-Nexö-Gymnasium Dresden</p></footer>
+    <dialog id="modal" aria-labelledby="heading">
+      <header>
+        <h2 id="heading"></h2>
+        <button id="close" data-icon="close" aria-label="Schließen" title="Schließen"></button>
+      </header>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>

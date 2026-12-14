@@ -22,7 +22,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
@@ -31,13 +30,35 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and test Java – Silent Learning
+        working-directory: Uebungstools/Algorithmierung/SilentTeacher
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Prepare static site
+        run: |
+          course=Uebungstools/Algorithmierung/SilentTeacher
+          mkdir -p "$RUNNER_TEMP/site/$course"
+          git archive HEAD -- . ":(exclude)$course" | tar -x -C "$RUNNER_TEMP/site"
+          cp "$course/dist/index.html" "$RUNNER_TEMP/site/$course/"
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: ${{ runner.temp }}/site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Verify published exercises
+        working-directory: Uebungstools/Algorithmierung/SilentTeacher
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/live.mjs "$PAGES_URL"

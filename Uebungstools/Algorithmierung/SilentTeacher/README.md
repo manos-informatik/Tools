@@ -1,0 +1,64 @@
+# Java – Silent Learning
+
+Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabengeneratoren und neun Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
+
+## Unterricht
+
+- Nach der Veröffentlichung [GitHub Pages](https://manos-informatik.github.io/Tools/Uebungstools/Algorithmierung/SilentTeacher/) oder die lokale `index.html` öffnen. Die erste Aufgabe erscheint direkt.
+- Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Wahrheitswerten mit den Pfeiltasten auswählen und mit Enter bestätigen. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
+- „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
+- „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Vor einem Rechnerwechsel **JSON exportieren**. Am anderen Gerät **JSON importieren** und den Austausch des örtlichen Stands bestätigen. Die Datei enthält auch die aktuelle Eingabe, Fehlerstatistik und Lernkriterien.
+- „Lehrkraft“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
+
+## Offline weitergeben
+
+Die mitgelieferte `index.html` ist bereits vollständig eigenständig. Der Build erstellt zusätzlich die gleichlautende Datei mit sprechendem Dateinamen unter `dist/Java-Silent-Learning.html`. Eine der beiden Dateien kopieren und per Doppelklick öffnen. Es werden weder ein Webserver noch eine Java-Installation oder eine Internetverbindung benötigt.
+
+Der Lernstand liegt im Browserprofil unter dem Schlüssel `manos-java-silent-v1`. Lokale Dateien, verschiedene Pfade und die Webversion können getrennte Speicherbereiche verwenden. Private Fenster oder Schulrichtlinien können Speicherung unterbinden. Für gemeinsam genutzte Rechner vor dem Verlassen exportieren und danach den lokalen Stand zurücksetzen. Die App fragt keine persönlichen Daten ab.
+
+## Entwicklung
+
+Im Projektordner mit Node.js 22.12 oder neuer und npm arbeiten. Bei bereits installierten Abhängigkeiten startet auch `node node_modules/vite/bin/vite.js` den Entwicklungsserver.
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm run build` prüft TypeScript und erstellt über Vite und vite-plugin-singlefile die eigenständige HTML-Datei. Bearbeitet wird `src/index.html`. Die Datei `index.html` im Projektordner ist ein Build-Ergebnis und wird überschrieben. Nach Änderungen den Build mit aktualisieren.
+
+| Datei | Aufgabe |
+| --- | --- |
+| `src/catalog.ts`, `src/model.ts` | Kompetenzkatalog, Voraussetzungen, Reihenfolge und Aufgabenformat |
+| `src/generators/` | Parameter, Java-Code, Lösung, Rechenweg und typische Fehler |
+| `src/learning.ts`, `src/config.ts` | Lernsteuerung, Schwellen und Wiederholungen |
+| `src/check.ts`, `src/storage.ts` | Eingabeprüfung und validierter lokaler Zustand |
+| `src/main.ts`, `src/panels.ts`, `src/view.ts` | Aufgabenablauf, Dialoge und Syntaxfarben |
+| `src/landscape.ts`, `src/style.css` | Pixelgrafik und responsives Layout |
+
+Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
+
+### Java und Processing
+
+Die App führt keine Benutzereingaben als Quelltext aus. Die Lösungen folgen direkt aus den erzeugten Parametern. Zahlen und Schleifen sind begrenzt. Kommazahlen verwenden binär exakt darstellbare Brüche. Division mit Rest und Vorzeichen wird aus Teiler, ganzzahligem Quotienten und Rest konstruiert. Texte verwenden doppelte Anführungszeichen. Die angezeigten Typen und Operationen sind Java.
+
+Die Ausschnitte verzichten auf die umgebende Klasse. In Processing im Java-Modus gehören globale Variablen und Methoden auf die oberste Ebene. Einzelne Aufrufe, lokale Anweisungen und zum Beispiel `println(a);` zur Kontrolle der Frage gehören bei einem Sketch mit Methoden in `setup()`. Die Abfrage selbst ist ein Ausdruck. Die grafischen Fragezeichen, Pfeile und Ergebnisanzeigen werden nicht mitkopiert.
+
+## Qualitätssicherung
+
+```sh
+npx playwright install chromium firefox
+npm run verify
+```
+
+Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 unter Linux.
+
+- `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
+- `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
+- `npm run test:browser` verwendet den letzten Build. Zwölf Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Bedienung per Tastatur und Touch, Dateitransfer, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+
+Die Browserprüfungen liefen unter Linux. Edge und Windows wurden nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
+
+## Veröffentlichung
+
+Der gemeinsame [Pages-Workflow](../../../.github/workflows/static.yml) veröffentlicht das Repository nach Änderungen auf `main`. Er baut und prüft das Projekt und übernimmt dessen fertige `index.html` in den Pfad `Uebungstools/Algorithmierung/SilentTeacher/`. Die übrigen Werkzeuge behalten ihre Pfade. Vite verwendet die relative Basis `./`. Nach dem Deployment öffnet der Workflow die veröffentlichte Adresse in Chromium, prüft den Build bytegenau, löst die erste Aufgabe, lädt die zweite erneut und prüft den Lehrkraftmodus sowie die Erreichbarkeit der Klassentafel.

@@ -1,0 +1,214 @@
+import { catalog, concept } from './catalog'
+import { check, display } from './check'
+import { landscape } from './landscape'
+import {
+  advance,
+  freshRound,
+  mastered,
+  materialize,
+  requirements,
+  start,
+  submit,
+  type Round,
+} from './learning'
+import { signature } from './model'
+import { progressPanel, solution, teacherPanel, type Practice } from './panels'
+import { restore, save } from './storage'
+import { el, escape, icon, problem, steps } from './view'
+
+landscape(el<HTMLCanvasElement>('scene'))
+for (const b of document.querySelectorAll<HTMLElement>('[data-icon]'))
+  b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon!))
+const loaded = restore()
+let p = loaded.state
+type Session = Practice & { index: number; current: Round; checked: boolean; draft: string }
+let practice: Session | undefined
+const state = () => practice ?? p
+const item = () => materialize(state().current)
+const input = el<HTMLInputElement>('answer')
+const binary = el('binary')
+const options = [...binary.querySelectorAll('button')]
+const feedback = el('feedback')
+const button = el<HTMLButtonElement>('submit')
+const exercise = el('exercise')
+el('warning').textContent = loaded.warning
+
+function persist() {
+  el('warning').textContent = save(p) ? '' : 'Lokales Speichern nicht möglich. Nutze den JSON-Export.'
+}
+function write(raw: string) {
+  state().draft = raw
+  if (!practice) persist()
+  feedback.replaceChildren()
+  feedback.className = ''
+}
+function choose(v: string) {
+  for (const opt of options) opt.setAttribute('aria-pressed', String(opt.textContent === v))
+}
+for (const opt of options)
+  opt.onclick = () => {
+    write(opt.textContent!)
+    choose(opt.textContent!)
+    button.focus()
+  }
+binary.onkeydown = (e) => {
+  if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+    e.preventDefault()
+    const opt = options[Number(e.key === 'ArrowRight' || e.key === 'ArrowDown')]
+    opt.focus()
+    write(opt.textContent!)
+    choose(opt.textContent!)
+  }
+}
+input.oninput = () => write(input.value)
+function render(focus = true) {
+  const r = state().current,
+    t = item(),
+    checked = state().checked
+  const c = concept(r.id),
+    stats = p.stats[c.id]
+  const truth = typeof t.answer === 'boolean'
+  const title = practice
+    ? c.title
+    : r.mode === 'review'
+      ? 'Wiederholung'
+      : r.mode === 'foundation'
+        ? 'Grundlagen'
+        : c.group
+  el('symbol').innerHTML = icon(c.group === catalog[0].group ? 'math' : 'code')
+  el('topic').textContent = title
+  el('topic').title = c.title
+  el('number').textContent = `Aufgabe ${practice ? practice.index + 1 : p.turns + Number(!checked)}`
+  el('banner').hidden = el('practiceTools').hidden = !practice
+  exercise.innerHTML = problem(t)
+  input.hidden = truth
+  input.value = truth ? '' : state().draft
+  input.inputMode =
+    typeof t.answer === 'string'
+      ? 'text'
+      : ['negative', 'signed', 'signedMod', 'minusEq', 'float', 'fraction', 'cast', 'params'].includes(c.id)
+        ? 'text'
+        : 'numeric'
+  input.placeholder = typeof t.answer === 'string' ? 'Dein Text' : 'Deine Antwort'
+  input.readOnly = checked
+  binary.hidden = !truth
+  choose(state().draft)
+  for (const opt of options) opt.disabled = checked
+  button.innerHTML = checked ? 'Weiter' + icon('next') : 'Prüfen' + icon('enter')
+  feedback.replaceChildren()
+  feedback.className = ''
+  if (checked) {
+    const ok = check(t, state().draft).correct
+    feedback.className = ok ? 'success' : 'error'
+    const complete = !practice && mastered(p).length === catalog.length
+    feedback.innerHTML = ok
+      ? icon('check') + (complete ? 'Alle Kompetenzen sicher · Weiter üben' : 'Richtig!')
+      : `<div><span class="correction"><span class="sr-only">Deine Antwort </span><s>${escape(state().draft)}</s> → <span class="sr-only">Richtig ist </span><b>${escape(display(t.answer))}</b></span>${steps(t)}</div>`
+  }
+  const { distinct } = requirements(p.policy, t, stats, c.id)
+  const n = stats.mastered ? distinct : Math.min(stats.evidence.length, distinct)
+  const meter = el('meter')
+  meter.title = `${c.title} · ${n} von ${distinct} verschiedenen Treffern · Serie ${stats.streak}`
+  meter.setAttribute('aria-label', meter.title)
+  meter.innerHTML = practice
+    ? ['Leicht', 'Mittel', 'Schwer'][practice.level]
+    : Array.from({ length: distinct }, (_, i) => `<i class="${i < n ? 'filled' : ''}"></i>`).join('')
+  el('hint').classList.toggle('emphasis', stats.misses >= 2 && !practice)
+  el('hint').innerHTML =
+    icon('bulb') + (stats.misses >= 3 && !practice ? 'Gelöstes Beispiel' : 'Beispiel anzeigen')
+  if (focus) {
+    if (checked) button.focus()
+    else if (truth) (options.find((b) => b.textContent === state().draft) ?? options[0]).focus()
+    else input.focus()
+  }
+}
+
+function practiceNext() {
+  if (!practice) return
+  const { ids, level } = practice
+  const id = ids[++practice.index % ids.length]
+  practice.current = freshRound(id, level, [signature(item())])
+  practice.checked = false
+  practice.draft = ''
+  render()
+}
+
+el('form').onsubmit = (e) => {
+  e.preventDefault()
+  if (state().checked) {
+    if (practice) return practiceNext()
+    advance(p)
+  } else {
+    const raw = state().draft
+    const result = check(item(), raw)
+    if (!result.valid) {
+      feedback.className = 'error'
+      if (feedback.textContent !== result.message) feedback.textContent = result.message
+      if (input.hidden) options[0].focus()
+      else input.focus()
+      return
+    }
+    if (practice) practice.checked = true
+    else submit(p, raw)
+  }
+  if (!practice) persist()
+  render()
+}
+el('hint').onclick = () => {
+  const r = state().current
+  const variant = item().variant
+  const alternative = freshRound(
+    r.id,
+    r.level,
+    [signature(item())],
+    'learn',
+    '',
+    variant ? (ex) => ex.variant === variant : undefined,
+  )
+  solution(materialize(alternative), 'Beispiel · ' + concept(r.id).title)
+}
+el('progress').onclick = () =>
+  progressPanel(p, (data) => {
+    practice = undefined
+    p = data ?? start()
+    persist()
+    render()
+  })
+el('teacher').onclick = () =>
+  teacherPanel(
+    p,
+    item(),
+    practice,
+    (settings) => {
+      const current = freshRound(settings.ids[0], settings.level, [signature(item())])
+      practice = { ...settings, current, index: 0, checked: false, draft: '' }
+      render()
+    },
+    () => {
+      persist()
+      render(false)
+    },
+  )
+el('end').onclick = () => {
+  practice = undefined
+  render()
+}
+el('skip').onclick = practiceNext
+el('solution').onclick = () => solution(item(), 'Musterlösung')
+const screenButton = el('fullscreen')
+screenButton.hidden = !document.fullscreenEnabled
+screenButton.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch {
+    el('warning').textContent = 'Der Browser erlaubt hier kein Vollbild.'
+  }
+}
+document.onfullscreenchange = () => {
+  screenButton.title = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild'
+  screenButton.setAttribute('aria-label', screenButton.title)
+  screenButton.innerHTML = icon(document.fullscreenElement ? 'exit' : 'expand')
+}
+if (!loaded.warning) persist()
+render()
