@@ -136,10 +136,11 @@ test('JSON-Rundreise, Zurücksetzen und ungültiger Import', async ({ page }) =>
   await page.reload()
   expect(await saved(page)).toEqual(before)
 })
-test('Lehrkraft, Auswahl, Lösungen, Kriterien und isolierte Übung', async ({ page }) => {
+test('Lernmodus, Auswahl, Lösungen, Kriterien und isolierte Übung', async ({ page }) => {
   await page.goto('./')
   await page.locator('#answer').fill('17')
-  await page.locator('#teacher').click()
+  await page.getByRole('button', { name: 'Lernmodus', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Lernmodus', exact: true })).toBeVisible()
   await page.getByText('Lernkriterien', { exact: true }).click()
   await page.locator('#required').fill('5')
   await page.getByText('Übernehmen', { exact: true }).click()

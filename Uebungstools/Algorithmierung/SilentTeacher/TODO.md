@@ -6,7 +6,7 @@
 - [x] Kleine Java-Kompetenzen mit Abhängigkeiten, parametrisierten Generatoren und nachvollziehbaren Lösungen modellieren.
 - [x] Eingabeprüfung und Lernsteuerung mit Fehlerprofil, Rückkehr zur Zielkompetenz und zeitversetzten Abrufen entwickeln.
 - [x] Lokalen Zustand, kontrollierten JSON-Transfer und getrennten Übungsmodus umsetzen.
-- [x] Tastatur- und Touchoberfläche mit Schullayout, Lernstand, Lehrkraftwerkzeugen und Vollbild erstellen.
+- [x] Tastatur- und Touchoberfläche mit Schullayout, Lernstand, Lernmodus und Vollbild erstellen.
 - [x] Je Generator mindestens 1.000 Varianten, Java-Stichproben und fünf Lernverläufe testen.
 - [x] Browser, Bildschirmgrößen, Offlinebetrieb und Pages-Unterpfad prüfen, Schwächen nacharbeiten.
 - [x] DIDAKTIK.md, README.md, Produktionsbuild und gemeinsamen Pages-Workflow vorbereiten.

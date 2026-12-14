@@ -8,7 +8,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Wahrheitswerten mit den Pfeiltasten auswählen und mit Enter bestätigen. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
-- „Lehrkraft“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
+- „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
 
 ## In der Schule anfangen und zu Hause weiterlernen
 
@@ -17,7 +17,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 3. Klicke auf **Laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten den regulären Lernstand mit Statistiken, Lernkriterien und Wiederholungen. Freies Üben im Lehrkraftmodus wird nicht gespeichert. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden.
+Die Dateien enthalten den regulären Lernstand mit Statistiken, Lernkriterien und Wiederholungen. Freies Üben im Lernmodus wird nicht gespeichert. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden.
 
 ## Offline weitergeben
 
@@ -70,4 +70,4 @@ Die Browserprüfungen liefen unter Linux. Edge und Windows wurden nicht separat 
 
 ## Veröffentlichung
 
-Der gemeinsame [Pages-Workflow](../../../.github/workflows/static.yml) veröffentlicht das Repository nach Änderungen auf `main`. Er baut und prüft das Projekt und übernimmt dessen fertige `index.html` in den Pfad `Uebungstools/Algorithmierung/SilentTeacher/`. Die übrigen Werkzeuge behalten ihre Pfade. Vite verwendet die relative Basis `./`. Nach dem Deployment öffnet der Workflow die veröffentlichte Adresse in Chromium, prüft den Build bytegenau, löst die erste Aufgabe, lädt die zweite erneut und prüft den Lehrkraftmodus sowie die Erreichbarkeit der Klassentafel.
+Der gemeinsame [Pages-Workflow](../../../.github/workflows/static.yml) veröffentlicht das Repository nach Änderungen auf `main`. Er baut und prüft das Projekt und übernimmt dessen fertige `index.html` in den Pfad `Uebungstools/Algorithmierung/SilentTeacher/`. Die übrigen Werkzeuge behalten ihre Pfade. Vite verwendet die relative Basis `./`. Nach dem Deployment öffnet der Workflow die veröffentlichte Adresse in Chromium, prüft den Build bytegenau, löst die erste Aufgabe, lädt die zweite erneut und prüft den Lernmodus sowie die Erreichbarkeit der Klassentafel.

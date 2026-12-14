@@ -39,7 +39,7 @@ Im normalen Einstieg müssen **alle** Bedingungen gleichzeitig erfüllt sein.
 - Bei Wahrheitswerten sind mindestens vier Treffer in Folge erforderlich. Beide Wahrheitswerte müssen vorkommen.
 - Alle definierten Pflichtfälle müssen richtig gelöst worden sein. Das umfasst bei den vier Ordnungsvergleichen kleiner, gleich und größer, bei Und und Oder die vier Kombinationen, bei Verzweigungen die möglichen Wege, beim Cast beide Vorzeichen, bei gemischten Summen Text und Zahl am Anfang und beim neuen Array gesetzte und voreingestellte Elemente.
 
-Über „Lehrkraft → Lernkriterien“ lassen sich die Anzahl verschiedener Treffer von 3 bis 7, die Trefferfolge von 2 bis 6 und der früheste Abstand für Wiederholungen von 3 bis 20 Aufgaben ändern. Die effektive Mindestzahl unterschiedlicher Beispiele ist das Maximum aus Sollzahl, Serienlänge und Zahl der Pflichtfälle. Die Balken zeigen gesammelte unterschiedliche Treffer. Für den Aufstieg gelten zusätzlich die anderen Bedingungen. Änderungen werden bei den folgenden Wertungen wirksam. Vorher gesicherte Kompetenzen bleiben erhalten.
+Über „Lernmodus → Lernkriterien“ lassen sich die Anzahl verschiedener Treffer von 3 bis 7, die Trefferfolge von 2 bis 6 und der früheste Abstand für Wiederholungen von 3 bis 20 Aufgaben ändern. Die effektive Mindestzahl unterschiedlicher Beispiele ist das Maximum aus Sollzahl, Serienlänge und Zahl der Pflichtfälle. Die Balken zeigen gesammelte unterschiedliche Treffer. Für den Aufstieg gelten zusätzlich die anderen Bedingungen. Änderungen werden bei den folgenden Wertungen wirksam. Vorher gesicherte Kompetenzen bleiben erhalten.
 
 ## Auswahl der nächsten Aufgabe
 
@@ -63,6 +63,6 @@ Bei einer falschen regulären Wiederholung wird die Kompetenz wieder offen, die 
 
 ## Grenzen und Überprüfung
 
-Freies Üben rotiert in Katalogreihenfolge durch die ausgewählten Kompetenzen und verändert den normalen Lernstand nicht. Die Lehrkraft kann die Lösung sehen und neue Aufgaben anfordern. Die Übersicht und die exportierten Daten sind für das Lernen gedacht. Sie sind lokal veränderbar und eignen sich nicht als manipulationssicherer Leistungsnachweis.
+Freies Üben rotiert in Katalogreihenfolge durch die ausgewählten Kompetenzen und verändert den normalen Lernstand nicht. Im Lernmodus kannst du die Lösung anzeigen und neue Aufgaben anfordern. Die Übersicht und die exportierten Daten sind für das Lernen gedacht. Sie sind lokal veränderbar und eignen sich nicht als manipulationssicherer Leistungsnachweis.
 
 [Automatisierte Verläufe](tests/course.test.ts) prüfen durchgehend richtige und gelegentlich falsche Antworten, eine anhaltende Verwechslung, Raten und die Rückkehr nach 40 Tagen. Die Schwellen sind begründete Entwurfsentscheidungen. Die Wirksamkeit im Unterricht muss sich im Einsatz zeigen.

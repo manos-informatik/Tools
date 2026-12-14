@@ -162,7 +162,7 @@ Nimm die Datei mit und öffne sie am anderen Gerät über „Laden“.`}async fu
     </div>
     <div id="progressStatus" role="status"></div>
     ${et(e)}`);const t=d("progressStatus");d("export").onclick=()=>tt(e,t),d("import").onclick=()=>d("file").click(),d("reset").onclick=()=>{t.innerHTML=`<div class="notice">Lernstand und Einstellungen auf diesem Gerät zurücksetzen?
-      <div class="actions"><button id="cancel">Abbrechen</button><button class="secondary" id="apply">Zurücksetzen</button></div></div>`,d("cancel").onclick=()=>{t.replaceChildren(),d("reset").focus()},d("apply").onclick=()=>{ae(),n()},d("cancel").focus()}}function qt(e,n,t,r,i){const s={required:"Verschiedene Treffer",streak:"Richtige in Folge",reviewGap:"Pause vor Wiederholung (Aufgaben)"};Ae("Lehrkraftmodus",`
+      <div class="actions"><button id="cancel">Abbrechen</button><button class="secondary" id="apply">Zurücksetzen</button></div></div>`,d("cancel").onclick=()=>{t.replaceChildren(),d("reset").focus()},d("apply").onclick=()=>{ae(),n()},d("cancel").focus()}}function qt(e,n,t,r,i){const s={required:"Verschiedene Treffer",streak:"Richtige in Folge",reviewGap:"Pause vor Wiederholung (Aufgaben)"};Ae("Lernmodus",`
     <p>Freies Üben verändert den Lernstand nicht. Dieser Bereich ist frei zugänglich.</p>
     <details><summary>Aktuelle Musterlösung</summary><div class="example">${Ce(n,!0)}${Re(n)}</div></details>
     <details><summary>Lernkriterien</summary>
@@ -205,8 +205,8 @@ Nimm die Datei mit und öffne sie am anderen Gerät über „Laden“.`}async fu
         <button id="progress" title="Fortschritt" aria-label="Fortschritt" data-icon="chart">
           <span>Fortschritt</span>
         </button>
-        <button id="teacher" title="Lehrkraftmodus" aria-label="Lehrkraftmodus" data-icon="cap">
-          <span>Lehrkraft</span>
+        <button id="teacher" title="Lernmodus" aria-label="Lernmodus" data-icon="cap">
+          <span>Lernmodus</span>
         </button>
         <button id="fullscreen" title="Vollbild" aria-label="Vollbild" data-icon="expand"></button>
       </nav>

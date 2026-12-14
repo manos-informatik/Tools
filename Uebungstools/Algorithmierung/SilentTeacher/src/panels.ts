@@ -166,7 +166,7 @@ export function teacherPanel(
     reviewGap: 'Pause vor Wiederholung (Aufgaben)',
   }
   panel(
-    'Lehrkraftmodus',
+    'Lernmodus',
     `
     <p>Freies Üben verändert den Lernstand nicht. Dieser Bereich ist frei zugänglich.</p>
     <details><summary>Aktuelle Musterlösung</summary><div class="example">${problem(t, true)}${steps(t)}</div></details>
