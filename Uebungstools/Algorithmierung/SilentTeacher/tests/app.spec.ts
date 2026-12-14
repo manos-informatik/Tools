@@ -195,7 +195,8 @@ test('Von der Schule nach Hause und zurück mit zwei getrennten Browserprofilen'
   const school = await saved(page)
   expect(school.pet.inventory.rainbow).toBe(1)
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Speichern', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Fortschritt laden', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Fortschritt speichern', exact: true }).click()
   const file = await download
   expect(file.suggestedFilename()).toMatch(/^Java-Lernstand-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/)
   await expect(page.locator('#transferStatus')).toContainText(file.suggestedFilename())

@@ -45,7 +45,7 @@ const friend = petPanel(() => p, persist, setScenery)
 const practiceMisses = new Map<string, number>()
 
 function persist() {
-  el('warning').textContent = save(p) ? '' : 'Automatisches Speichern nicht möglich. Nutze „Speichern“ für eine Datei.'
+  el('warning').textContent = save(p) ? '' : 'Automatisches Speichern nicht möglich. Nutze „Fortschritt speichern“ für eine Datei.'
 }
 function write(raw: string) {
   el('transferStatus').textContent = ''

@@ -181,7 +181,7 @@ export function restore() {
     if (raw) return { state: deserialize(raw), warning: '' }
     return { state: start(), warning: '' }
   } catch {
-    return { state: start(), warning: 'Lernstand nicht lesbar. Über „Laden“ kannst du deine Datei öffnen.' }
+    return { state: start(), warning: 'Lernstand nicht lesbar. Über „Fortschritt laden“ kannst du deine Datei öffnen.' }
   }
 }
 export function save(p: Progress) {

@@ -86,7 +86,7 @@ function topics(p: Progress, activeId: string, select = false, checked: string[]
 export function saveFile(p: Progress, status: HTMLElement) {
   const name = download(p)
   status.textContent = `Download gestartet · ${name}
-Nimm die Datei mit und öffne sie am anderen Gerät über „Laden“.`
+Nimm die Datei mit und öffne sie am anderen Gerät über „Fortschritt laden“ unter der Aufgabe.`
 }
 
 export async function loadPanel(p: Progress, file: File, load: (state: Progress) => void) {

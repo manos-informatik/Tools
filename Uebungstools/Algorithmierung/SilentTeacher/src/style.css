@@ -1021,6 +1021,20 @@ label {
   color: var(--primary);
   width: 18px;
 }
+@media (max-width: 440px) {
+  .file-actions {
+    display: inline-grid;
+    grid-template-columns: 1fr 1px 1fr;
+    width: min(100%, 300px);
+    font-size: .88rem;
+  }
+  .file-actions button {
+    padding: 6px 12px;
+    gap: 6px;
+    text-wrap: balance;
+  }
+  .file-actions::before { height: 28px; }
+}
 #transferStatus:empty {
   display: none;
 }

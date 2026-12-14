@@ -70,9 +70,9 @@ Für jeden der neun Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jede
 
 ## In der Schule anfangen und zu Hause weiterlernen
 
-1. Klicke unter der Aufgabe auf **Speichern**. Dein Browser lädt eine Datei mit dem Namen `Java-Lernstand-YYYY-MM-DD_HH-MM-SS.json` herunter. Datum und Uhrzeit helfen dir, den neuesten Stand zu finden.
+1. Klicke unter der Aufgabe auf **Fortschritt speichern**. Dein Browser lädt eine Datei mit dem Namen `Java-Lernstand-YYYY-MM-DD_HH-MM-SS.json` herunter. Datum und Uhrzeit helfen dir, den neuesten Stand zu finden.
 2. Nimm die Datei zum Beispiel auf einem USB-Stick mit. Öffne zu Hause die Anwendung online oder als Offline-Version.
-3. Klicke auf **Laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
+3. Klicke auf **Fortschritt laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
 Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten und Münzen. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks.
