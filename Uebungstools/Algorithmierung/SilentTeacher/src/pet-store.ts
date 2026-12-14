@@ -12,7 +12,27 @@ import { petScene } from './pet-scene'
 import { el, escape, icon } from './view'
 
 const coin = pixels('coin')
-export const balance = (amount: number) => `${coin} ${amount}<span class="sr-only"> ${coinUnit(amount)}</span>`
+
+export function updateBalance(counter: HTMLElement, amount: number, animate = true) {
+  const previous = counter.dataset.value
+  if (previous === String(amount) && animate) return
+  counter.dataset.value = String(amount)
+  counter.innerHTML = `${coin} ${amount}<span class="sr-only"> ${coinUnit(amount)}</span>`
+  if (animate && previous !== undefined) showChange(counter, amount - Number(previous))
+}
+
+export function showChange(counter: HTMLElement, delta: number) {
+  if (!delta || counter.hidden) return
+  counter.querySelector('.coin-change')?.remove()
+  const badge = document.createElement('span')
+  badge.className = 'coin-change ' + (delta > 0 ? 'gain' : 'spend')
+  badge.setAttribute('aria-hidden', 'true')
+  badge.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta).toLocaleString('de-DE')
+  counter.append(badge)
+  // Reduced motion keeps the amount visible for the same short time without moving it.
+  window.setTimeout(() => badge.remove(), 1100)
+}
+
 const pages = {
   food: ['Zauberfutter', 'star'], gear: ['Zubehör', 'crown'], home: ['Zuhause', 'hut'],
   tricks: ['Tricks', 'spark'], awards: ['Erfolge', 'medal'],
@@ -74,7 +94,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
   const receipt = el('receipt'), goods = el('goods')
   const tab = (section: Section) => el('store').querySelector<HTMLButtonElement>(`[data-section="${section}"]`)!
   function refresh() {
-    el('wallet').innerHTML = balance(pet.coins)
+    updateBalance(el('wallet'), pet.coins)
   }
   let updateFood: (() => void) | undefined
   function foodShop() {

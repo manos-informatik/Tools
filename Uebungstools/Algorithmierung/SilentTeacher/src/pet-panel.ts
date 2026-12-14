@@ -3,7 +3,7 @@ import type { Progress } from './learning'
 import { close, panel } from './panels'
 import { animals, minute, minutesLeft, transformations, type Animal, type Food, type Pet } from './pet'
 import { petProgress } from './pet-items'
-import { balance, petStore } from './pet-store'
+import { petStore, showChange, updateBalance } from './pet-store'
 import { drawPet, pixels } from './pet-art'
 import { el, escape, icon } from './view'
 
@@ -13,6 +13,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
   const friend = companion()
   const open = el('petMenu')
   const purse = el('purse')
+  const modal = el<HTMLDialogElement>('modal')
   const magic = document.createElement('span')
   magic.id = 'activeMagic'
   open.append(magic)
@@ -68,10 +69,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
       : icon('paw') + (pet.hidden ? 'Haustier zeigen' : 'Haustier')
     el('trail').style.setProperty('--pet-size', [72, 77, 82, 87, 92, 96][stage] + 'px')
     purse.hidden = pet.hidden || (!pet.kind && !pet.coins)
-    if (purse.dataset.value !== String(pet.coins)) {
-      purse.dataset.value = String(pet.coins)
-      purse.innerHTML = balance(pet.coins)
-    }
+    updateBalance(purse, pet.coins, !changed && !modal.open)
   }
 
   function apply() {
@@ -127,6 +125,14 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
 
   function shop(pet: Pet) {
     sync()
+    // The backdrop covers the lower counter. Recap the whole visit once, including trips to the name editor.
+    if (!modal.open) {
+      const before = pet.coins
+      modal.addEventListener('close', () => {
+        refreshShop = undefined
+        if (pet === current) showChange(purse, pet.coins - before)
+      }, { once: true })
+    }
     refreshShop = petStore(progress(), () => { persist(); sync() }, friend.interact, () => {
       refreshShop = undefined
       choose(pet)
@@ -134,7 +140,6 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
       pet.hidden = true
       apply()
     })
-    el('modal').addEventListener('close', () => { refreshShop = undefined }, { once: true })
   }
 
   open.onclick = () => {
