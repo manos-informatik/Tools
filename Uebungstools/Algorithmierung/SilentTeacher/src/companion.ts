@@ -1,10 +1,12 @@
 import { foods, transformations, type Animal, type Food } from './pet'
 import { drawPet, dreams, pixels, type Pose, type Sprite } from './pet-art'
-import { activities, celebration, frameMs, pastimes, sequence, settleFrames, stretchFrames, type Motion } from './pet-motion'
-import type { Look } from './pet-items'
+import { activities, celebration, frameMs, pastimes, performances, sequence, settleFrames, stretchFrames, type Motion } from './pet-motion'
+import { tricks, type Look, type Trick } from './pet-items'
+import { drawTrick } from './pet-scene'
 import { el } from './view'
 
 const awakeFor = 15_000
+const pick = <T>(options: readonly T[]) => options[Math.floor(Math.random() * options.length)]
 const settleAt = awakeFor - settleFrames.length * frameMs
 // One small movement between long pauses. Each pair is [pose frame, duration in ms].
 const nap = [[0, 4600], [1, 200], [2, 320], [1, 200], [0, 4400]]
@@ -15,7 +17,7 @@ const signs = {
 export type Feeling = keyof typeof signs
 
 // Only direct contact starts a walk. Rendering a new task never calls interact().
-export function companion() {
+export function companion(knownTricks: () => Trick[]) {
   const button = el<HTMLButtonElement>('companion')
   const canvas = button.querySelector('canvas')!
   const trail = el('trail')
@@ -39,7 +41,13 @@ export function companion() {
   const stars = document.createElement('span')
   stars.className = 'stardust'
   stars.setAttribute('aria-hidden', 'true')
-  trail.prepend(stars)
+  const props = document.createElement('canvas')
+  props.className = 'trick-props'
+  props.setAttribute('aria-hidden', 'true')
+  props.width = 104
+  props.height = 46
+  props.hidden = true
+  trail.prepend(stars, props)
 
   function leaveStar() {
     const star = document.createElement('span')
@@ -107,13 +115,46 @@ export function companion() {
     showFrame()
   }
 
-  function place() {
-    x = Math.max(0, Math.min(x, trail.clientWidth - button.offsetWidth))
-    button.style.transform = `translateX(${Math.round(x)}px)`
+  function place(offset = 0) {
+    const limit = Math.max(0, trail.clientWidth - button.offsetWidth)
+    x = Math.max(0, Math.min(x, limit))
+    const left = Math.max(0, Math.min(x + offset, limit))
+    button.style.transform = `translateX(${Math.round(left)}px)`
   }
-  new ResizeObserver(place).observe(trail)
+  new ResizeObserver(() => place()).observe(trail)
+
+  function perform(trick: Trick, tick: number) {
+    if (props.hidden) {
+      props.hidden = false
+      el('petStatus').textContent = `${name} zeigt „${tricks[trick].name}“.`
+    }
+    // Keep the props inside the trail and the clickable button on the moving pet.
+    const center = x + button.offsetWidth / 2
+    const room = Math.min(center, trail.clientWidth - center)
+    props.classList.toggle('compact', room < button.offsetWidth)
+    const width = props.offsetWidth
+    props.style.left = Math.round(Math.max(0, Math.min(center - width / 2, trail.clientWidth - width))) + 'px'
+    const g = props.getContext('2d')!
+    g.clearRect(0, 0, props.width, props.height)
+    g.save()
+    g.translate(props.width / 2, 0)
+    g.scale(direction, 1)
+    g.translate(-96, 0)
+    const movement = drawTrick(g, trick, tick)
+    g.restore()
+    place(direction * (movement.x - 96) * width / props.width)
+    canvas.style.transform = `scaleX(${movement.flip ? -direction : direction})`
+  }
+
+  function endTrick() {
+    if (props.hidden) return
+    props.hidden = true
+    place()
+    canvas.style.transform = `scaleX(${direction})`
+  }
 
   function sleep() {
+    endTrick()
     clearSignal()
     stars.replaceChildren()
     cancelAnimationFrame(animation)
@@ -175,6 +216,7 @@ export function companion() {
 
   function interact(food?: Food, levelUp?: string) {
     if (!animal) return
+    endTrick()
     stars.replaceChildren()
     clearSignal()
     const kind = animal
@@ -205,8 +247,9 @@ export function companion() {
     const bites = food ? 6 : 0
     const greeting = food ? celebration(kind, food) : waking ? stretchFrames : []
     const walkAt = bites + greeting.length + (food ? 0 : 10)
-    const options = pastimes[kind]
-    const pastime = activities[options[Math.floor(Math.random() * options.length)]]
+    const known = waking && !food ? knownTricks() : []
+    const trick = known.length && Math.random() < .5 ? pick(known) : undefined
+    const moves = trick ? performances[trick] : activities[pick(pastimes[kind])].moves
     const playAt = 42 + Math.floor(Math.random() * 16)
     let previous = start
     let lastFrame = -1
@@ -214,6 +257,9 @@ export function companion() {
       const elapsed = now - start
       if (elapsed >= awakeFor) return sleep()
       const frame = Math.max(0, Math.floor(elapsed / frameMs))
+      const playFrame = frame - playAt
+      const playing = playFrame >= 0 && playFrame < moves.length
+      if (trick && !playing && lastFrame !== frame) endTrick()
       let pose: Pose = 'walk'
       if (elapsed >= settleAt) {
         if (button.dataset.state !== 'settling') {
@@ -227,9 +273,10 @@ export function companion() {
       } else if (frame < walkAt) {
         if (meal && lastFrame < bites) reaction.innerHTML = delight
         pose = greeting[frame - bites] ?? 'happy'
-      } else if (frame >= playAt && frame < playAt + pastime.moves.length) {
+      } else if (playing) {
         if (reaction.firstChild) reaction.replaceChildren()
-        pose = pastime.moves[frame - playAt]
+        pose = moves[playFrame]
+        if (trick && kind === 'penguin' && pose.paw) pose = { ...pose, clap: pose.paw === 1, sway: 2 }
       } else {
         if (reaction.firstChild) reaction.replaceChildren()
         const distance = trail.clientWidth - button.offsetWidth
@@ -244,10 +291,11 @@ export function companion() {
       }
       previous = now
       if (lastFrame !== frame) {
-        draw(pose, frame)
+        if (trick && playing) perform(trick, playFrame)
+        else canvas.style.transform = `scaleX(${direction})`
+        draw(pose, trick && playing ? playFrame : frame)
         lastFrame = frame
       }
-      canvas.style.transform = `scaleX(${direction})`
       animation = requestAnimationFrame(tick)
     }
     animation = requestAnimationFrame(tick)

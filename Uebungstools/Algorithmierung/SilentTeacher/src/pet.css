@@ -134,6 +134,16 @@
   /* Let the tallest reaction clear the save/load buttons, even for a grown pet. */
   padding-top: 26px;
 }
+.trick-props {
+  position: absolute;
+  top: 0;
+  width: min(100%, var(--pet-size) * 2.45);
+  pointer-events: none;
+}
+.trick-props.compact {
+  top: -12px;
+  width: min(100%, var(--pet-size) * 1.25);
+}
 .stardust {
   position: absolute;
   inset: 0;

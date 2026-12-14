@@ -28,7 +28,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
 - **Zubehör** enthält unter anderem Rennkappe, Gaming-Headset, Neonvisier, Schleife, Krone und Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
 - **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe in der Neonstadt auf den Rennwagen oder den Spielautomaten, um mit deinem Tier zu spielen. Auf dem Platz des Rennwagens kann auch der Spielball stehen, auf dem des Automaten die Waldhütte. Zubehör und Einrichtung kaufst du nur einmal.
-- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks.
+- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
 Du musst dein Tier nie versorgen. Unter **Haustier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Erfahrungspunkte, Abzeichen und Tricks bleiben erhalten.
@@ -128,7 +128,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 60 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 62 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, das Einschlafen, 18 Beschäftigungen, alle elf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

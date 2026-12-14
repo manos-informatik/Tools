@@ -10,7 +10,7 @@ import { el, escape, icon } from './view'
 const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
 
 export function petPanel(progress: () => Progress, persist: () => void, setScenery: (effect: Pet['transformation']) => void) {
-  const friend = companion()
+  const friend = companion(() => petProgress(progress()).known)
   const open = el('petMenu')
   const purse = el('purse')
   const modal = el<HTMLDialogElement>('modal')

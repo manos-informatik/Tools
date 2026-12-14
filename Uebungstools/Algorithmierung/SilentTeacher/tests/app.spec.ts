@@ -662,6 +662,63 @@ test('Alle erlernten Tricks lassen sich vorführen und kehren zur Ruhe zurück',
   expect(await saved(page)).toEqual(p)
 })
 
+test('Beim Aufwecken wechselt die Auswahl bei 50 % zwischen erlernten Tricks und normalen Aktivitäten', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.kind = 'cat'
+  p.pet.name = 'Momo'
+  const loadPet = async () => {
+    await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+    await page.reload()
+  }
+  const pet = page.locator('#companion')
+  const props = page.locator('.trick-props')
+  const stroke = async (chance: number, choice = .99) => {
+    await page.evaluate(([chance, choice]) => {
+      const random = Math.random
+      const values = [chance, choice]
+      Math.random = () => values.shift() ?? 0
+      try { document.querySelector<HTMLButtonElement>('#companion')!.click() }
+      finally { Math.random = random }
+    }, [chance, choice])
+    await page.clock.fastForward(5700)
+  }
+  await loadPet()
+  await stroke(0, 0)
+  await expect(props).toBeHidden()
+  await page.clock.fastForward(9500)
+  p.stats.add.interval = 1
+  await loadPet()
+  await stroke(.499)
+  await expect(page.locator('#petStatus')).toContainText('Winken')
+  await expect(props).toBeVisible()
+  await stroke(0)
+  await expect(props).toBeHidden()
+  await page.clock.fastForward(9500)
+  await stroke(.5)
+  await expect(props).toBeHidden()
+  await expect(page.locator('#petStatus')).toContainText('schnurrt')
+  for (const stat of Object.values(p.stats)) stat.interval = 1
+  await loadPet()
+  for (const [index, key] of trickKeys.entries()) {
+    await stroke(0, (index + .5) / trickKeys.length)
+    await expect(page.locator('#petStatus')).toContainText(tricks[key].name)
+    await expect(props).toBeVisible()
+    await page.clock.fastForward(7300)
+    await expect(props).toBeHidden()
+    await page.clock.fastForward(2100)
+    await expect(pet).toHaveAttribute('data-state', 'sleep')
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
+  await stroke(0, 0)
+  await expect(props).toBeHidden()
+  await expect(page.locator('#petStatus')).toContainText('schnurrt')
+})
+
 test('Nur Streicheln und Füttern wecken das Tier für 15 Sekunden', async ({ page }) => {
   await page.clock.install()
   await page.emulateMedia({ reducedMotion: 'no-preference' })

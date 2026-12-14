@@ -92,6 +92,58 @@ function clearing(g: CanvasRenderingContext2D, active: Item[]) {
   if (active.includes('lights')) for (let x = 1; x < width; x += 16) paint(g, 'lights', x, 0)
 }
 
+// Both scenes use the same positions, measured from the pet's starting point (96, 46).
+export function drawTrick(g: CanvasRenderingContext2D, action: Trick, tick: number) {
+  const t = tick / (performances[action].length - 1)
+  const arc = Math.sin(t * Math.PI)
+  let x = 96, flip = false
+  const show = (id: Sprite, x: number, y: number, scale = 1) => paint(g, id, x, y, scale)
+  switch (action) {
+    case 'hello': case 'paw': show('heart', 110, 15-6*arc); break
+    case 'hide':
+      if (t<.22 || t>.68) show('ruby', 117, t<.22 ? 31 : 31-20*arc)
+      show('grass', 115, 38)
+      break
+    case 'transform': show(t<.35?'apple':t<.65?'crystal':'butterfly',113,24-14*arc); break
+    case 'compare':
+      show('ball',65,38)
+      show('ball',125,30,2)
+      if (t > .38) {
+        x += 12 * Math.min(1, arc * 1.8)
+        flip = t > .8
+      }
+      break
+    case 'switch': {
+      const lit = tick % 8 >= 4
+      if (lit) {
+        const light = g.createRadialGradient(120, 32, 1, 120, 32, 18)
+        light.addColorStop(0, '#ffdb69')
+        light.addColorStop(1, '#ffdb6900')
+        g.fillStyle = light
+        g.fillRect(102, 14, 36, 36)
+      }
+      show('lantern', 115, 24)
+      if (!lit) {
+        g.fillStyle = '#283454'
+        g.fillRect(117, 29, 5, 6)
+      }
+      break
+    }
+    case 'choose': show(t<.48?'apple':'ball',115, t<.48 ? 30 : 36 - 20*arc); break
+    case 'jump': show('spark', 72, 15); if(t>=1/3)show('spark',92,9); if(t>=2/3)show('spark',112,15); break
+    case 'collect':
+      x -= 38*Math.sin(2*Math.PI*t)
+      flip = t < .2 || t > .8
+      for (let i = 0; i < 3; i++) if (t < .36 + i*.15) show('spark', 68+i*29, 37)
+      break
+    case 'dance': case 'finale':
+      x += 14*Math.sin(t*12)
+      for(let i=0;i<(action==='dance'?3:14);i++) show(i%3?'spark':'note', 93 + 45*Math.cos(i*2+t*7), 16+10*Math.sin(i*3+t*10))
+      break
+  }
+  return { x, flip }
+}
+
 export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, label: HTMLElement) {
   const kind = pet.kind!
   const g = canvas.getContext('2d')!
@@ -177,40 +229,12 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
         show('puff', 110+32*d, 32-27*d)
       } break
       case 'fly': x += 24*arc; break
-      case 'hello': case 'paw': show('heart', 110, 15-6*arc); break
-      case 'hide':
-        if (t<.22 || t>.68) show('ruby', 117, t<.22 ? 31 : 31-20*arc)
-        show('grass', 115, 38)
-        break
-      case 'transform': show(t<.35?'apple':t<.65?'crystal':'butterfly',113,24-14*arc); break
-      case 'compare': show('ball',65,38); show('ball',125,30,2); if(t>.38)to(108); break
-      case 'switch': {
-        const lit = tick % 8 >= 4
-        if (lit) {
-          const light = g.createRadialGradient(120, 32, 1, 120, 32, 18)
-          light.addColorStop(0, '#ffdb69')
-          light.addColorStop(1, '#ffdb6900')
-          g.fillStyle = light
-          g.fillRect(102, 14, 36, 36)
+      default:
+        if (action && Object.hasOwn(tricks, action)) {
+          const movement = drawTrick(g, action as Trick, tick)
+          x = movement.x
+          flip = movement.flip
         }
-        show('lantern', 115, 24)
-        if (!lit) {
-          g.fillStyle = '#283454'
-          g.fillRect(117, 29, 5, 6)
-        }
-        break
-      }
-      case 'choose': show(t<.48?'apple':'ball',115, t<.48 ? 30 : 36 - 20*arc); break
-      case 'jump': show('spark', 72, 15); if(t>=1/3)show('spark',92,9); if(t>=2/3)show('spark',112,15); break
-      case 'collect':
-        x -= 38*Math.sin(2*Math.PI*t)
-        flip = t < .2 || t > .8
-        for (let i = 0; i < 3; i++) if (t < .36 + i*.15) show('spark', 68+i*29, 37)
-        break
-      case 'dance': case 'finale':
-        x += 14*Math.sin(t*12)
-        for(let i=0;i<(action==='dance'?3:14);i++) show(i%3?'spark':'note', 93 + 45*Math.cos(i*2+t*7), 16+10*Math.sin(i*3+t*10))
-        break
     }
     if (kind === 'penguin' && typeof pose === 'object' && pose.paw) pose = { ...pose, clap: pose.paw === 1, sway: 2 }
     const effect = pet.transformation?.food
