@@ -4,7 +4,7 @@ import { close, panel } from './panels'
 import { animals, type Animal, type Pet } from './pet'
 import { petProgress } from './pet-items'
 import { balance, petStore } from './pet-store'
-import { drawPet, pixels } from './pet-art'
+import { drawPet } from './pet-art'
 import { el, escape, icon } from './view'
 
 const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
@@ -19,7 +19,7 @@ export function petPanel(progress: () => Progress, persist: () => void) {
 
   function sync(hard?: boolean) {
     const { pet } = progress()
-    const { stage, chests } = petProgress(progress())
+    const { stage } = petProgress(progress())
     const changed = pet !== current
     if (changed) {
       current = pet
@@ -28,12 +28,8 @@ export function petPanel(progress: () => Progress, persist: () => void) {
       friend.show(pet.hidden ? null : pet.kind, pet.name, { stage, active: pet.life.active })
     } else friend.update({ stage, active: pet.life.active })
     if (hard !== undefined) friend.difficulty(hard)
-    const label = el('petLabel')
-    if (changed || label.dataset.chests !== String(chests)) {
-      label.dataset.chests = String(chests)
-      label.innerHTML = !pet.kind ? 'Haustier wählen' : pet.hidden ? icon('paw') + 'Haustier zeigen'
-        : (chests ? pixels('chest') + '<span class="sr-only">Truhe bereit · </span>' : icon('paw')) + 'Mein Tier'
-    }
+    if (changed) el('petLabel').innerHTML = !pet.kind ? 'Haustier wählen'
+      : icon('paw') + (pet.hidden ? 'Haustier zeigen' : 'Mein Tier')
     el('trail').style.setProperty('--pet-size', [72, 77, 82, 87, 92, 96][stage] + 'px')
     purse.hidden = pet.hidden || (!pet.kind && !pet.coins)
     if (purse.dataset.value !== String(pet.coins)) {

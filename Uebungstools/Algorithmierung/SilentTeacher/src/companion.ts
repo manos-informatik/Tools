@@ -9,7 +9,7 @@ const settleAt = awakeFor - settleFrames.length * frameMs
 // One small movement between long pauses. Each pair is [pose frame, duration in ms].
 const nap = [[0, 4600], [1, 200], [2, 320], [1, 200], [0, 4400]]
 const signs = {
-  good: 'heart', dream: 'moon', chest: 'chest', hard: 'question', courage: 'heart',
+  good: 'heart', award: 'medal', hard: 'question', courage: 'heart',
   cheer: 'spark', gold: 'gold', trick: 'crown',
 } as const
 export type Feeling = keyof typeof signs
@@ -60,7 +60,7 @@ export function companion() {
     button.dataset.feeling = dream ? 'dream' : feeling
     const symbol: Sprite = dream ? dreams[kind] : signs[feeling]
     signal.innerHTML = pixels(symbol)
-    const cheering = ['cheer', 'gold', 'trick'].includes(feeling)
+    const cheering = ['cheer', 'gold', 'trick', 'award'].includes(feeling)
     const moves: Motion[] = cheering ? sequence('hop', 'glow')
       : feeling === 'courage' ? [{ head: 12, back: 16, face: 'peek' }, { head: 11, back: 15, face: 'wink' }, { head: 12, back: 16 }]
       : []

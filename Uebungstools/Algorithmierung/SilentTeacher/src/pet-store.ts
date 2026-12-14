@@ -1,10 +1,12 @@
 import { concept } from './catalog'
+import { achievements } from './achievements'
+import { awardList, showcase } from './award-view'
 import type { Progress } from './learning'
 import { panel, close } from './panels'
 import { animals, buy, coinUnit, feed, foods, menu, reward, roundSize, type Food } from './pet'
 import { pixels, type Sprite } from './pet-art'
-import { itemKeys, items, openChest, petProgress, stages, treasureKeys, treasures, trickKeys,
-  tricks, unlocked, useItem, wearable, type Treasure, type Trick } from './pet-items'
+import { itemKeys, items, petProgress, stages, trickKeys, tricks, unlocked, useItem, wearable,
+  type Trick } from './pet-items'
 import { petScene } from './pet-scene'
 import { el, escape, icon } from './view'
 
@@ -12,7 +14,7 @@ const coin = pixels('coin')
 export const balance = (amount: number) => `${coin} ${amount}<span class="sr-only"> ${coinUnit(amount)}</span>`
 const pages = {
   food: ['Futter', 'apple'], gear: ['Zubehör', 'crown'], home: ['Zuhause', 'hut'],
-  tricks: ['Tricks', 'spark'], loot: ['Schätze', 'chest'],
+  tricks: ['Tricks', 'spark'], awards: ['Erfolge', 'medal'],
 } as const
 type Section = keyof typeof pages
 const sections = Object.keys(pages) as Section[]
@@ -25,7 +27,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
   const { pet } = p
   if (!pet.kind) return
   const { life } = pet
-  const { learned, stage, hits, progress, known } = petProgress(p)
+  const { learned, stage, progress, known } = petProgress(p)
   const next = stages[stage + 1]
   panel('Mein Haustier', `
     <div id="store">
@@ -34,10 +36,13 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
         <span>${animals[pet.kind]} · ${stages[stage].name}</span>
         <span class="coins" id="wallet"></span>
       </div>
-      <button id="clearing" aria-label="Mit ${escape(pet.name)} spielen" title="Mit deinem Tier spielen">
-        <canvas aria-hidden="true"></canvas>
-        <span id="actName">Spielen</span>
-      </button>
+      <div class="habitat">
+        <button id="clearing" aria-label="Mit ${escape(pet.name)} spielen" title="Mit deinem Tier spielen">
+          <canvas aria-hidden="true"></canvas>
+          <span id="actName">Spielen</span>
+        </button>
+        <button class="showcase" id="homeAwards" aria-label="Ausgestellte Abzeichen ändern">${showcase(p)}</button>
+      </div>
       <button id="growth" title="Entwicklung und Tricks">
         <span>${next ? 'Nächste Stufe · ' + next.name : 'Alle Stufen erreicht'}</span>
         <progress value="${learned}" max="${next?.at ?? 72}"></progress>
@@ -69,9 +74,6 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
   const tab = (section: Section) => el('store').querySelector<HTMLButtonElement>(`[data-section="${section}"]`)!
   function refresh() {
     el('wallet').innerHTML = balance(pet.coins)
-    const n = petProgress(p).chests
-    tab('loot').classList.toggle('has-loot', n > 0)
-    tab('loot').setAttribute('aria-label', n ? `Schätze, ${n} zum Öffnen` : 'Schätze')
   }
   function foodShop() {
     receipt.textContent = 'Kaufe Futter für dein Tier oder füttere es aus deinem Vorrat.'
@@ -179,46 +181,32 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
     }
   }
 
-  function loot() {
-    const { chests } = petProgress(p)
-    const filled = treasureKeys.filter(key => life.finds[key]).length
-    receipt.textContent = 'Nach 5 Treffern gibt es Futter, nach 10 ein Sammelstück. Dann geht es von vorn los.'
-    goods.innerHTML = `<div class="chest">
-      ${pixels('chest')}
-      <span><strong>${chests ? (life.opened % 2 ? 'Sammeltruhe' : 'Futtertruhe') : 'Nächste Truhe'}</strong>
-      <small>${chests ? chests + ' zum Öffnen' : hits % 5 + ' / 5 Treffer'}</small></span>
-      <button id="openChest" class="primary" ${chests ? '' : 'disabled'}>Öffnen</button>
-    </div>
-    <div class="album-title"><strong>Sammlung · ${filled} / ${treasureKeys.length}</strong><span>${pixels('gold')} ${life.gold}</span></div>
-    <div class="album">${treasureKeys.map(key => `<div class="${life.finds[key] ? '' : 'missing'}">${pixels(key)}
-      <span>${treasures[key]}${(life.finds[key] ?? 0) > 1 ? ' × ' + life.finds[key] : ''}</span></div>`).join('')}</div>
-    <p>Für jedes erneut gesicherte Thema erhältst du ein goldenes Herz. Fehler und Pausen kosten nichts.</p>`
-    el('openChest').onclick = () => {
-      const prize = openChest(p)
-      if (!prize) return
-      save()
-      refresh()
-      loot()
-      const name = Object.hasOwn(foods, prize) ? foods[prize as Food].name : treasures[prize as Treasure]
-      receipt.textContent = `${name} gefunden! ${Object.hasOwn(foods, prize) ? 'Im Futtervorrat abgelegt.' : 'In deiner Sammlung abgelegt.'}`
-      el('actName').textContent = name
-      scene.play('prize', prize)
-      if (petProgress(p).chests) el('openChest').focus({ preventScroll: true })
-      else tab('loot').focus({ preventScroll: true })
-      el('clearing').scrollIntoView({ block: 'nearest' })
-    }
+  function showAwards() {
+    const all = achievements(p)
+    const n = all.filter(a => a.earned).length
+    receipt.textContent = n === all.length
+      ? 'Alle Abschnitte geschafft! Wähle die Abzeichen, die du ausstellen möchtest.'
+      : `${n} von ${all.length} Abzeichen. Sichere jedes Thema eines Abschnitts einmal, um sein Abzeichen zu erhalten.`
+    goods.innerHTML = `<div id="awardList"></div>
+      <p class="gold-hearts">${pixels('gold')} <strong>${life.gold}</strong>
+        Für jedes erneut gesicherte Thema gibt es ein goldenes Herz.</p>`
+    awardList(p, el('awardList'), el('homeAwards'), save)
   }
 
   function select(key: Section) {
     for (const id of sections) tab(id).setAttribute('aria-pressed', String(id === key))
     if (key === 'food') foodShop()
     else if (key === 'tricks') showTricks()
-    else if (key === 'loot') loot()
+    else if (key === 'awards') showAwards()
     else outfit(key === 'gear')
     el('shelf').scrollTop = 0
   }
   for (const id of sections) tab(id).onclick = () => select(id)
   el('growth').onclick = () => select('tricks')
+  el('homeAwards').onclick = () => {
+    select('awards')
+    tab('awards').focus({ preventScroll: true })
+  }
   refresh()
   select('food')
 }

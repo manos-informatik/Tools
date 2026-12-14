@@ -46,18 +46,9 @@ export function unlocked(key: Item, learned: number) {
   return 'at' in item && learned >= item.at
 }
 
-export const treasures = {
-  ruby: 'Rubin', shell: 'Muschel', feather: 'Himmelsfeder', moon: 'Mondsichel',
-  clover: 'Glücksklee', crystal: 'Eiskristall', mushroom: 'Fliegenpilz', comet: 'Komet',
-  pearl: 'Perle', bee: 'Honigbiene', acorn: 'Eichel', starfish: 'Seestern',
-}
-export type Treasure = keyof typeof treasures
-export const treasureKeys = Object.keys(treasures) as Treasure[]
-
 export function newLife() {
   return {
-    practice: 0, gold: 0, opened: 0,
-    finds: {} as Partial<Record<Treasure, number>>,
+    practice: 0, gold: 0,
     owned: [] as Item[], active: [] as Item[],
   }
 }
@@ -85,12 +76,10 @@ export function petProgress(p: Progress) {
   const learned = catalog.filter(c => secured(c.id)).length
   const stage = stages.filter(s => s.at <= learned).length - 1
   const hits = Object.values(p.stats).reduce((sum, s) => sum + s.right, p.pet.life.practice)
-  const chests = Math.floor(hits / 5) - p.pet.life.opened
   const progress = (key: Trick) => tricks[key].ids.filter(secured).length
   const known = trickKeys.filter(key => progress(key) === tricks[key].ids.length)
-  return { learned, stage, hits, chests, progress, known }
+  return { learned, stage, hits, progress, known }
 }
-export type PetProgress = ReturnType<typeof petProgress>
 export type Look = { stage: number, active: Item[] }
 
 export function useItem(pet: Pet, key: Item, learned: number) {
@@ -104,20 +93,4 @@ export function useItem(pet: Pet, key: Item, learned: number) {
   pet.life.active = active.filter(id => slot(id) !== slot(key))
   if (!active.includes(key)) pet.life.active.push(key)
   return true
-}
-
-export function openChest(p: Progress) {
-  if (petProgress(p).chests < 1) return
-  const { life, inventory } = p.pet
-  if (++life.opened % 2 === 1) {
-    const treats = ['apple', 'carrot', 'snack'] as const
-    const key = treats[Math.floor(Math.random() * treats.length)]
-    inventory[key]++
-    return key
-  }
-  const unseen = treasureKeys.filter(key => !life.finds[key])
-  const pool = unseen.length ? unseen : treasureKeys
-  const key = pool[Math.floor(Math.random() * pool.length)]
-  life.finds[key] = (life.finds[key] ?? 0) + 1
-  return key
 }

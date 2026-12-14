@@ -1,4 +1,6 @@
 import { catalog, concept, groups } from './catalog'
+import { achievements } from './achievements'
+import { awardList, showcase } from './award-view'
 import { defaults, limits, type Policy } from './config'
 import { due, mastered, nextTopic, type Progress } from './learning'
 import { coinUnit } from './pet'
@@ -125,8 +127,9 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
   el('cancel').focus()
 }
 
-export function progressPanel(p: Progress, reset: () => void, navigate: (id: string | null) => void) {
+export function progressPanel(p: Progress, reset: () => void, navigate: (id: string | null) => void, save: () => void) {
   const next = nextTopic(p)
+  const all = achievements(p)
   panel(
     'Lernfortschritt',
     summary(p) +
@@ -137,6 +140,14 @@ export function progressPanel(p: Progress, reset: () => void, navigate: (id: str
       <button id="reset" class="danger">Zurücksetzen</button>
     </div>
     <div id="progressStatus" role="status"></div>
+    <details id="achievements">
+      <summary>Erfolge <small>${all.filter(a => a.earned).length} / ${all.length}</small>
+        <span class="showcase" id="progressAwards">${showcase(p)}</span>
+      </summary>
+      <p>${all.every(a => a.earned) ? 'Du hast alle Abschnitte geschafft!' : 'Sichere jedes Thema eines Abschnitts einmal, um sein Abzeichen zu erhalten.'}
+        Wähle aus, welche Abzeichen hier und bei deinem Tier zu sehen sind.</p>
+      <div id="awardList"></div>
+    </details>
     <p>Wähle ein Thema, um dort weiterzulernen.</p>
     <div class="topic-actions">
       ${next ? `<button class="secondary" data-id="${next.id}" id="skipTopic" title="Weiter zu ${next.title}">${icon('skip')} Thema überspringen</button>` : ''}
@@ -144,6 +155,7 @@ export function progressPanel(p: Progress, reset: () => void, navigate: (id: str
     </div>
     ${topics(p)}`,
   )
+  awardList(p, el('awardList'), el('progressAwards'), save)
   for (const button of content.querySelectorAll<HTMLButtonElement>('button[data-id], #resumeTopics')) {
     button.onclick = () => {
       close()

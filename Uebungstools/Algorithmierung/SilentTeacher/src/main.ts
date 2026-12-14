@@ -17,6 +17,7 @@ import { signature } from './model'
 import { coinUnit, rewardPractice } from './pet'
 import { petPanel } from './pet-panel'
 import { petProgress, stages, tricks } from './pet-items'
+import { achievements } from './achievements'
 import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practice } from './panels'
 import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
@@ -174,6 +175,7 @@ el('form').onsubmit = (e) => {
     const stats = p.stats[round.id]
     const misses = practice ? practiceMisses.get(round.id) ?? 0 : stats.misses
     const wasMastered = stats.mastered
+    const securedBefore = stats.interval > 0
     const gold = p.pet.life.gold
     const previous = petProgress(p)
     if (practice) {
@@ -183,6 +185,10 @@ el('form').onsubmit = (e) => {
     } else submit(p, raw)
     if (!practice || result.correct) persist()
     render(true, p.pet.coins - before)
+    const award = !securedBefore && stats.interval > 0
+      ? achievements(p).find(a => a.earned && a.section === concept(round.id).group)
+      : undefined
+    if (award) feedback.append(' · Abzeichen für „' + award.section + '“')
     if (!p.pet.kind || p.pet.hidden) return
     if (!result.correct) {
       friend.react(misses ? 'courage' : 'hard')
@@ -192,13 +198,12 @@ el('form').onsubmit = (e) => {
     const learned = now.known.find(key => !previous.known.includes(key))
     const cheer = misses > 0 || (!practice && !wasMastered && stats.mastered)
     const recovered = p.pet.life.gold > gold
-    friend.react(recovered ? 'gold' : learned ? 'trick' : cheer ? 'cheer'
-      : now.hits % 5 === 0 ? 'chest' : 'good', now.hits % 3 === 0)
+    friend.react(award ? 'award' : recovered ? 'gold' : learned ? 'trick' : cheer ? 'cheer' : 'good',
+      !award && now.hits % 3 === 0)
     const news = [
       recovered && 'Goldenes Herz',
       now.stage > previous.stage && stages[now.stage].name,
       learned && 'Neuer Trick · ' + tricks[learned].name,
-      now.hits % 5 === 0 && 'Truhe bereit',
     ].filter(Boolean)
     if (news.length) feedback.append(' · ' + news.join(' · '))
     return
@@ -230,7 +235,7 @@ el('progress').onclick = () =>
     if (id === null) resumeSkipped(p)
     else jumpTo(p, id)
     replaceProgress(p)
-  })
+  }, persist)
 el('saveFile').onclick = () => saveFile(p, el('transferStatus'))
 const picker = el<HTMLInputElement>('file')
 el('loadFile').onclick = () => picker.click()

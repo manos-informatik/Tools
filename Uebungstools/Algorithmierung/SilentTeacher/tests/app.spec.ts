@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { storageKey } from '../src/config'
 import { materialize, mastered, type Progress } from '../src/learning'
-import { catalog } from '../src/catalog'
+import { catalog, groups } from '../src/catalog'
 import { display } from '../src/check'
 import { animals, foods, menu as foodKeys, type Animal } from '../src/pet'
 import { trickKeys, tricks } from '../src/pet-items'
@@ -274,6 +274,7 @@ test('Alle Kompetenzen im regulären Browserdurchlauf', async ({ page }) => {
   test.setTimeout(180_000)
   await page.goto('./')
   const seen = new Set<string>()
+  const awarded: string[] = []
   for (let i = 0; i < 450; i++) {
     const p = await saved(page)
     if (mastered(p).length === catalog.length) break
@@ -287,10 +288,14 @@ test('Alle Kompetenzen im regulären Browserdurchlauf', async ({ page }) => {
     } else await page.locator('#answer').fill(display(t.answer))
     await enter(page)
     await expect(page.locator('#feedback.success')).toBeVisible()
+    const text = await page.locator('#feedback').innerText()
+    const award = text.match(/Abzeichen für „([^“]+)“/)
+    if (award) awarded.push(award[1])
     await enter(page)
   }
   expect(seen.size).toBe(catalog.length)
   expect(mastered(await saved(page))).toHaveLength(catalog.length)
+  expect(awarded.sort()).toEqual([...groups].sort())
 })
 test('Vollbild im unterstützten Browser', async ({ page }) => {
   await page.goto('./')
@@ -355,12 +360,13 @@ test('Zuhause und Zubehör bleiben auch auf kleinen Bildschirmen benutzbar', asy
   await expect(page.locator('#actName')).toHaveText('Schlafkörbchen')
   await page.locator('#growth').click()
   await expect(page.locator('.trick-list button:enabled')).toHaveCount(0)
-  await page.locator('[data-section=loot]').click()
-  await expect(page.locator('#openChest')).toBeDisabled()
+  await page.locator('[data-section=awards]').click()
+  await expect(page.locator('[data-award]:disabled')).toHaveCount(groups.length)
+  await expect(page.locator('#homeAwards')).toBeEmpty()
   expect((await saved(page)).pet.life.active).toEqual(['cap', 'basket', 'ball', 'snow'])
 })
 
-test('Träume, Ermutigung und beide Truhen nach zehn Treffern mit Fehlern', async ({ page }) => {
+test('Träume und Ermutigung ohne Zufallsbelohnungen nach zehn Treffern', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
   await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
   await page.goto('./')
@@ -380,27 +386,67 @@ test('Träume, Ermutigung und beide Truhen nach zehn Treffern mit Fehlern', asyn
     await enter(page)
     if (i === 1) await expect(pet.locator('.feeling .pixel-heart')).toHaveCount(1)
     if (i % 3 === 0) await expect(pet.locator('.feeling .pixel-fish')).toHaveCount(1)
-    if (i % 5 === 0) await expect(page.locator('#feedback')).toContainText('Truhe bereit')
+    await expect(page.locator('#feedback')).not.toContainText('Truhe')
     await enter(page)
   }
   await expect(pet).toHaveAttribute('data-state', 'sleep')
-  await page.locator('#petMenu').press('Enter')
-  await page.locator('[data-section=loot]').press('Enter')
-  await expect(page.locator('.chest')).toContainText('Futtertruhe')
-  await page.locator('#openChest').press('Enter')
-  await expect(page.locator('.chest')).toContainText('Sammeltruhe')
-  await page.locator('#openChest').press('Enter')
-  await expect(page.locator('.album-title')).toContainText('1 / 12')
-  await expect(page.locator('#openChest')).toBeDisabled()
   await page.reload()
   const p = await saved(page)
-  expect(Object.values(p.pet.inventory).reduce((a,b) => a+b, 0)).toBe(1)
-  expect(p.pet.life.opened).toBe(2)
-  expect(Object.values(p.pet.life.finds)).toEqual([1])
+  expect(Object.values(p.pet.inventory).reduce((a,b) => a+b, 0)).toBe(0)
   await page.locator('#petMenu').press('Enter')
+  await expect(page.locator('[data-section=loot], #openChest')).toHaveCount(0)
   await page.locator('#growth').press('Enter')
   await expect(page.locator('#trick-hello')).toBeEnabled()
   await expect(page.locator('#trick-finale')).toBeDisabled()
+})
+
+test('Erfolge ohne Haustier ausstellen, im Zuhause abnehmen und per Datei übertragen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 })
+  await page.goto('./')
+  const p = await saved(page)
+  for (const c of catalog) {
+    if (c.group !== 'Arrays' && c.group !== 'Schleifen') continue
+    Object.assign(p.stats[c.id], { interval: 1, right: 4, mastered: true })
+    p.turns += 4
+  }
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  await page.locator('#progress').click()
+  await page.locator('#achievements summary').click()
+  await expect(page.locator('#achievements summary')).toContainText('2 / 9')
+  await expect(page.locator('[data-award]:enabled')).toHaveCount(2)
+  await page.locator('[data-award=loops]').press('Enter')
+  await page.locator('[data-award=arrays]').click()
+  await expect(page.locator('#progressAwards svg')).toHaveCount(2)
+  await page.keyboard.press('Escape')
+  await page.locator('#petMenu').click()
+  await page.locator('#adopt .primary').click()
+  await page.reload()
+  await page.locator('#petMenu').click()
+  await expect(page.locator('#homeAwards .pixel-loops')).toBeVisible()
+  await expect(page.locator('#homeAwards .pixel-arrays')).toBeVisible()
+  await page.locator('#homeAwards').click()
+  await expect(page.locator('[data-section=awards]')).toBeFocused()
+  await expect(page.locator('[data-award=loops]')).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('[data-award=loops]').click()
+  await expect(page.locator('#homeAwards svg')).toHaveCount(1)
+  expect((await saved(page)).displayed).toEqual(['arrays'])
+  expect(await page.locator('#shelf').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  const download = page.waitForEvent('download')
+  await page.locator('#saveFile').click()
+  const path = await (await download).path()
+  await page.locator('#progress').click()
+  await page.locator('#reset').click()
+  await page.locator('#apply').click()
+  expect((await saved(page)).displayed).toEqual([])
+  await page.locator('#file').setInputFiles(path)
+  await page.locator('#apply').click()
+  await page.locator('#progress').click()
+  await expect(page.locator('#progressAwards .pixel-arrays')).toBeVisible()
+  await expect(page.locator('#progressAwards .pixel-loops')).toHaveCount(0)
+  await page.locator('#achievements summary').click()
+  await expect(page.locator('[data-award=loops]')).toHaveText(/Ausstellen/)
 })
 
 test('Jedes Tier zeigt beim Spielen drei eigene Aktivitäten vor der ersten Wiederholung', async ({ page }) => {

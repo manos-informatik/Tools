@@ -1,4 +1,5 @@
 import { catalog, concept, course } from './catalog'
+import type { Award } from './achievements'
 import { check } from './check'
 import { defaults, day, type Policy } from './config'
 import { newPet, reward, type Pet } from './pet'
@@ -34,6 +35,7 @@ export type Progress = {
   version: 1
   policy: Policy
   pet: Pet
+  displayed: Award[]
   stats: Record<string, Stats>
   current: Round
   draft: string
@@ -86,6 +88,7 @@ export function start(): Progress {
     version: 1,
     policy: { ...defaults },
     pet: newPet(),
+    displayed: [],
     stats: Object.fromEntries(catalog.map((c) => [c.id, blankStats()])),
     current: freshRound(catalog[0].id, 0, []),
     draft: '',

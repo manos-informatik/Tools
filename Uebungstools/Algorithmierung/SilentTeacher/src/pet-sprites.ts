@@ -1,7 +1,28 @@
-import type { Item, Treasure } from './pet-items'
+import type { Award } from './achievements'
+import type { Item } from './pet-items'
+
+// Each subject has its own ribbon and glyph, recognisable even without colour.
+function medal(light: string, dark: string, glyph: string[]) {
+  return [
+    '..XXSS.SSXX..', '..XXSS.SSXX..', '...XXS.SXX...', '...XXSSSXX...',
+    '....lyyyy....', '..llylllyyo..', '.lyySSSSSyyo.', '.lySkkkkkSyo.',
+    ...glyph.map(row => 'lySk' + row + 'kSyo'),
+    '.yySkkkkkSob.', '.oyySSSSSyob.', '..ooyyyyobb..', '....obbbb....',
+  ].map(row => row.replaceAll('X', light).replaceAll('S', dark))
+}
 
 // Shared pixel art for the wardrobe, the clearing and the little dream bubbles.
 export const extras = {
+  medal: medal('c', 'm', ['..l..', '.lll.', 'lllll', '.lll.', '.l.l.']),
+  numbers: medal('p', 'd', ['..w..', '..w..', 'wwwww', '..w..', '..w..']),
+  variables: medal('c', 'm', ['w...w', '.w.w.', '..w..', '.w.w.', 'w...w']),
+  types: medal('g', 't', ['wwwww', '..w..', '..w..', '..w..', '..w..']),
+  comparisons: medal('y', 'b', ['.w...', '..w..', '...w.', '..w..', '.w...']),
+  logic: medal('v', 'm', ['.ww..', 'w..w.', '.ww.w', 'w..w.', '.ww.w']),
+  branches: medal('o', 'd', ['w...w', 'w...w', '.w.w.', '..w..', '..w..']),
+  loops: medal('c', 't', ['.www.', 'w...w', 'w.w..', 'w..ww', '.www.']),
+  functions: medal('p', 'm', ['..www', '.w...', 'wwww.', '.w...', '.w...']),
+  arrays: medal('y', 't', ['ww.ww', 'w...w', 'w...w', 'w...w', 'ww.ww']),
   bow: ['rr......rr','rprr..rrpr','rpprddrppr','drrrpprrrd','drrddddrrd','dd......dd'],
   shades: ['kkkkkkkkkkkkkkk','.kuuuuk.kuuuuk.','.kuvvvk.kvvvuk.','..kmmk...kmmk..','...kk.....kk...'],
   cap: ['......rrr....','....rppprr...','...rprrrdrr..','..rprrrrddra.','.rprrrrdd.uwu','.uuuuuuuu..a.', 'awwwwwwwwa...'],
@@ -23,17 +44,7 @@ export const extras = {
   snow: ['......ggg...gggg','....ggt..ggg..tt','..ggt....t......','ggt..u.......u..','....www.....www.','...wwaww..awwaaw','..aaaacccwaaaaaa','cccccccccccccccc','wwwwwwwwwwwwwwww'],
   ruby: ['..prrrrr..','.pwwprrrd.','pwrpprrrrd','dprrrrrrdd','.dprrrrdd.','..dprrdd..','...drdd...','....dd....'],
   crystal: ['....c....','...cwc...','..cwucc..','.cwucccv.','.cuwcccv.','.cwcccvv.','.cccvvvv.','..ccvvv..','...cvm...','....m....'],
-  feather: ['.......cc','.....cuuc','....cuccc','...cucvc.','..cuccc..','.cuccv...','.ucvv....','avv......','a........'],
-  moon: ['...lll..','..lly...','.lly....','lly.....','lly.....','lly....l','.lly..ly','..lllyy.','...yyy..'],
-  clover: ['.gg..gg.','gggtgggt','gggggggt','.tggggt.','.gggggg.','ggggtggt','gggtgggt','.tt.ttt.','.....t..'],
-  shell: ['..p.p.p..','.pwpwpwp.','pwpwpwpwp','pwprprpwp','ppprprppp','.prprprp.','..pprpp..','...rrr...'],
-  mushroom: ['...rrrr...','..rrwrrr..','.rwwrrrwr.','rrwrrrwwrr','rrrrrrrrrr','dddddddddd','...wwwa...','...wwwa...','..awwwaa..'],
   comet: ['........l..','.....y.lyl.','...oyyyyyyy','..orrrylyy.','.orrrly.ly.','orr..y...y.'],
-  pearl: ['...aaa...','.auuuuua.','.uuwwwwc.','auwwwwwca','awwwwwcca','awwwwccca','.cccccca.','.accccca.','...aaa...'],
-  bee: ['..wc.wc..','.wucwuc..','..ccac...','.yykykyy.','oyykykyky','.oykykyy.','..ooooo..'],
-  acorn: ['.....b...','....bg...','..bbbbb..','.bbobbbb.','bbbbbbbbb','.oyoooob.','.oyoooob.','..oooob..','...bbb...'],
-  starfish: ['....p....','...prr...','...prr...','pppprrrrr','.rpwwrrd.','..rrprd..','..prrrr..','.prr.rrd.','.rd...rd.'],
-  chest: ['..oooooooooo..','.oyyoyyyoyyyo.','bybbobbbobbbyb','bybbobbbobbbyb','oyyyyyyyyyyyyo','bbbbbyyyybbbbb','booooykkyoooob','bobobyyyybobob','bobobbbbbbobob','byyyyyyyyyyyyb','.bbbbbbbbbbbb.'],
   gold: ['.yy..yy.','ywlyylly','ylyyyyyo','oyyyyyyo','.oyyyyo.','..oyyo..','...oo...'],
   question: ['.wwww.','ww..ww','....ww','...ww.','..ww..','..ww..','......','..ww..'],
   butterfly: ['pp.....cc','pvp...cvc','ppvpkcvcc','.vvvkvvv.','..ppkcc..','.pvp.cvc.'],
@@ -42,4 +53,5 @@ export const extras = {
   grass: ['..g....g..g...','g.g..g.g..g..g','gtg.ggtg.ggtgg','gtttggttggttgt','tttttttttttttt'],
   puff: ['..aaa..','.a...a.','a.....a','a.....a','.a...a.','..aaa..'],
   spark: ['..l..','..y..','lyuyl','..y..','..l..'],
-} satisfies Record<Item | Treasure | 'chest' | 'gold' | 'question' | 'butterfly' | 'yarn' | 'note' | 'grass' | 'puff' | 'spark', string[]>
+} satisfies Record<Item | Award | 'medal' | 'ruby' | 'crystal' | 'comet' | 'gold' | 'question'
+  | 'butterfly' | 'yarn' | 'note' | 'grass' | 'puff' | 'spark', string[]>

@@ -3,7 +3,8 @@ import { limits, storageKey, type Policy } from './config'
 import { materialize, start, type Progress, type Stats } from './learning'
 import { check } from './check'
 import { animals, menu, reward, roundSize } from './pet'
-import { items, petProgress, slot, treasures, unlocked, type Item, type Treasure } from './pet-items'
+import { items, petProgress, slot, unlocked, type Item } from './pet-items'
+import { achievements } from './achievements'
 
 function insist(ok: unknown): asserts ok {
   if (!ok) throw Error('Ungültiger Java-Lernstand')
@@ -70,6 +71,12 @@ export function deserialize(raw: string): Progress {
     p.stats[c.id] = s
     sum += s.right + s.wrong
   }
+  if (data.displayed !== undefined) {
+    const earned = achievements(p).filter(a => a.earned).map(a => a.key)
+    insist(Array.isArray(data.displayed) && data.displayed.every(key => earned.includes(key)))
+    insist(new Set(data.displayed).size === data.displayed.length)
+    p.displayed = [...data.displayed]
+  }
   if (data.pet === undefined) {
     // Older files earn the same coins for work already completed.
     for (const s of Object.values(p.stats)) {
@@ -97,7 +104,6 @@ export function deserialize(raw: string): Progress {
       const { learned, hits } = petProgress(p)
       number(hits)
       state.gold = number(life.gold, sum)
-      state.opened = number(life.opened, Math.floor(hits / 5))
       const list = (keys: Item[]) => {
         insist(Array.isArray(keys) && keys.every(k => typeof k === 'string' && Object.hasOwn(items, k)))
         insist(new Set(keys).size === keys.length)
@@ -108,16 +114,6 @@ export function deserialize(raw: string): Progress {
       state.active = list(life.active)
       insist(state.active.every(k => state.owned.includes(k) || unlocked(k, learned)))
       insist(new Set(state.active.map(slot)).size === state.active.length)
-      let found = 0
-      insist(life.finds && typeof life.finds === 'object' && !Array.isArray(life.finds))
-      for (const [key, count] of Object.entries(life.finds)) {
-        insist(Object.hasOwn(treasures, key))
-        const quantity = number(count)
-        insist(quantity > 0)
-        state.finds[key as Treasure] = quantity
-        found += quantity
-      }
-      insist(found === Math.floor(state.opened / 2))
     }
   }
   p.turns = number(data.turns)

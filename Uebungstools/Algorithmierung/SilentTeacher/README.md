@@ -25,9 +25,15 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - **Zubehör** enthält unter anderem eine Schleife, eine Krone und einen Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
 - **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe auf den Ball, um zu spielen, oder auf das Körbchen, damit sich dein Tier hineinkuschelt. Zubehör und Einrichtung kaufst du nur einmal.
 - **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks. Dein Tier wächst vom Baby über fünf weitere Stufen bei 5, 15, 30, 50 und 72 gesicherten Themen bis zur legendären Form.
-- **Schätze** enthält deine Truhen. Nach fünf richtigen Antworten gibt es eine Futtertruhe, nach zehn eine Sammeltruhe. Dann beginnt die nächste Runde. Fehler und Pausen unterbrechen sie nicht. Die ersten zwölf Sammeltruhen liefern zwölf verschiedene Fundstücke. Für ein nach einer falschen Wiederholung erneut gesichertes Thema erhältst du ein goldenes Herz.
+- **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
-Du musst dein Tier nie versorgen. Unter **Mein Tier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Fundstücke und Tricks bleiben erhalten.
+Du musst dein Tier nie versorgen. Unter **Mein Tier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Abzeichen und Tricks bleiben erhalten.
+
+## Abzeichen ausstellen
+
+Für jeden der neun Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
+
+Öffne **Fortschritt → Erfolge** oder **Mein Tier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle neun gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
 
 ## Themen wechseln und überspringen
 
@@ -45,7 +51,7 @@ Du musst dein Tier nie versorgen. Unter **Mein Tier** kannst du es umbenennen, w
 3. Klicke auf **Laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten, Münzen und Sammlung. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Aus den gespeicherten Kurstreffern und Themen ergeben sich rückwirkend Truhen, Entwicklung und Tricks. Frühere Versionen haben beim freien Üben nur die Treffer der angefangenen Bonusrunde gespeichert. Abgeschlossene Übungsrunden lassen sich daraus nicht rekonstruieren.
+Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten und Münzen. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks.
 
 ## Offline weitergeben
 
@@ -72,8 +78,9 @@ npm run dev
 | `src/check.ts`, `src/storage.ts` | Eingabeprüfung und validierter lokaler Zustand |
 | `src/main.ts`, `src/panels.ts`, `src/view.ts` | Aufgabenablauf, Dialoge und Syntaxfarben |
 | `src/landscape.ts`, `src/style.css` | Pixelgrafik und responsives Layout |
-| `src/pet.ts`, `src/pet-items.ts` | Münzen, Vorräte, Ausstattung, Entwicklung, Tricks und Truhen |
-| `src/pet-panel.ts`, `src/pet-store.ts`, `src/pet.css` | Haustierwahl, Kauf, Einrichtung und Sammlung |
+| `src/achievements.ts`, `src/award-view.ts` | Lernabschnitte, Abzeichen und Ausstellung |
+| `src/pet.ts`, `src/pet-items.ts` | Münzen, Vorräte, Ausstattung, Entwicklung und Tricks |
+| `src/pet-panel.ts`, `src/pet-store.ts`, `src/pet.css` | Haustierwahl, Kauf, Einrichtung und Erfolge |
 | `src/pet-art.ts`, `src/pet-sprites.ts`, `src/pet-motion.ts` | Pixelgrafiken und Bewegungsabläufe |
 | `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und interaktive Landschaft |
 
@@ -96,7 +103,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 36 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe und Truhen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 38 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

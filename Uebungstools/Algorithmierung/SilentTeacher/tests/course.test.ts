@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { catalog, concept, course } from '../src/catalog'
+import { catalog, concept, course, groups } from '../src/catalog'
+import { achievements, awards, toggleAward } from '../src/achievements'
 import { day } from '../src/config'
 import { check, display } from '../src/check'
 import { Params, signature, task, type Level } from '../src/model'
@@ -19,7 +20,7 @@ import {
 } from '../src/learning'
 import { deserialize } from '../src/storage'
 import { buy, feed, menu, foods, rewardPractice } from '../src/pet'
-import { useItem, openChest, petProgress, stages, treasureKeys, trickKeys, tricks } from '../src/pet-items'
+import { useItem, petProgress, stages, trickKeys, tricks } from '../src/pet-items'
 import { random } from './random'
 
 test('Abhängigkeiten und 1.000 Varianten pro Generator', () => {
@@ -323,27 +324,51 @@ test('Entwicklung und Tricks folgen nur den erstmals gesicherten Kompetenzen', (
   assert.deepEqual(deserialize(JSON.stringify(p)).pet, p.pet)
 })
 
-test('Truhen zählen Kurs und Übung zusammen, ohne doppelte Funde im ersten Album', () => {
+test('Pro abgeschlossenem Abschnitt gibt es genau ein dauerhaftes Abzeichen', () => {
   const p = start()
-  reply(p)
-  reply(p, false)
-  for (let i = 1; i <= 120; i++) {
-    if (i > 1) rewardPractice(p.pet)
-    assert.equal(petProgress(p).hits, i)
-    assert.equal(petProgress(p).chests, Number(i % 5 === 0))
-    if (i % 5 === 0) assert.ok(openChest(p))
-    assert.equal(openChest(p), undefined)
-    assert.equal(Object.keys(p.pet.life.finds).length, Math.floor(i / 10))
+  assert.deepEqual(awards.map(a => a.section), groups)
+  assert.equal(awards.length, 9)
+  p.pet.coins = 1_000_000
+  for (let i = 0; i < 120; i++) rewardPractice(p.pet)
+  assert.ok(achievements(p).every(a => !a.earned))
+  assert.ok(menu.every(key => p.pet.inventory[key] === 0))
+  for (const { key, topics } of awards) {
+    for (const c of topics.slice(0, -1)) p.stats[c.id].interval = 1
+    toggleAward(p, key)
+    assert.ok(!p.displayed.includes(key))
+    const last = p.stats[topics.at(-1)!.id]
+    last.interval = 1
+    last.mastered = true
+    toggleAward(p, key)
+    assert.ok(p.displayed.includes(key))
+    last.mastered = false
+    assert.ok(achievements(p).find(a => a.key === key)!.earned)
   }
-  assert.equal(p.pet.life.opened, 24)
-  assert.equal(menu.reduce((sum, key) => sum + p.pet.inventory[key], 0), 12)
-  for (const key of treasureKeys) assert.equal(p.pet.life.finds[key], 1)
+  assert.deepEqual(p.displayed, awards.map(a => a.key))
   assert.deepEqual(deserialize(JSON.stringify(p)), p)
-  const { life, ...oldPet } = p.pet
-  const old = deserialize(JSON.stringify({ ...p, pet: oldPet }))
-  assert.equal(petProgress(old).hits, 1 + oldPet.practiceHits)
-  assert.equal(old.pet.life.opened, 0)
-  assert.equal(old.pet.coins, p.pet.coins)
+  toggleAward(p, 'loops')
+  assert.ok(!p.displayed.includes('loops'))
+  assert.ok(achievements(p).every(a => a.earned))
+  for (const displayed of [['arrays', 'arrays'], ['unknown'], 'loops', null])
+    assert.throws(() => deserialize(JSON.stringify({ ...p, displayed })))
+  assert.throws(() => deserialize(JSON.stringify({ ...start(), displayed: ['numbers'] })))
+})
+
+test('Frühere Lernstände behalten Kurserfolge, Vorräte und Ausstattung', () => {
+  const p = start()
+  for (const c of catalog.filter(c => c.group === 'Arrays')) p.stats[c.id].interval = 1
+  for (let i = 0; i < 12; i++) rewardPractice(p.pet)
+  p.pet.inventory.apple = 1
+  useItem(p.pet, 'ball', 0)
+  const { displayed, ...old } = structuredClone(p)
+  Object.assign(old.pet.life, { opened: 2, finds: { ruby: 1 } })
+  const migrated = deserialize(JSON.stringify(old))
+  assert.deepEqual(migrated, p)
+  assert.deepEqual(achievements(migrated).filter(a => a.earned).map(a => a.key), ['arrays'])
+  const { life, ...olderPet } = p.pet
+  const older = deserialize(JSON.stringify({ ...old, pet: olderPet }))
+  assert.equal(petProgress(older).hits, olderPet.practiceHits)
+  assert.equal(older.pet.coins, p.pet.coins)
 })
 
 test('Zubehör und Einrichtung kosten nur beim ersten Kauf und belegen je einen Platz', () => {
@@ -368,7 +393,7 @@ test('Ungültige Haustierdaten nicht übernehmen', () => {
     { inventory: { ...p.pet.inventory, apple: -1 } }, { inventory: {} },
   ]) assert.throws(() => deserialize(JSON.stringify({ ...p, pet: { ...p.pet, ...invalid } })))
   for (const invalid of [
-    { practice: 1 }, { opened: 1 }, { finds: { ruby: 1 } }, { gold: 1 },
+    { practice: 1 }, { gold: 1 },
     { active: ['cap'] }, { active: ['scarf'] }, { owned: ['scarf'] }, { owned: ['unknown'] },
     { owned: ['bow', 'cap'], active: ['bow', 'cap'] }, { owned: ['cap', 'cap'] },
   ]) {

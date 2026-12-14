@@ -3,7 +3,7 @@ import { drawPet, paint, type Pose, type Sprite } from './pet-art'
 import { activities, frameMs, pastimes, performances, sequence, settleFrames, type Pastime } from './pet-motion'
 import { items, tricks, type Item, type Trick } from './pet-items'
 
-type Action = Pastime | Trick | Item | 'prize'
+type Action = Pastime | Trick | Item
 const width = 192, height = 54
 const bedding: Item[] = ['pillow', 'basket', 'quilt']
 const targets: Partial<Record<Item, [number, number, number]>> = {
@@ -93,7 +93,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
   let remaining: Pastime[] = []
   const live = () => canvas.isConnected && !!canvas.closest('dialog[open]') && !document.hidden
 
-  function draw(pose: Pose, tick: number, action?: Action, t = 0, prize?: Sprite) {
+  function draw(pose: Pose, tick: number, action?: Action, t = 0) {
     const { active } = pet.life
     g.drawImage(bg, 0, 0)
     const has = (id: Item) => active.includes(id)
@@ -187,10 +187,6 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
         x += 14*Math.sin(t*12)
         for(let i=0;i<(action==='dance'?3:14);i++) show(i%3?'spark':'note', 93 + 45*Math.cos(i*2+t*7), 16+10*Math.sin(i*3+t*10))
         break
-      case 'prize':
-        show('chest', 115, 33)
-        if (prize) show(prize, 116, 22 - 10*arc)
-        break
     }
     if (kind === 'penguin' && typeof pose === 'object' && pose.paw) pose = { ...pose, clap: pose.paw === 1, sway: 2 }
     drawPet(sprite, kind, pose, tick, { stage, active: usingBed ? active : active.filter(k => !bedding.includes(k)) })
@@ -209,7 +205,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     draw('idle', 0)
     if (!reduced.matches && live()) timer = window.setTimeout(idlePlay, 9500 + Math.random()*5000)
   }
-  function play(action: Action, prize?: Sprite) {
+  function play(action: Action) {
     window.clearTimeout(timer)
     const activity = Object.hasOwn(activities, action) ? activities[action as Pastime] : undefined
     const trick = Object.hasOwn(tricks, action) ? action as Trick : undefined
@@ -226,7 +222,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     let i = reduced.matches ? Math.floor(moves.length*.6) : 0
     function step() {
       if (!live()) return
-      draw(moves[i], i, action, i/(moves.length-1), prize)
+      draw(moves[i], i, action, i/(moves.length-1))
       if (!reduced.matches) timer = window.setTimeout(++i < moves.length ? step : rest, frameMs)
     }
     step()
