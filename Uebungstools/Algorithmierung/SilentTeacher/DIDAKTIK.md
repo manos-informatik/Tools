@@ -8,7 +8,7 @@ Der eingerückte Block enthält Java-Anweisungen oder Methoden. Darunter steht d
 
 ## Modell und Progression
 
-[Der Katalog](src/catalog.ts) gruppiert 72 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Zuerst müssen also die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
+[Der Katalog](src/catalog.ts) gruppiert 72 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Im automatischen Ablauf müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
 
 | Bereich | Anzahl | Entwicklung |
 | --- | ---: | --- |
@@ -21,6 +21,14 @@ Der eingerückte Block enthält Java-Anweisungen oder Methoden. Darunter steht d
 | Schleifen | 9 | while, Schritte, Zähler, for, Rückwärtslauf, Summe, Filter und Verschachtelung |
 | Funktionen | 9 | Aufruf, Parameter, Rückgabe, lokale und globale Namen, void und Verkettung |
 | Arrays | 7 | Initialisierung, Index, Länge, Änderung, Standardwert, Durchlaufen und Auswählen |
+
+## Wenn Lernende selbst ein Thema wählen
+
+Über „Fortschritt“ können Lernende direkt zu jeder Kompetenz springen. Beim Sprung nach vorn werden alle davor liegenden, noch nicht sicheren Kompetenzen der Kursreihenfolge als übersprungen vermerkt. „Thema überspringen“ wählt das nächste offene Thema in dieser Reihenfolge. Die Zähler und Nachweise bleiben beim Wechsel unverändert. Im gewählten Thema zählen Antworten wie im regulären Kurs. Bereits sichere Kompetenzen werden als Wiederholung geöffnet.
+
+Eine übersprungene Kompetenz blockiert keine nachfolgende Aufgabe und wird bei der Auswahl von Grundlagen ausgelassen. Sie bleibt im Lernstand offen. Ein Klick auf eine ihrer Zeilen nimmt diese Kompetenz wieder auf. „Übersprungene nachholen“ entfernt alle Markierungen und führt zur ersten offenen Kompetenz. Solange nur noch übersprungene Themen offen sind, bietet die automatische Auswahl weiter Wiederholungen an.
+
+Beim manuellen Wechsel merkt sich die Anwendung je Kompetenz die bisherige ungeprüfte Aufgabe und die Eingabe. Kurze, eingeschobene Grundlagen werden nicht zwischengespeichert. Speicherdateien enthalten die pausierten Aufgaben und die übersprungenen Kompetenzen. Bei älteren Dateien startet beides leer.
 
 ## Was eine Antwort verändert
 
@@ -49,7 +57,7 @@ Im normalen Einstieg müssen **alle** Bedingungen gleichzeitig erfüllt sein.
 2. **Fehler.** Beim ersten Fehler kommt dasselbe Konzept auf derselben Stufe mit anderen Werten. Nach zwei Fehlern sinkt die Stufe auf leicht. Bei zweimal demselben erkennbaren Fehlermuster und nach jedem dritten Fehler folgt, soweit vorhanden, eine leichte Aufgabe aus den Voraussetzungen. Das Beispiel wird ab dem zweiten Fehler hervorgehoben.
 3. **Grundlage auswählen.** Sofern sie direkte Voraussetzung ist, passt beispielsweise zu einem Indexfehler der Indexzugriff und zu einem Vorzeichenfehler die Arbeit mit negativen Zahlen. Sonst hat die schwächste direkte Voraussetzung Vorrang. Dafür zählt der höchste Wert von `Fehler / (Fehler + Treffer + 1) − min(Trefferserie, 5) / 10`. Bei Gleichstand wird die am längsten nicht bearbeitete gewählt.
 4. **Weiter festigen.** Fehlt noch ein Nachweis, bleibt die Kompetenz aktiv. Die erste Aufgabe ist leicht, nach einem Treffer folgt die mittlere Stufe. Ab zwei Treffern in Folge und mindestens dreimal so vielen richtigen wie falschen Antworten wird die höhere Stufe genutzt. Je nach Konzept ändern sich Wertebereiche, Anzahl von Schritten, Anzahl verwendeter Namen oder Kombinationen. Bei einfachen Konzepten bleiben die drei Stufen bewusst ähnlich.
-5. **Wiederholen oder aufsteigen.** Erst nach Sicherung wird eine fällige Wiederholung eingeschoben oder die erste noch offene Kompetenz aus der Lernreihenfolge mit sicheren Voraussetzungen gewählt. Es gibt keine zufällige Freischaltung. Sind alle Kompetenzen sicher, bleibt freies Weiterlernen über fällige oder am längsten nicht gesehene Kompetenzen möglich.
+5. **Wiederholen oder aufsteigen.** Erst nach Sicherung wird eine fällige Wiederholung eingeschoben oder die erste offene, nicht ausgelassene Kompetenz aus der Lernreihenfolge mit sicheren oder manuell übersprungenen Voraussetzungen gewählt. Es gibt keine zufällige Freischaltung. Sind alle Kompetenzen sicher, bleibt freies Weiterlernen über fällige oder am längsten nicht gesehene Kompetenzen möglich.
 
 Der Generator bevorzugt noch fehlende Pflichtfälle. Sind bereits mehrere Beispiele mit nur einem Ergebnis gelöst, sucht er nach einem anderen Ergebnis. Er versucht bis zu 256 Startwerte und meidet die letzten Aufgaben und bisherigen Nachweise. Bei kleinen Aufgabenräumen darf ein älteres Beispiel zurückkehren. Die direkte Vorgängeraufgabe desselben Konzepts ist ausgeschlossen. Ein Anfangswert von 32 Bit, Kompetenz und Stufe reproduzieren das aktuelle Beispiel nach dem Laden.
 

@@ -78,6 +78,20 @@ export function deserialize(raw: string): Progress {
   insist(mode === 'foundation' ? byId.has(resume) && concept(resume).requires.includes(id) : resume === '')
   number(level, 2)
   p.current = { id, level, seed: number(seed, 4294967295), mode, resume }
+  // Earlier version 1 files have no manually skipped or paused topics.
+  if (data.skipped !== undefined) {
+    insist(Array.isArray(data.skipped) && data.skipped.length <= catalog.length)
+    insist(data.skipped.every((key) => byId.has(key) && !p.stats[key].mastered && key !== id && key !== resume))
+    p.skipped = [...new Set(data.skipped)]
+  }
+  if (data.paused !== undefined) {
+    insist(data.paused && typeof data.paused === 'object' && !Array.isArray(data.paused))
+    for (const [key, task] of Object.entries(data.paused)) {
+      insist(byId.has(key) && (key !== id || mode === 'foundation'))
+      number(task.level, 2)
+      p.paused[key] = { level: task.level, seed: number(task.seed, 4294967295), draft: str(task.draft, 80) }
+    }
+  }
   if (p.checked) {
     const result = check(materialize(p.current), p.draft)
     insist(result.valid && result.correct === p.stats[id].streak > 0)

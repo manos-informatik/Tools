@@ -611,6 +611,40 @@ summary::marker,
   padding: 10px 14px;
   border-radius: 8px;
 }
+#topic {
+  overflow-wrap: anywhere;
+}
+#topicGroup {
+  margin-bottom: 2px;
+}
+.topic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.9rem;
+  justify-content: center;
+}
+.topic-actions:has(button) {
+  margin-bottom: 16px;
+}
+.topic-link {
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.topic-link[aria-current],
+.topic-link:hover:not(:disabled) {
+  border-color: #22d3ee80;
+  background: #193550;
+}
+.topic-link svg {
+  color: var(--primary);
+  width: 18px;
+}
+.topic-link small {
+  font-weight: 400;
+}
 .row span {
   flex: 1;
   overflow-wrap: anywhere;
@@ -849,6 +883,19 @@ label {
   }
   .stats b {
     font-size: 0.9rem;
+  }
+  .progress-files {
+    gap: 4px;
+  }
+  .progress-files button {
+    font-size: 0.8rem;
+    padding: 0 7px;
+  }
+  .progress-files svg {
+    display: none;
+  }
+  .topic-actions {
+    font-size: 0.83rem;
   }
   .selection {
     top: -12px;

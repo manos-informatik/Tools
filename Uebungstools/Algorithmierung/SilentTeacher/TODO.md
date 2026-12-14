@@ -24,3 +24,9 @@
 - [x] Direkt unter der Aufgabe „Speichern“ und „Laden“ anbieten. Bestehende JSON-Dateien bleiben lesbar.
 - [x] Dateien mit Datum und Uhrzeit benennen. Vor dem Ersetzen beide Aufgabenstände anzeigen und bei weniger bearbeiteten Aufgaben warnen.
 - [x] Web- und Offline-Version neu bauen. In Chromium und Firefox mit zwei unabhängigen Browserprofilen in beide Richtungen prüfen. Alle 14 Browsertests und sieben Logiktests bestanden.
+
+## Themenwechsel im Lernfortschritt
+
+- [x] Direkt zu einer Kompetenz springen, ein Thema überspringen und ausgelassene Themen einzeln oder gemeinsam wieder aufnehmen.
+- [x] Eingaben beim Wechsel aufbewahren. Automatische Auswahl und Dateitransfer berücksichtigen übersprungene Themen. Ältere Dateien bleiben lesbar.
+- [x] Web- und Offline-Version neu gebaut. Zehn Logiktests und 16 Browsertests in Chromium und Firefox bestanden.

@@ -1,6 +1,6 @@
 import { catalog, concept, groups } from './catalog'
 import { defaults, limits, type Policy } from './config'
-import { due, mastered, type Progress } from './learning'
+import { due, mastered, nextTopic, type Progress } from './learning'
 import { download, deserialize } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 import type { Level, Task } from './model'
@@ -21,9 +21,9 @@ modal.onclick = (e) => {
 export function panel(heading: string, html: string) {
   el('heading').textContent = heading
   content.innerHTML = html
-  content.scrollTop = 0
   if (!modal.open) modal.showModal()
   el('close').focus()
+  content.scrollTop = 0
 }
 export function solution(t: Task, heading: string) {
   panel(heading, `<div class="example">${problem(t, true)}${steps(t)}</div>`)
@@ -51,24 +51,27 @@ function topics(p: Progress, select = false, checked: string[] = []) {
       ${rows
         .map((c) => {
           const s = p.stats[c.id]
-          const status = s.mastered
-            ? 'Sicher'
-            : active === c
-              ? 'Aktuell'
-              : s.right + s.wrong
-                ? 'In Arbeit'
-                : 'Offen'
           const stats = `${s.right} richtig · ${s.wrong} falsch · Serie ${s.streak}`
-          const tag = select ? 'label' : 'div'
+          let status = s.right + s.wrong ? 'In Arbeit' : 'Offen'
+          if (p.skipped.includes(c.id)) status = 'Übersprungen'
+          if (active === c) status = 'Aktuell'
+          if (s.mastered) status = 'Sicher'
+          const badge = `<small class="${s.mastered ? 'ok' : active === c ? 'active' : ''}">${status}</small>`
+          if (!select) {
+            return `<button class="row topic-link" data-id="${c.id}" ${active === c ? 'aria-current="step"' : ''}>
+              <span>${c.title}<small>${stats}</small></span>
+              ${badge}${icon('next')}
+            </button>`
+          }
           const errors = Object.entries(s.patterns)
             .map(([k, v]) => escape(k) + ' × ' + v)
             .join(', ')
-          return `<${tag} class="row">
-          ${select ? `<input type="checkbox" name="topics" value="${c.id}" ${checked.includes(c.id) ? 'checked' : ''}>` : ''}
-          <span>${c.title}<small>${stats}${select && errors ? '<br>' + errors : ''}</small></span>
-          <small class="${s.mastered ? 'ok' : active === c ? 'active' : ''}">${status}</small>
-          ${select ? `<button type="button" class="jump" data-id="${c.id}" title="Direkt üben" aria-label="${c.title} direkt üben">${icon('next')}</button>` : ''}
-        </${tag}>`
+          return `<label class="row">
+          <input type="checkbox" name="topics" value="${c.id}" ${checked.includes(c.id) ? 'checked' : ''}>
+          <span>${c.title}<small>${stats}${errors ? '<br>' + errors : ''}</small></span>
+          ${badge}
+          <button type="button" class="jump" data-id="${c.id}" title="Direkt üben" aria-label="${c.title} direkt üben">${icon('next')}</button>
+        </label>`
         })
         .join('')}
     </details>`
@@ -120,20 +123,31 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
   el('cancel').focus()
 }
 
-export function progressPanel(p: Progress, reset: () => void) {
+export function progressPanel(p: Progress, reset: () => void, navigate: (id: string | null) => void) {
+  const next = nextTopic(p)
   panel(
     'Lernfortschritt',
     summary(p) +
       `
-    <p>Speichere deinen Lernstand als Datei. Nimm sie mit und öffne sie am anderen Gerät über „Laden“.</p>
-    <div class="actions">
-      <button id="export" class="secondary">${icon('down')} Lernstand speichern</button>
-      <button id="import" class="secondary">${icon('up')} Lernstand laden</button>
+    <div class="actions progress-files">
+      <button id="export" class="secondary" title="Lernstand speichern">${icon('down')} Speichern</button>
+      <button id="import" class="secondary" title="Lernstand laden">${icon('up')} Laden</button>
       <button id="reset" class="danger">Zurücksetzen</button>
     </div>
     <div id="progressStatus" role="status"></div>
+    <p>Wähle ein Thema, um dort weiterzulernen.</p>
+    <div class="topic-actions">
+      ${next ? `<button class="secondary" data-id="${next.id}" id="skipTopic" title="Weiter zu ${next.title}">${icon('skip')} Thema überspringen</button>` : ''}
+      ${p.skipped.length ? `<button class="secondary" id="resumeTopics">Übersprungene nachholen (${p.skipped.length})</button>` : ''}
+    </div>
     ${topics(p)}`,
   )
+  for (const button of content.querySelectorAll<HTMLButtonElement>('button[data-id], #resumeTopics')) {
+    button.onclick = () => {
+      close()
+      navigate(button.dataset.id ?? null)
+    }
+  }
   const status = el('progressStatus')
   el('export').onclick = () => saveFile(p, status)
   el('import').onclick = () => el('file').click()

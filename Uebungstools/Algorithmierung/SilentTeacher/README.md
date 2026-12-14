@@ -10,6 +10,15 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
 
+## Themen wechseln und überspringen
+
+Öffne **Fortschritt**, klappe einen Bereich auf und wähle das gewünschte Thema. Auch wenn du die Grundlagen noch nicht abgeschlossen hast, kannst du dort direkt weiterlernen. Jede Antwort zählt für deinen Lernstand.
+
+- **Thema überspringen** wechselt zum nächsten offenen Thema im Kurs. Die Reihenfolge wechselt am Anfang zwischen Rechnen und Variablen.
+- Beim Sprung nach vorn bleiben ausgelassene Themen als **Übersprungen** markiert. Sie zählen weder als sicher noch als Fehler.
+- Wähle eine übersprungene Zeile, um dieses Thema nachzuholen. **Übersprungene nachholen** nimmt alle ausgelassenen Themen wieder in die automatische Auswahl auf und führt zum ersten offenen Thema.
+- Bei der Rückkehr zu einer ungeprüften Aufgabe bleibt deine Eingabe erhalten. Auch beim Speichern und Laden reist der Stand mit.
+
 ## In der Schule anfangen und zu Hause weiterlernen
 
 1. Klicke unter der Aufgabe auf **Speichern**. Dein Browser lädt eine Datei mit dem Namen `Java-Lernstand-YYYY-MM-DD_HH-MM-SS.json` herunter. Datum und Uhrzeit helfen dir, den neuesten Stand zu finden.
@@ -64,7 +73,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 14 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Bedienung per Tastatur und Touch, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 16 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux. Edge und Windows wurden nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

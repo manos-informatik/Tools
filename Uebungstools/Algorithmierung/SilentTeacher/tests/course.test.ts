@@ -8,6 +8,9 @@ import {
   advance,
   due,
   freshRound,
+  jumpTo,
+  nextTopic,
+  resumeSkipped,
   mastered,
   materialize,
   start,
@@ -172,4 +175,75 @@ test('Exportierte Aufgabe, Entwurf, Rückmeldung und falsche Dateien', () => {
   ])
     assert.throws(() => deserialize(JSON.stringify({ ...p, ...wrong })))
   assert.throws(() => deserialize('keine JSON-Datei'))
+})
+
+test('Themensprung behält Nachweise, zählt neue Antworten und überspringt offene Grundlagen', () => {
+  const p = start()
+  reply(p)
+  p.draft = '3'
+  const first = structuredClone(p)
+  jumpTo(p, 'for')
+  assert.equal(p.current.id, 'for')
+  assert.equal(p.draft, '')
+  assert.ok(p.skipped.includes('add') && p.skipped.includes('count'))
+  assert.deepEqual(p.stats, first.stats)
+  assert.equal(p.turns, first.turns)
+  assert.deepEqual(deserialize(JSON.stringify(p)), p)
+  for (let i = 0; i < 3; i++) reply(p, false)
+  assert.equal(p.current.id, 'for')
+  for (let i = 0; i < 12 && !p.stats.for.mastered; i++) reply(p)
+  assert.ok(p.stats.for.mastered)
+  assert.equal(p.current.id, 'back')
+  assert.equal(p.stats.count.right, 0)
+  assert.equal(mastered(p).length, 1)
+  resumeSkipped(p)
+  assert.deepEqual(p.skipped, [])
+  assert.deepEqual(p.current, first.current)
+  assert.equal(p.draft, first.draft)
+  assert.equal(p.stats.add.right, 1)
+  assert.equal(p.stats.for.wrong, 3)
+})
+
+test('Einzelnes Überspringen, Zurückspringen und erneutes Öffnen sicherer Themen', () => {
+  const p = start()
+  const original = p.current
+  jumpTo(p, nextTopic(p)!.id)
+  assert.deepEqual(p.skipped, ['add'])
+  assert.equal(p.current.id, 'init')
+  p.draft = '5'
+  const second = p.current
+  jumpTo(p, 'add')
+  assert.deepEqual(p.current, original)
+  assert.deepEqual(p.skipped, [])
+  for (let i = 0; i < 10 && !p.stats.add.mastered; i++) reply(p)
+  assert.deepEqual(p.current, second)
+  assert.equal(p.draft, '5')
+  const turns = p.turns
+  jumpTo(p, 'add')
+  assert.equal(p.current.mode, 'review')
+  assert.equal(p.turns, turns)
+  assert.equal(p.stats.add.mastered, true)
+  reply(p)
+  assert.deepEqual(p.current, second)
+  assert.equal(p.draft, '5')
+  assert.equal(p.turns, turns + 1)
+})
+
+test('Am Kursende bleiben ausgelassene Themen nachholbar, alte Dateien lesbar', () => {
+  const p = start()
+  const legacy = JSON.parse(JSON.stringify(p))
+  delete legacy.skipped
+  delete legacy.paused
+  assert.deepEqual(deserialize(JSON.stringify(legacy)), p)
+  for (const invalid of [{ skipped: ['add'] }, { skipped: ['fake'] }, { paused: { init: {} } }])
+    assert.throws(() => deserialize(JSON.stringify({ ...p, ...invalid })))
+  jumpTo(p, course.at(-1)!.id)
+  assert.equal(nextTopic(p), undefined)
+  for (let i = 0; i < 10 && !mastered(p).length; i++) reply(p)
+  assert.equal(p.current.mode, 'review')
+  assert.equal(p.skipped.length, course.length - 1)
+  assert.equal(mastered(p).length, 1)
+  resumeSkipped(p)
+  assert.equal(p.current.id, 'add')
+  assert.equal(p.skipped.length, 0)
 })

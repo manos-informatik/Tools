@@ -4,9 +4,11 @@ import { landscape } from './landscape'
 import {
   advance,
   freshRound,
+  jumpTo,
   mastered,
   materialize,
   requirements,
+  resumeSkipped,
   start,
   submit,
   type Round,
@@ -69,16 +71,10 @@ function render(focus = true) {
   const c = concept(r.id),
     stats = p.stats[c.id]
   const truth = typeof t.answer === 'boolean'
-  const title = practice
-    ? c.title
-    : r.mode === 'review'
-      ? 'Wiederholung'
-      : r.mode === 'foundation'
-        ? 'Grundlagen'
-        : c.group
   el('symbol').innerHTML = icon(c.group === catalog[0].group ? 'math' : 'code')
-  el('topic').textContent = title
-  el('topic').title = c.title
+  el('topicGroup').textContent =
+    r.mode === 'review' ? 'Wiederholung' : r.mode === 'foundation' ? 'Grundlagen' : c.group
+  el('topic').textContent = c.title
   el('number').textContent = `Aufgabe ${practice ? practice.index + 1 : p.turns + Number(!checked)}`
   el('banner').hidden = el('practiceTools').hidden = !practice
   el('transfer').hidden = !!practice
@@ -103,9 +99,14 @@ function render(focus = true) {
   if (checked) {
     const ok = check(t, state().draft).correct
     feedback.className = ok ? 'success' : 'error'
-    const complete = !practice && mastered(p).length === catalog.length
+    const remaining = catalog.length - mastered(p).length
+    let success = 'Richtig!'
+    if (!practice && remaining === 0) success = 'Alle Kompetenzen sicher · Weiter üben'
+    else if (!practice && remaining === p.skipped.length) {
+      success = 'Richtig! Unter „Fortschritt“ kannst du übersprungene Themen nachholen.'
+    }
     feedback.innerHTML = ok
-      ? icon('check') + (complete ? 'Alle Kompetenzen sicher · Weiter üben' : 'Richtig!')
+      ? icon('check') + success
       : `<div><span class="correction"><span class="sr-only">Deine Antwort </span><s>${escape(state().draft)}</s> → <span class="sr-only">Richtig ist </span><b>${escape(display(t.answer))}</b></span>${steps(t)}</div>`
   }
   const { distinct } = requirements(p.policy, t, stats, c.id)
@@ -176,7 +177,12 @@ function replaceProgress(next = start()) {
   persist()
   render()
 }
-el('progress').onclick = () => progressPanel(p, replaceProgress)
+el('progress').onclick = () =>
+  progressPanel(p, replaceProgress, (id) => {
+    if (id === null) resumeSkipped(p)
+    else jumpTo(p, id)
+    replaceProgress(p)
+  })
 el('saveFile').onclick = () => saveFile(p, el('transferStatus'))
 const picker = el<HTMLInputElement>('file')
 el('loadFile').onclick = () => picker.click()

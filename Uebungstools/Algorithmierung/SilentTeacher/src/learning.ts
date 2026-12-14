@@ -38,6 +38,8 @@ export type Progress = {
   checked: boolean
   turns: number
   sinceReview: number
+  skipped: string[]
+  paused: Record<string, { level: Level; seed: number; draft: string }>
 }
 
 // Save the generator inputs, never execute code supplied by a progress file.
@@ -87,11 +89,19 @@ export function start(): Progress {
     checked: false,
     turns: 0,
     sinceReview: 0,
+    skipped: [],
+    paused: {},
   }
 }
 export const mastered = (p: Progress) => catalog.filter((c) => p.stats[c.id].mastered)
 export function eligible(p: Progress) {
-  return course.filter((c) => !p.stats[c.id].mastered && c.requires.every((id) => p.stats[id].mastered))
+  const skipped = new Set(p.skipped)
+  return course.filter(
+    (c) =>
+      !p.stats[c.id].mastered &&
+      !skipped.has(c.id) &&
+      c.requires.every((id) => p.stats[id].mastered || skipped.has(id)),
+  )
 }
 export function due(p: Progress, now: number) {
   return mastered(p)
@@ -182,7 +192,7 @@ function foundation(p: Progress, id: string): string | undefined {
   const s = p.stats[id]
   const repeated = s.repeats >= 2 && s.pattern !== 'Sonstiges'
   if (!(s.misses % 3 === 0 || (s.misses === 2 && repeated))) return
-  const needs = concept(id).requires
+  const needs = concept(id).requires.filter((base) => !p.skipped.includes(base))
   const preferred: Record<string, string> = {
     Grenze: 'lt',
     Schritt: 'step',
@@ -201,37 +211,85 @@ function foundation(p: Progress, id: string): string | undefined {
   )[0]
 }
 
+function setRound(p: Progress, id: string, now: number, mode: Round['mode'] = 'learn', resume = '') {
+  // A short prerequisite exercise must not consume a student's unfinished task.
+  const paused = p.paused[id]
+  if (paused && mode !== 'foundation') {
+    p.current = { id, level: paused.level, seed: paused.seed, mode, resume }
+    p.draft = paused.draft
+    p.checked = false
+    delete p.paused[id]
+    return
+  }
+  const target = p.stats[id]
+  const difficulty =
+    mode === 'foundation'
+      ? 0
+      : mode === 'review' && target.mastered
+        ? now - target.last > 7 * day
+          ? 0
+          : 1
+        : level(target)
+  const avoid = [...target.recent, ...target.evidence.map((e) => e.key)]
+  // Sample from missing cases before accepting another example of a known case.
+  const gaps = missing(id, target)
+  const singleResult =
+    target.evidence.length >= 2 && new Set(target.evidence.map((e) => e.result)).size === 1
+  const prefer =
+    mode === 'foundation' || target.mastered
+      ? undefined
+      : gaps.length
+        ? (t: Task) => gaps.includes(t.variant)
+        : singleResult
+          ? (t: Task) => String(t.answer) !== target.evidence[0].result
+          : undefined
+  p.current = freshRound(id, difficulty, avoid, mode, resume, prefer)
+  p.checked = false
+  p.draft = ''
+}
+
+function moveTo(p: Progress, id: string) {
+  const r = p.current
+  if (r.id === id) return
+  if (!p.checked && r.mode !== 'foundation') {
+    p.paused[r.id] = { level: r.level, seed: r.seed, draft: p.draft }
+  }
+  setRound(p, id, Date.now(), p.stats[id].mastered ? 'review' : 'learn')
+}
+
+// Manual navigation changes the route, never the evidence of mastery.
+export function jumpTo(p: Progress, id: string) {
+  const target = concept(id)
+  if (p.current.id === id) return
+  const skipped = new Set(p.skipped)
+  for (const c of course) {
+    if (c === target) break
+    if (!p.stats[c.id].mastered) skipped.add(c.id)
+  }
+  skipped.delete(id)
+  p.skipped = [...skipped]
+  moveTo(p, id)
+}
+
+export function nextTopic(p: Progress) {
+  if (p.current.mode !== 'learn' || p.stats[p.current.id].mastered) return
+  const index = course.indexOf(concept(p.current.id))
+  return course.slice(index + 1).find((c) => !p.stats[c.id].mastered && !p.skipped.includes(c.id))
+}
+
+export function resumeSkipped(p: Progress) {
+  if (!p.skipped.length) return
+  p.skipped = []
+  const first = eligible(p)[0]
+  if (first) moveTo(p, first.id)
+}
+
 export function advance(p: Progress, now = Date.now()) {
   if (!p.checked) return
   const r = p.current,
     s = p.stats[r.id]
-  const next = (id: string, mode: Round['mode'] = 'learn', resume = '') => {
-    const target = p.stats[id]
-    const difficulty =
-      mode === 'foundation'
-        ? 0
-        : mode === 'review' && target.mastered
-          ? now - target.last > 7 * day
-            ? 0
-            : 1
-          : level(target)
-    const avoid = [...target.recent, ...target.evidence.map((e) => e.key)]
-    // Sample from missing cases before accepting another example of a known case.
-    const gaps = missing(id, target)
-    const singleResult =
-      target.evidence.length >= 2 && new Set(target.evidence.map((e) => e.result)).size === 1
-    const prefer =
-      mode === 'foundation' || target.mastered
-        ? undefined
-        : gaps.length
-          ? (t: Task) => gaps.includes(t.variant)
-          : singleResult
-            ? (t: Task) => String(t.answer) !== target.evidence[0].result
-            : undefined
-    p.current = freshRound(id, difficulty, avoid, mode, resume, prefer)
-    p.checked = false
-    p.draft = ''
-  }
+  const next = (id: string, mode: Round['mode'] = 'learn', resume = '') =>
+    setRound(p, id, now, mode, resume)
   if (r.mode === 'foundation') return next(r.resume)
   if (s.misses) {
     const base = foundation(p, r.id)
