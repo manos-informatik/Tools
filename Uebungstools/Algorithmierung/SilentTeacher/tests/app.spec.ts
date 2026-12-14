@@ -49,7 +49,7 @@ test('Musik startet nur auf Wunsch und lässt sich wieder ausschalten', async ({
   await expect(music).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('Nur eine falsch beantwortete Aufgabe bietet einen fertigen fobizz-Prompt an', async ({ page }) => {
+test('Nur eine falsch beantwortete Aufgabe bietet einen fertigen Hilfsprompt an', async ({ page }) => {
   await page.goto('./')
   const actions = page.locator('#promptActions')
   await expect(actions).toBeHidden()
@@ -64,13 +64,12 @@ test('Nur eine falsch beantwortete Aufgabe bietet einen fertigen fobizz-Prompt a
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
     configurable: true, value: { async writeText(value: string) { document.body.dataset.copied = value } },
   }))
-  await page.locator('#copyPrompt').click()
+  await page.getByRole('button', { name: 'Hilfsprompt für KI-Hilfe kopieren', exact: true }).click()
   await expect(page.locator('#promptStatus')).toContainText('Kopiert')
-  await page.locator('#togglePrompt').click()
+  await expect(page.locator('#taskPrompt')).toBeHidden()
   const text = await page.locator('#taskPrompt').inputValue()
   expect(text).toContain(materialize(before.current).query)
-  expect(text).toContain('Mein Versuch „999“')
-  expect(text).toContain('Verrate mir die Lösung nicht')
+  expect(text).toMatch(/Mein Versuch „999“ wurde als falsch markiert\.$/)
   expect(await page.locator('body').getAttribute('data-copied')).toBe(text)
   expect(await saved(page)).toEqual(before)
   await page.locator('#submit').click()
@@ -80,15 +79,25 @@ test('Nur eine falsch beantwortete Aufgabe bietet einen fertigen fobizz-Prompt a
   await expect(actions).toBeHidden()
 })
 
-test('Der fobizz-Prompt enthält den Java-Code und lässt sich ohne Zwischenablage markieren', async ({ page }) => {
+test('Der Hilfsprompt enthält den Java-Code und lässt sich ohne Zwischenablage markieren', async ({ page }) => {
   await page.goto('./')
   await page.locator('#teacher').click()
   await page.locator('summary').filter({ hasText: 'Schleifen' }).click()
   await page.locator('.jump[data-id=for]').click()
   await page.locator('#answer').fill('999')
   await enter(page)
+  const pending = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Als Bild exportieren', exact: true }).click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Java-Aufgabe.png')
+  const stream = await file.createReadStream()
+  const chunks = []
+  for await (const chunk of stream) chunks.push(chunk)
+  const bytes = Buffer.concat(chunks)
+  expect(bytes.toString('ascii', 1, 4)).toBe('PNG')
+  expect(bytes.readUInt32BE(20)).toBeGreaterThan(900)
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
-  await page.locator('#copyPrompt').click()
+  await page.getByRole('button', { name: 'Hilfsprompt für KI-Hilfe kopieren', exact: true }).click()
   const field = page.locator('#taskPrompt')
   await expect(field).toBeFocused()
   const text = await field.inputValue()

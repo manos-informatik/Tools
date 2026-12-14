@@ -77,7 +77,7 @@ Das freiwillige Haustier hat keinen Einfluss auf Aufgabenwahl oder Aufstieg im K
 
 **Zauberfutter.** Die fünf Sorten haben fest zugeordnete Wirkungen. Jede Portion verwandelt das Tier für fünf Minuten und verändert die Landschaft hinter den Aufgaben. Wer in dieser Zeit mehr Aufgaben löst, kann den Effekt genauso lange sehen. Die Anzeige wechselt nur einmal pro Minute. Die Bewegungen bleiben im Hintergrund und entfallen bei reduzierter Bewegung. Die gewählte Einrichtung bleibt erhalten.
 
-**Lernhilfe.** Nach einer falschen Antwort erstellt die Seite einen Textprompt für fobizz. Er enthält die Aufgabe, den eigenen Versuch und die Bitte um einen kurzen Hinweis mit einer Frage zum nächsten Schritt. Die Musterlösung, Angaben zum Haustier und Lernstatistiken bleiben außen vor. Die Lernenden entscheiden selbst, ob und wo sie den Text einfügen.
+**Lernhilfe.** Nach einer falschen Antwort erstellt die Seite einen Textprompt mit Thema, Aufgabe und eigenem Versuch. Der Megaprompt in fobizz legt fest, dass die Lernhilfe höchstens einen kurzen Hinweis gibt, eine Frage zum nächsten Schritt stellt und die Lösung offenlässt. Die Lernenden entscheiden selbst, ob und wo sie den Text einfügen.
 
 **Erfahrung.** Jedes erstmals gesicherte Thema bringt dem Haustier 10 XP. Beim Füttern kommen je nach Sorte 3 bis 10 XP hinzu. Diese Punkte bleiben nach dem Ende der Verwandlung erhalten. Die fünf Aufstiege vom Baby bis zur legendären Form sind bei 50, 150, 300, 500 und 720 XP möglich. So können Lernende alle Stufen allein durch den Kurs erreichen. Füttern beschleunigt das Wachstum des Haustiers.
 

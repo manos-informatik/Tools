@@ -470,8 +470,8 @@ input::placeholder {
   padding: 0 4px;
   gap: 6px;
 }
-#copyPrompt { flex: 1; color: #96f2ff; }
-#togglePrompt { min-width: 6.6em; }
+#copyPrompt { flex: 1 1 250px; color: #96f2ff; }
+#saveImage { flex: 1 1 174px; }
 #promptActions svg { width: 17px; }
 #taskPrompt {
   width: 100%;
