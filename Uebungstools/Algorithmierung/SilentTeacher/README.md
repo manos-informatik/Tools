@@ -85,7 +85,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 26 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen und das Einschlafen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 28 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen und das Einschlafen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

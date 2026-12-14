@@ -297,6 +297,33 @@ test('Vollbild im unterstützten Browser', async ({ page }) => {
   await expect(page.locator('#fullscreen')).toHaveAttribute('aria-label', 'Vollbild')
 })
 
+test('Testguthaben erfordert die genaue Schreibweise und lässt die Aufgabe offen', async ({ page }) => {
+  await page.goto('./')
+  const answer = page.locator('#answer')
+  const before = await saved(page)
+  for (const variant of ['lehrkraft', 'LEHRKRAFT', 'Lehrkraft ']) {
+    await answer.fill(variant)
+    await enter(page)
+    expect((await saved(page)).pet.coins).toBe(0)
+  }
+  await answer.fill('Lehrkraft')
+  expect((await saved(page)).pet.coins).toBe(0)
+  await enter(page)
+  await expect(page.locator('#feedback')).toContainText('+1.000.000 Münzen')
+  await expect(answer).toHaveValue('')
+  await expect(answer).toBeFocused()
+  await page.reload()
+  await expect(page.locator('#purse')).toHaveAttribute('data-value', '1000000')
+  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 1_000_000 } })
+
+  await page.locator('#teacher').click()
+  await page.locator('.jump[data-id=add]').click()
+  await answer.fill('Lehrkraft')
+  await page.locator('#submit').click()
+  await expect(answer).toBeEditable()
+  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 2_000_000 } })
+})
+
 test('Nur Streicheln und Füttern wecken das Tier für 15 Sekunden', async ({ page }) => {
   await page.clock.install()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
