@@ -91,7 +91,7 @@ export function restore() {
     if (raw) return { state: deserialize(raw), warning: '' }
     return { state: start(), warning: '' }
   } catch {
-    return { state: start(), warning: 'Lernstand nicht lesbar. Bitte nutze den JSON-Export.' }
+    return { state: start(), warning: 'Lernstand nicht lesbar. Über „Laden“ kannst du deine Datei öffnen.' }
   }
 }
 export function save(p: Progress) {
@@ -107,8 +107,13 @@ export function download(p: Progress) {
   const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
-  link.download = 'Java-Lernstand.json'
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const date = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-')
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(pad).join('-')
+  link.download = `Java-Lernstand-${date}_${time}.json`
   link.href = url
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 4000)
+  return link.download
 }

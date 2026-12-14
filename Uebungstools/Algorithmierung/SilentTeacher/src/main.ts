@@ -12,7 +12,7 @@ import {
   type Round,
 } from './learning'
 import { signature } from './model'
-import { progressPanel, solution, teacherPanel, type Practice } from './panels'
+import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practice } from './panels'
 import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 
@@ -34,9 +34,10 @@ const exercise = el('exercise')
 el('warning').textContent = loaded.warning
 
 function persist() {
-  el('warning').textContent = save(p) ? '' : 'Lokales Speichern nicht möglich. Nutze den JSON-Export.'
+  el('warning').textContent = save(p) ? '' : 'Automatisches Speichern nicht möglich. Nutze „Speichern“ für eine Datei.'
 }
 function write(raw: string) {
+  el('transferStatus').textContent = ''
   state().draft = raw
   if (!practice) persist()
   feedback.replaceChildren()
@@ -80,6 +81,8 @@ function render(focus = true) {
   el('topic').title = c.title
   el('number').textContent = `Aufgabe ${practice ? practice.index + 1 : p.turns + Number(!checked)}`
   el('banner').hidden = el('practiceTools').hidden = !practice
+  el('transfer').hidden = !!practice
+  el('transferStatus').textContent = ''
   exercise.innerHTML = problem(t)
   input.hidden = truth
   input.value = truth ? '' : state().draft
@@ -167,13 +170,24 @@ el('hint').onclick = () => {
   )
   solution(materialize(alternative), 'Beispiel · ' + concept(r.id).title)
 }
-el('progress').onclick = () =>
-  progressPanel(p, (data) => {
-    practice = undefined
-    p = data ?? start()
-    persist()
-    render()
+function replaceProgress(next = start()) {
+  practice = undefined
+  p = next
+  persist()
+  render()
+}
+el('progress').onclick = () => progressPanel(p, replaceProgress)
+el('saveFile').onclick = () => saveFile(p, el('transferStatus'))
+const picker = el<HTMLInputElement>('file')
+el('loadFile').onclick = () => picker.click()
+picker.onchange = () => {
+  const file = picker.files?.[0]
+  picker.value = ''
+  if (file) void loadPanel(p, file, (next) => {
+    replaceProgress(next)
+    el('transferStatus').textContent = 'Lernstand geladen. Du kannst direkt weiterarbeiten.'
   })
+}
 el('teacher').onclick = () =>
   teacherPanel(
     p,

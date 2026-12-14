@@ -56,6 +56,64 @@ test('Tastatur, Korrektur, Neuladen und Aufstieg', async ({ page }) => {
   }
   expect((await saved(page)).stats.add.mastered).toBeTruthy()
 })
+test('Von der Schule nach Hause und zurück mit zwei getrennten Browserprofilen', async ({ browser, page }) => {
+  await page.goto('./')
+  for (let i = 0; i < 4; i++) {
+    await page.locator('#answer').fill(display(materialize((await saved(page)).current).answer))
+    await enter(page)
+    await enter(page)
+  }
+  await page.locator('#answer').fill('17')
+  const school = await saved(page)
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Speichern', exact: true }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toMatch(/^Java-Lernstand-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/)
+  await expect(page.locator('#transferStatus')).toContainText(file.suggestedFilename())
+
+  const home = await browser.newContext({ offline: true, viewport: { width: 360, height: 720 } })
+  try {
+    const local = await home.newPage()
+    local.on('pageerror', (e) => errors.get(page)!.push(e.message))
+    await local.goto(pathToFileURL(resolve('dist/Java-Silent-Learning.html')).href)
+    const original = await saved(local)
+    expect(original.turns).toBe(0)
+    async function choose(target: Page, button: string, path: string) {
+      const picker = target.waitForEvent('filechooser', { timeout: 5000 })
+      await target.locator(button).click()
+      await (await picker).setFiles(path)
+      await expect(target.locator('#apply')).toBeInViewport()
+    }
+    const path = await file.path()
+    await choose(local, '#loadFile', path)
+    await local.locator('#cancel').click()
+    expect(await saved(local)).toEqual(original)
+    await choose(local, '#loadFile', path)
+    await local.locator('#apply').click()
+    await expect(local.locator('#transferStatus')).toContainText('Lernstand geladen')
+    await local.reload()
+    await expect(local.locator('#answer')).toHaveValue('17')
+    expect(await saved(local)).toEqual(school)
+
+    await local.locator('#answer').fill('999')
+    await enter(local)
+    const updated = await saved(local)
+    const back = local.waitForEvent('download')
+    await local.locator('#saveFile').click()
+    const newerFile = await (await back).path()
+    await choose(local, '#loadFile', path)
+    await expect(local.locator('.caution')).toContainText('weniger Aufgaben')
+    await local.keyboard.press('Escape')
+    expect(await saved(local)).toEqual(updated)
+    await page.locator('#progress').click()
+    await choose(page, '#import', newerFile)
+    await page.locator('#apply').click()
+    await expect(page.locator('#feedback.error')).toBeVisible()
+    expect(await saved(page)).toEqual(updated)
+  } finally {
+    await home.close()
+  }
+})
 test('JSON-Rundreise, Zurücksetzen und ungültiger Import', async ({ page }) => {
   await page.goto('./')
   await page.locator('#answer').fill('12')

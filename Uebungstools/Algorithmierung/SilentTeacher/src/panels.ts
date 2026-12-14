@@ -76,50 +76,80 @@ function topics(p: Progress, select = false, checked: string[] = []) {
     .join('')
 }
 
-export function progressPanel(p: Progress, load: (data: Progress | null) => void) {
+export function saveFile(p: Progress, status: HTMLElement) {
+  const name = download(p)
+  status.textContent = `Download gestartet · ${name}
+Nimm die Datei mit und öffne sie am anderen Gerät über „Laden“.`
+}
+
+export async function loadPanel(p: Progress, file: File, load: (state: Progress) => void) {
+  panel('Lernstand laden', '<div id="confirm" role="status">Datei wird geprüft …</div>')
+  const preview = el('confirm')
+  let next: Progress
+  try {
+    if (file.size > 2_000_000) throw Error()
+    next = deserialize(await file.text())
+  } catch {
+    if (!modal.open || !preview.isConnected) return
+    preview.innerHTML = `<p>Ungültige Datei. Wähle eine Java-Lernstand-Datei (.json). Dein Stand bleibt erhalten.</p>
+      <div class="actions"><button id="retry" class="secondary">Andere Datei wählen</button></div>`
+    el('retry').onclick = () => el('file').click()
+    el('retry').focus()
+    return
+  }
+  if (!modal.open || !preview.isConnected) return
+  const older = next.turns < p.turns
+  preview.innerHTML = `
+    <small>${escape(file.name)}</small>
+    <h3>${concept(next.current.id).title} · Aufgabe ${next.turns + Number(!next.checked)}</h3>
+    <div class="stats">
+      <div><b>${p.turns}</b>Hier bearbeitet</div>
+      <div><b>${next.turns}</b>In der Datei bearbeitet</div>
+    </div>
+    ${older ? '<p class="caution">In der Datei sind weniger Aufgaben bearbeitet als auf diesem Gerät.</p>' : ''}
+    <p>Beim Laden ersetzt du den Lernstand auf diesem Gerät.</p>
+    <div class="actions">
+      <button id="cancel">Abbrechen</button>
+      <button id="apply" class="primary">Lernstand übernehmen</button>
+    </div>`
+  el('cancel').onclick = close
+  el('apply').onclick = () => {
+    close()
+    load(next)
+  }
+  el('cancel').focus()
+}
+
+export function progressPanel(p: Progress, reset: () => void) {
   panel(
     'Lernfortschritt',
     summary(p) +
       `
+    <p>Speichere deinen Lernstand als Datei. Nimm sie mit und öffne sie am anderen Gerät über „Laden“.</p>
     <div class="actions">
-      <button id="export" class="secondary">${icon('down')} JSON exportieren</button>
-      <button id="import" class="secondary">${icon('up')} JSON importieren</button>
-      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button id="export" class="secondary">${icon('down')} Lernstand speichern</button>
+      <button id="import" class="secondary">${icon('up')} Lernstand laden</button>
       <button id="reset" class="danger">Zurücksetzen</button>
     </div>
-    <div id="confirm" role="status"></div>
+    <div id="progressStatus" role="status"></div>
     ${topics(p)}`,
   )
-  el('export').onclick = () => download(p)
-  const file = el<HTMLInputElement>('file')
-  el('import').onclick = () => file.click()
-  function confirm(next: Progress | null) {
-    el('confirm').innerHTML =
-      `<div class="notice">${next ? `Stand mit ${next.turns} Antworten übernehmen?` : 'Lernstand und Einstellungen zurücksetzen?'} Der lokale Stand wird ersetzt.
-      <div class="actions"><button id="cancel">Abbrechen</button><button class="secondary" id="apply">${next ? 'Übernehmen' : 'Zurücksetzen'}</button></div></div>`
+  const status = el('progressStatus')
+  el('export').onclick = () => saveFile(p, status)
+  el('import').onclick = () => el('file').click()
+  el('reset').onclick = () => {
+    status.innerHTML = `<div class="notice">Lernstand und Einstellungen auf diesem Gerät zurücksetzen?
+      <div class="actions"><button id="cancel">Abbrechen</button><button class="secondary" id="apply">Zurücksetzen</button></div></div>`
     el('cancel').onclick = () => {
-      el('confirm').replaceChildren()
-      el(next ? 'import' : 'reset').focus()
+      status.replaceChildren()
+      el('reset').focus()
     }
     el('apply').onclick = () => {
       close()
-      load(next)
+      reset()
     }
     el('cancel').focus()
   }
-  file.onchange = async () => {
-    const f = file.files?.[0]
-    if (!f) return
-    file.value = ''
-    try {
-      if (f.size > 2_000_000) throw Error()
-      const next = deserialize(await f.text())
-      if (modal.open && file.isConnected) confirm(next)
-    } catch {
-      if (file.isConnected) el('confirm').textContent = 'Ungültige Datei. Dein Stand bleibt erhalten.'
-    }
-  }
-  el('reset').onclick = () => confirm(null)
 }
 
 export type Practice = { ids: string[]; level: Level }

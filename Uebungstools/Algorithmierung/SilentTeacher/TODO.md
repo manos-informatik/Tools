@@ -18,3 +18,9 @@
 - [x] Saubere Installation aus dem Git-Baum geprüft. Build, sieben Logiktests, 2.592 zusätzliche Java-Vergleiche und zwölf Playwright-Tests bestanden.
 - [x] Veröffentlichungsstruktur lokal nachgebildet. Der automatische Test konnte den exakten Build abrufen, die erste Aufgabe lösen und den Stand wieder laden. Alle versionierten Dateien der Klassentafel blieben bytegleich.
 - [ ] Push auf main mit einem für dieses Repository und die Workflow-Datei berechtigten GitHub-Zugang ausführen. Die Integration verweigerte den Schreibzugriff mit HTTP 403. Nach dem Push prüft der Pages-Workflow die öffentliche Adresse automatisch.
+
+## Lernstand zwischen Schule und Zuhause mitnehmen
+
+- [x] Direkt unter der Aufgabe „Speichern“ und „Laden“ anbieten. Bestehende JSON-Dateien bleiben lesbar.
+- [x] Dateien mit Datum und Uhrzeit benennen. Vor dem Ersetzen beide Aufgabenstände anzeigen und bei weniger bearbeiteten Aufgaben warnen.
+- [x] Web- und Offline-Version neu bauen. In Chromium und Firefox mit zwei unabhängigen Browserprofilen in beide Richtungen prüfen. Alle 14 Browsertests und sieben Logiktests bestanden.

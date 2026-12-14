@@ -7,8 +7,17 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - Nach der Veröffentlichung [GitHub Pages](https://manos-informatik.github.io/Tools/Uebungstools/Algorithmierung/SilentTeacher/) oder die lokale `index.html` öffnen. Die erste Aufgabe erscheint direkt.
 - Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Wahrheitswerten mit den Pfeiltasten auswählen und mit Enter bestätigen. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
-- „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Vor einem Rechnerwechsel **JSON exportieren**. Am anderen Gerät **JSON importieren** und den Austausch des örtlichen Stands bestätigen. Die Datei enthält auch die aktuelle Eingabe, Fehlerstatistik und Lernkriterien.
+- „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - „Lehrkraft“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
+
+## In der Schule anfangen und zu Hause weiterlernen
+
+1. Klicke unter der Aufgabe auf **Speichern**. Dein Browser lädt eine Datei mit dem Namen `Java-Lernstand-YYYY-MM-DD_HH-MM-SS.json` herunter. Datum und Uhrzeit helfen dir, den neuesten Stand zu finden.
+2. Nimm die Datei zum Beispiel auf einem USB-Stick mit. Öffne zu Hause die Anwendung online oder als Offline-Version.
+3. Klicke auf **Laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
+4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
+
+Die Dateien enthalten den regulären Lernstand mit Statistiken, Lernkriterien und Wiederholungen. Freies Üben im Lehrkraftmodus wird nicht gespeichert. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden.
 
 ## Offline weitergeben
 
@@ -55,7 +64,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. Zwölf Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Bedienung per Tastatur und Touch, Dateitransfer, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 14 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Bedienung per Tastatur und Touch, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux. Edge und Windows wurden nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

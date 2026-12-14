@@ -573,12 +573,13 @@ dialog h2 {
   background: #263953;
   border: 1px solid #4b5e7a;
 }
-#confirm {
-  color: var(--accent);
+#progressStatus {
+  color: var(--ice);
   margin-bottom: 20px;
 }
 .notice {
   display: block;
+  color: var(--accent);
   line-height: 1.5;
 }
 .notice .actions {
@@ -895,5 +896,75 @@ label {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+#transfer {
+  text-align: center;
+  margin-top: 16px;
+}
+.file-actions {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #415573;
+  border-radius: 14px;
+  background: #0b152aeb;
+  color: var(--ice);
+  font-size: 0.94rem;
+}
+.file-actions button {
+  padding: 0 18px;
+  font-weight: 500;
+}
+.file-actions::before {
+  content: '';
+  border-left: 1px solid #415573;
+  height: 19px;
+}
+#saveFile {
+  order: -1;
+}
+.file-actions svg {
+  color: var(--primary);
+  width: 18px;
+}
+#transferStatus:empty {
+  display: none;
+}
+#transferStatus {
+  margin: 10px auto 0;
+  padding: 10px 16px;
+  background: var(--night);
+  border-radius: 10px;
+  color: var(--ice);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+#progressStatus,
+#transferStatus {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#modal:has(#confirm) {
+  width: min(94vw, 490px);
+}
+#confirm {
+  overflow-wrap: anywhere;
+  color: var(--ice);
+  line-height: 1.45;
+}
+#confirm h3 {
+  color: var(--text);
+  margin: 4px 0 16px;
+}
+#confirm .caution {
+  color: var(--accent);
+}
+#confirm .actions {
+  margin-top: 16px;
+}
+@media (max-width: 430px) {
+  #confirm .actions button {
+    width: 100%;
   }
 }

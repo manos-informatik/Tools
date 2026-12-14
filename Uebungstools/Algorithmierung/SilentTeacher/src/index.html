@@ -75,6 +75,13 @@
             <div id="meter"></div>
           </div>
         </article>
+        <div id="transfer">
+          <div class="file-actions" role="group" aria-label="Lernstand mitnehmen">
+            <button id="saveFile" data-icon="down" title="Lernstand als Datei speichern">Speichern</button>
+            <button id="loadFile" data-icon="up" title="Lernstand aus einer Datei laden">Laden</button>
+          </div>
+          <p id="transferStatus" role="status"></p>
+        </div>
         <div id="practiceTools" hidden>
           <button id="solution" data-icon="eye">Lösung</button>
           <button id="skip" data-icon="skip">Neue Aufgabe</button>
@@ -83,6 +90,7 @@
       </div>
     </main>
     <footer class="footer"><p>&copy; 2026 Martin-Andersen-Nexö-Gymnasium Dresden</p></footer>
+    <input type="file" id="file" accept=".json,application/json" hidden />
     <dialog id="modal" aria-labelledby="heading">
       <header>
         <h2 id="heading"></h2>
