@@ -44,7 +44,7 @@ Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfütter
 | Regenbogenfrucht | 30 | +3 | Dein Tier schillert in Regenbogenfarben. | Wogendes Polarlicht und farbige Reflexe im See |
 | Wolkenkeks | 40 | +4 | Dein Tier schwebt und schläft auf einer kleinen Wolke. | Langsam ziehende Wolken und Nebel über dem Wasser |
 | Zauberbeere | 60 | +6 | Deinem Tier wachsen helle Zauberflügel. | Glühwürmchen schweben am Waldrand. |
-| Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Schnee fällt. Gelegentlich fliegt der Weihnachtsmann vorbei. |
+| Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Das Ufer ist schneebedeckt. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
 | Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und gelegentliche Sternschnuppen |
 
 Dein Tier läuft auf einem eigenen Uferstreifen vor dem See. Bei reduzierter Bewegung bleiben die Landschaften still.

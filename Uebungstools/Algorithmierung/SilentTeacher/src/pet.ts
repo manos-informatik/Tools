@@ -32,7 +32,7 @@ export const transformations = {
   rainbow: { name: 'Regenbogen', description: 'Regenbogenfarben und Polarlicht' },
   cloud: { name: 'Wolkenbett', description: 'Dein Tier schwebt auf einer Wolke im Mondlicht' },
   magicBerry: { name: 'Zauberflügel', description: 'Kleine Flügel und Glühwürmchen im Wald' },
-  ice: { name: 'Wintertraum', description: 'Winterträume und verschneite Gipfel' },
+  ice: { name: 'Wintertraum', description: 'Winterträume und ein verschneites Ufer' },
   star: { name: 'Sternenspur', description: 'Sternenspur und leuchtende Sternbilder' },
 } satisfies Record<Food, { name: string, description: string }>
 export const roundSize = 5

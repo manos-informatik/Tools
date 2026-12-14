@@ -1,4 +1,4 @@
-import type { Food } from './pet'
+import { durationMinutes, minute, type Pet } from './pet'
 
 // Keep the scenery and the decorative details on independent random sequences.
 function generator(seed: number) {
@@ -7,6 +7,7 @@ function generator(seed: number) {
 
 // The near bank follows the pet's feet even if a long exercise scrolls past the lake.
 function shoreline(canvas: HTMLCanvasElement) {
+  let snowy = false
   const draw = () => {
     if (!canvas.clientWidth) return
     const w = canvas.width = Math.ceil(canvas.clientWidth / 2)
@@ -18,6 +19,19 @@ function shoreline(canvas: HTMLCanvasElement) {
       g.fillRect(x, y, width, height)
     }
     mark(0, 6, w, 12, '#050f22')
+    if (snowy) {
+      // One continuous strip of snow, with a bright rim and a shaded edge.
+      for (let x = 0; x < w; x++) {
+        const top = Math.floor(4 + Math.sin(x / 14) + .6*Math.cos(x / 5))
+        const edge = Math.floor(11 + .7*Math.sin(x / 8) + rand())
+        mark(x, top, 1, edge - top, '#accde8')
+        mark(x, top, 1, 2, '#deeffc')
+        mark(x, edge, 1, 2, '#527da7')
+        mark(x, edge + 2, 1, 2, '#203e60')
+        if (rand() < .08) mark(x, 8, 2, 1, '#cde6f8')
+      }
+      return
+    }
     mark(0, 7, w, 5, '#153149')
     for (let x = 0; x < w; x++) {
       const y = Math.floor(4 + Math.sin(x / 16) + rand() * 2)
@@ -31,6 +45,11 @@ function shoreline(canvas: HTMLCanvasElement) {
   }
   new ResizeObserver(draw).observe(canvas)
   draw()
+  return (snow: boolean) => {
+    if (snow === snowy) return
+    snowy = snow
+    draw()
+  }
 }
 
 const santa = [
@@ -63,15 +82,18 @@ function sleigh(g: CanvasRenderingContext2D, x: number, y: number) {
 
 // Keep the expensive terrain in a still layer. Only the sky effects need a clock.
 export function landscape(canvas: HTMLCanvasElement) {
-  shoreline(document.querySelector<HTMLCanvasElement>('#shore')!)
+  const setSnow = shoreline(document.querySelector<HTMLCanvasElement>('#shore')!)
   const screen = canvas.getContext('2d')!
   const still = document.createElement('canvas')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let timer: number | undefined
-  let start = 0
-  let effect: Food | undefined
+  let active: Pet['transformation'] = null
+  const flightStart = 22, flightEnd = 40
   const draw = () => {
     clearTimeout(timer)
+    const effect = active?.food
+    // Derive the flight window from the saved portion so restoring it never replays the sleigh.
+    const start = active ? active.expiresAt - durationMinutes * minute : 0
     const width = canvas.clientWidth,
       height = canvas.clientHeight
     const scale = Math.max(2, Math.round(width / 540))
@@ -234,7 +256,7 @@ export function landscape(canvas: HTMLCanvasElement) {
         const span = w + sprite.width
         const left = x - size*.2, top = y - size*.36
         layers.push(time => {
-          const offset = time * w * (.004 + opacity * .007)
+          const offset = time * w * (.004 + opacity * .007) / 5
           screen.drawImage(sprite, (left + offset + sprite.width) % span - sprite.width, top)
         })
       }
@@ -320,18 +342,8 @@ export function landscape(canvas: HTMLCanvasElement) {
     ridge([0.63, 0.68, 0.72, 0.69, 0.76, 0.79, 0.78, 0.74, 0.72, 0.68, 0.62], '#123256', '', 6)
     ridge([0.69, 0.75, 0.76, 0.805, 0.82, 0.83, 0.797, 0.78, 0.73, 0.66], '#0c2543', '', 9)
     if (effect === 'ice') {
-      const flakes = Array.from({length: Math.ceil(w*h/690)}, () =>
-        ({ x: detail()*w, y: detail()*lake, speed: 3 + detail()*5 }))
       layers.push(time => {
-        for (const flake of flakes) {
-          const x = flake.x + 4*Math.sin(time*.53 + flake.y)
-          const y = (flake.y + time*flake.speed) % lake
-          if (flake.speed > 7.65) {
-            box(x - 1, y, 3, 1, '#daf9ff94')
-            box(x, y - 1, 1, 3, '#daf9ff94')
-          } else box(x, y, 1, 1, '#defaff9a')
-        }
-        const flight = (time % 95 - 22) / 18
+        const flight = (time - flightStart) / (flightEnd - flightStart)
         if (flight > 0 && flight < 1) sleigh(screen, (w+48)*flight-48, h*.145 + 3*Math.sin(time*.9))
       })
     }
@@ -427,10 +439,17 @@ export function landscape(canvas: HTMLCanvasElement) {
     g = screen
     function frame() {
       const moving = !reduced.matches && !document.hidden && layers.length > 0
-      const time = moving ? (performance.now() - start) / 1000 : 0
+      const time = moving ? Math.max(0, Date.now() - start) / 1000 : 0
       screen.drawImage(still, 0, 0)
       for (const layer of layers) layer(time)
       if (moving) {
+        if (effect === 'ice') {
+          if (time >= flightEnd) return
+          if (time < flightStart) {
+            timer = window.setTimeout(frame, (flightStart - time) * 1000)
+            return
+          }
+        }
         const wait = effect === 'star' && time % 34 < 7 ? 7000 - time % 34 * 1000
           : effect === 'star' && time % 34 > 9.5 ? 41000 - time % 34 * 1000 : 65
         timer = window.setTimeout(frame, wait)
@@ -442,10 +461,10 @@ export function landscape(canvas: HTMLCanvasElement) {
   document.addEventListener('visibilitychange', draw)
   new ResizeObserver(draw).observe(canvas)
   draw()
-  return (food?: Food) => {
-    if (food === effect) return
-    effect = food
-    start = performance.now()
+  return (next: Pet['transformation']) => {
+    if (active === next) return
+    active = next
+    setSnow(active?.food === 'ice')
     draw()
   }
 }

@@ -1,7 +1,7 @@
 import { companion } from './companion'
 import type { Progress } from './learning'
 import { close, panel } from './panels'
-import { animals, minute, minutesLeft, transformations, type Animal, type Food, type Pet } from './pet'
+import { animals, minute, minutesLeft, transformations, type Animal, type Pet } from './pet'
 import { petProgress } from './pet-items'
 import { petStore, showChange, updateBalance } from './pet-store'
 import { drawPet, pixels } from './pet-art'
@@ -9,7 +9,7 @@ import { el, escape, icon } from './view'
 
 const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
 
-export function petPanel(progress: () => Progress, persist: () => void, setScenery: (food?: Food) => void) {
+export function petPanel(progress: () => Progress, persist: () => void, setScenery: (effect: Pet['transformation']) => void) {
   const friend = companion()
   const open = el('petMenu')
   const purse = el('purse')
@@ -45,7 +45,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
     const effect = pet.transformation
     // Only wake the clock at the next visible minute boundary, including expiry.
     if (effect) timer = window.setTimeout(tick, effect.expiresAt - now - (minutes - 1) * minute)
-    setScenery(pet.hidden ? undefined : effect?.food)
+    setScenery(pet.hidden ? null : effect)
     const look = { stage, active: pet.life.active, effect: effect?.food }
     const changed = pet !== current
     if (changed) {

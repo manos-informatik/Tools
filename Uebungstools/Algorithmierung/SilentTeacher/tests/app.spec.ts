@@ -12,7 +12,7 @@ import { activities, pastimes } from '../src/pet-motion'
 const saved = async (page: Page): Promise<Progress> =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey)
 const enter = (page: Page) => page.keyboard.press('Enter')
-const scenery = (page: Page) => page.locator('#scene').evaluate((c: HTMLCanvasElement) => {
+const scenery = (page: Page, selector = '#scene') => page.locator(selector).evaluate((c: HTMLCanvasElement) => {
   const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
   return data.reduce((hash, value) => Math.imul(hash ^ value, 16777619), 2166136261)
 })
@@ -913,14 +913,35 @@ test('Zauberlandschaften bewegen sich nur bei erlaubter Bewegung', async ({ page
   const p = await saved(page)
   p.pet.kind = 'cat'
   p.pet.name = 'Momo'
-  for (const food of foodKeys) p.pet.inventory[food] = 1
+  for (const food of foodKeys) p.pet.inventory[food] = food === 'ice' ? 2 : 1
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
   await page.reload()
+  const grass = await scenery(page, '#shore')
   for (const food of foodKeys) {
     await page.locator('#petMenu').press('Enter')
     await page.locator('#feed-'+food).press('Enter')
     const first = await scenery(page)
     await page.clock.fastForward(8000)
+    if (food === 'ice') {
+      expect(await scenery(page)).toBe(first)
+      const snow = await scenery(page, '#shore')
+      expect(snow).not.toBe(grass)
+      await page.clock.fastForward(23_000)
+      expect(await scenery(page)).not.toBe(first)
+      await page.clock.fastForward(10_000)
+      expect(await scenery(page)).toBe(first)
+      await page.reload()
+      await page.clock.fastForward(31_000)
+      expect(await scenery(page)).toBe(first)
+      await page.clock.fastForward(54_000)
+      expect(await scenery(page)).toBe(first)
+      expect(await scenery(page, '#shore')).toBe(snow)
+      await page.locator('#petMenu').press('Enter')
+      await page.locator('#feed-ice').press('Enter')
+      await page.clock.fastForward(31_000)
+    } else {
+      expect(await scenery(page, '#shore')).toBe(grass)
+    }
     expect(await scenery(page), food).not.toBe(first)
   }
   await page.emulateMedia({ reducedMotion: 'reduce' })
