@@ -318,15 +318,15 @@
   height: 100%;
   max-height: none;
 }
-#companion[data-effect="cloud"][data-state="sleep"] canvas {
-  animation: float-nap 7s ease-in-out infinite;
+#companion[data-effect="cloud"] canvas {
+  animation: cloud-float 7s ease-in-out infinite;
 }
-#companion[data-effect="cloud"][data-state="sleep"] #reaction {
+#companion[data-effect="cloud"] #reaction:not(:has(.xp)) {
   bottom: 106%;
 }
-@keyframes float-nap {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -7px; }
+@keyframes cloud-float {
+  0%, 100% { translate: 0 -4px; }
+  50% { translate: 0 -9px; }
 }
 .dreaming .snores {
   opacity: 0;

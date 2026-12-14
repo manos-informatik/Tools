@@ -236,11 +236,10 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
     : kind === 'dog' ? Math.min(13, 12 + look) : (bed ? 13 : 14) + look
   const headY = move?.head ?? (sleep ? 14 : pose === 'eat' ? 11 : 9 - bounce)
   const onCloud = effect === 'cloud'
-  const float = onCloud && walk ? Math.round(3 * Math.max(0, -Math.cos(frame * Math.PI / 14))) : 0
-  const rise = (move?.rise ?? 0) + float
+  const rise = move?.rise ?? 0
   g.save()
   g.translate(0, canvas.height - 26)
-  box(6 + rise, 24, 21 - rise * 2, 2, '#040a1c88')
+  if (!onCloud) box(6 + rise, 24, 21 - rise * 2, 2, '#040a1c88')
   if (onCloud) {
     stamp(0, 18, [
       '...uuu.....................uu...',
@@ -327,12 +326,15 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
     }
   }
 
-  if (!tucked && active.includes('cape')) stamp(penguin ? 3 : 6, back - 3, extras.cape)
   if (move?.curl && !bed) stamp(6, 18, ['wwhh......', 'wwffff...f','..sfffffff','....ssssss'])
   if (tucked && active.includes('quilt')) stamp(3, 16, [
     '...wwwwwwwwww...', '..wccccccccccw..', '.wccvcccvcccvw..', 'wccccvcccvccccw.',
     'wccvcccvcccvccw.', 'awccccvcccvccwa.', '..aaaaaaaaaaa...',
   ])
+  if (active.includes('cape')) {
+    const shoulder = penguin ? 3 : 6
+    stamp(tucked ? shoulder - 2 : shoulder, back - 3, extras.cape)
+  }
   if (effect === 'magicBerry') {
     const wing = fairyWings[lift]
     stamp(penguin ? 0 : 2, back + 2 - wing.length, wing)
@@ -399,13 +401,17 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
     else if (closed) eye = ['k..k', '.kk.']
     else if (face === 'drowsy') eye = ['....', '.kkk', '..k.']
     else if (face === 'bright') eye = ['.kk.', 'kuyk', 'kylk', '.kk.']
-    else if (walk || pose === 'idle' || (face === 'wink' && x === 3)) eye = ['.uk.', '.kk.', '.kk.']
+    else if (walk || pose === 'idle' || face === 'open' || (face === 'wink' && x === 3)) eye = ['.uk.', '.kk.', '.kk.']
     stamp(x - 1, 3, eye, false)
     stamp(x === 3 ? 1 : 13, 6, ['pp'], false)
   }
-  if (active.includes('scarf') && !tucked) stamp(1, 9, extras.scarf)
-  if (active.includes('shades') && !tucked) stamp(0, 3, extras.shades, false)
-  if (active.includes('visor') && !tucked) stamp(0, 2, extras.visor, false)
+  if (active.includes('scarf')) {
+    // When lying down, fold the loose end to the side instead of below the paws.
+    if (tucked) stamp(-3, 8, ['...cccccccccccc.', '.ccvvvvvvvvvvvvc', 'cvv.mcccccccccm.'], false)
+    else stamp(1, 9, extras.scarf)
+  }
+  if (active.includes('shades')) stamp(0, 3, extras.shades, false)
+  if (active.includes('visor')) stamp(0, 2, extras.visor, false)
   if (active.includes('racer')) stamp(-2, -4, extras.racer)
   if (active.includes('headset')) stamp(-2, -4, extras.headset, false)
   if (active.includes('bow')) stamp(4, -4, ['rr...rr','rpr.rpr','rppdppr','drdpdrd','d.....d'])

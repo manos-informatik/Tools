@@ -30,7 +30,7 @@ export function minutesLeft(effect: Transformation | null, now = Date.now()) {
 
 export const transformations = {
   rainbow: { name: 'Regenbogen', description: 'Regenbogenfarben und Polarlicht' },
-  cloud: { name: 'Wolkenbett', description: 'Dein Tier schwebt auf einer Wolke im Mondlicht' },
+  cloud: { name: 'Wolkenbett', description: 'Dein Haustier liegt auf einer Wolke, die es beim Aufwachen sanft durch die Luft trägt' },
   magicBerry: { name: 'Zauberflügel', description: 'Kleine Flügel und Glühwürmchen im Wald' },
   ice: { name: 'Wintertraum', description: 'Winterträume und ein verschneites Ufer' },
   star: { name: 'Sternenspur', description: 'Sternenspur und leuchtende Sternbilder' },

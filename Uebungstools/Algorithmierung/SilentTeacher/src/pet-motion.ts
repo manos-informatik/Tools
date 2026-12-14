@@ -13,13 +13,23 @@ export type Motion = {
   rise?: number
   paw?: 1 | 2
   clap?: boolean
-  face?: 'lick' | 'wink' | 'bright' | 'drowsy' | 'yawn' | 'closed' | 'peek'
+  face?: 'open' | 'lick' | 'wink' | 'bright' | 'drowsy' | 'yawn' | 'closed' | 'peek'
   curl?: boolean
   slide?: boolean
   sparkle?: boolean
 }
 
 export const frameMs = 125
+
+// Keep the paws tucked in, even during a food celebration or a yawn.
+export function recline(move: Motion = {}): Motion {
+  const head = move.head ?? 9
+  return {
+    back: 17, head: Math.min(14, 12 + Math.floor((head - 9) / 2)),
+    face: move.face ?? 'open', look: move.look, sway: move.sway, sparkle: move.sparkle,
+  }
+}
+
 export const stretchFrames: Motion[] = [
   { back: 17, head: 14, reach: 0 },
   { back: 15, head: 14, reach: 1 },

@@ -962,6 +962,38 @@ test('Ufer und Neonstadt bleiben beim Laden erhalten, Spielzeug und Kopfbedeckun
   }
 })
 
+test('Der Pinguin behält sein Zubehör auf der Wolke auch nach dem Spielen an', async ({ page }) => {
+  const now = new Date('2026-01-01T12:00:00Z')
+  await page.clock.install({ time: now })
+  await page.clock.pauseAt(new Date(now.getTime() + 10_000))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.kind = 'penguin'
+  p.pet.name = 'Pico'
+  p.pet.transformation = { food: 'cloud', expiresAt: now.getTime() + 300_000 }
+  p.pet.life.owned = ['crown', 'visor', 'cape', 'shades']
+  p.pet.life.active = ['crown']
+  for (const c of catalog.slice(0, 5)) p.stats[c.id].interval = 1
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  await page.locator('#petMenu').press('Enter')
+  await page.locator('[data-section=gear]').press('Enter')
+  const scene = () => scenery(page, '#clearing canvas')
+  const idle = new Set([await scene()])
+  for (const item of ['cape', 'visor', 'scarf', 'shades']) {
+    await page.locator('#item-' + item).press('Enter')
+    await page.clock.runFor(2500)
+    await expect(page.locator('#actName')).toHaveText('Spielen')
+    const dressed = await scene()
+    expect(idle.has(dressed), item).toBe(false)
+    idle.add(dressed)
+    await page.locator('#clearing').press('Enter')
+    await page.clock.runFor(5000)
+    expect(await scene(), item).toBe(dressed)
+  }
+})
+
 test('Zauberlandschaften bewegen sich nur bei erlaubter Bewegung', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
   await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
@@ -1075,6 +1107,63 @@ test('Sternenspur, Flügel, Wolken und Wintertraum reagieren auf den Futterwechs
   await expect(pet.locator('.dreaming .pixel-winter')).toBeVisible()
   expect(await pet.locator('canvas').evaluate(c => c.getAnimations().length)).toBe(0)
   await expect(pet).toHaveAttribute('data-state', 'sleep')
+})
+
+test('Die Wolke trägt das wache Haustier im Liegen und sinkt beim Einschlafen wieder ab', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.kind = 'cat'
+  p.pet.name = 'Momo'
+  p.pet.inventory.cloud = 1
+  p.pet.life.owned = p.pet.life.active = ['basket']
+  p.stats.add.interval = 1
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  const pet = page.locator('#companion')
+  const position = async () => (await pet.boundingBox())!
+  const sprite = () => scenery(page, '#companion canvas')
+  await page.locator('#petMenu').press('Enter')
+  await page.locator('#feed-cloud').press('Enter')
+  await page.clock.fastForward(3100)
+  const awake = await sprite()
+  await page.clock.fastForward(12000)
+  const rest = await position()
+  const asleep = await sprite()
+  expect(asleep).not.toBe(awake)
+
+  await pet.press('Enter')
+  await page.clock.fastForward(900)
+  const rising = await position()
+  await page.clock.fastForward(2100)
+  const high = await position()
+  expect(rising.y).toBeLessThan(rest.y)
+  expect(high.y).toBeLessThan(rising.y)
+  expect(await sprite()).toBe(awake)
+  await page.clock.fastForward(5000)
+  expect((await position()).x).not.toBe(high.x)
+  expect(await sprite()).toBe(awake)
+  await expect(page.locator('.trick-props')).toBeHidden()
+  await page.clock.fastForward(6100)
+  const descending = await position()
+  await expect(pet).toHaveAttribute('data-state', 'settling')
+  expect(descending.y).toBeGreaterThan(high.y)
+  expect(descending.y).toBeLessThan(rest.y)
+  await page.clock.fastForward(1000)
+  await expect(pet).toHaveAttribute('data-state', 'sleep')
+  expect((await position()).y).toBe(rest.y)
+  expect(await sprite()).toBe(asleep)
+
+  await page.clock.fastForward(265000)
+  await pet.press('Enter')
+  await page.clock.fastForward(3000)
+  expect((await position()).y).toBeLessThan(rest.y)
+  await page.clock.fastForward(2000)
+  await expect(pet).toHaveAttribute('data-effect', '')
+  expect((await position()).y).toBe(rest.y)
+  expect(await sprite()).not.toBe(awake)
 })
 
 test('Alle Tiere können mit Flügeln und Schleife im Körbchen und auf dem Kissen schlafen', async ({ page }) => {

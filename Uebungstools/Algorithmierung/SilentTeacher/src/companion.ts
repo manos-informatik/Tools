@@ -1,6 +1,6 @@
 import { foods, transformations, type Animal, type Food } from './pet'
 import { drawPet, dreams, pixels, type Pose, type Sprite } from './pet-art'
-import { activities, celebration, frameMs, pastimes, performances, sequence, settleFrames, stretchFrames, type Motion } from './pet-motion'
+import { activities, celebration, frameMs, pastimes, performances, recline, sequence, settleFrames, stretchFrames, type Motion } from './pet-motion'
 import { tricks, type Look, type Trick } from './pet-items'
 import { drawTrick } from './pet-scene'
 import { el } from './view'
@@ -8,6 +8,7 @@ import { el } from './view'
 const awakeFor = 15_000
 const pick = <T>(options: readonly T[]) => options[Math.floor(Math.random() * options.length)]
 const settleAt = awakeFor - settleFrames.length * frameMs
+const ease = (fraction: number) => (1 - Math.cos(Math.PI * Math.min(1, fraction))) / 2
 // One small movement between long pauses. Each pair is [pose frame, duration in ms].
 const nap = [[0, 4600], [1, 200], [2, 320], [1, 200], [0, 4400]]
 const signs = {
@@ -30,6 +31,7 @@ export function companion(knownTricks: () => Trick[]) {
   let animal: Animal | null = null
   let name = ''
   let x = 0
+  let altitude = 0
   let direction = 1
   let animation = 0
   let timer: number | undefined
@@ -62,6 +64,7 @@ export function companion(knownTricks: () => Trick[]) {
 
   function appearance(next: Look) {
     look = next
+    if (next.effect !== 'cloud') land()
     button.dataset.effect = next.effect ?? ''
     if (next.effect !== 'star') stars.replaceChildren()
   }
@@ -102,7 +105,8 @@ export function companion(knownTricks: () => Trick[]) {
     let i = 0
     function showFrame() {
       if (i < moves.length && !reduced.matches) {
-        drawPet(canvas, kind, moves[i++], 0, look)
+        const move = moves[i++]
+        drawPet(canvas, kind, look.effect === 'cloud' ? recline(move) : move, 0, look)
         feelingTimer = window.setTimeout(showFrame, cheering ? frameMs : 350)
       } else {
         drawPet(canvas, kind, pose, step, look)
@@ -119,9 +123,28 @@ export function companion(knownTricks: () => Trick[]) {
     const limit = Math.max(0, trail.clientWidth - button.offsetWidth)
     x = Math.max(0, Math.min(x, limit))
     const left = Math.max(0, Math.min(x + offset, limit))
-    button.style.transform = `translateX(${Math.round(left)}px)`
+    button.style.transform = `translate(${Math.round(left)}px, ${-altitude}px)`
   }
   new ResizeObserver(() => place()).observe(trail)
+
+  function land() {
+    if (!altitude) return
+    altitude = 0
+    place()
+  }
+
+  // The cloud carries the whole button, so the pet stays clickable and keeps facing the same way.
+  function flight() {
+    const origin = x, lift = altitude
+    const space = Math.max(0, trail.clientWidth - button.offsetWidth)
+    const drift = Math.min(320, space * .4) * (origin < space / 2 ? 1 : -1)
+    return (elapsed: number) => {
+      const rise = lift + (12 - lift) * ease(elapsed / 1800)
+      altitude = rise * ease((awakeFor - elapsed) / (awakeFor - settleAt))
+      x = origin + drift * ease(elapsed / awakeFor)
+      place()
+    }
+  }
 
   function perform(trick: Trick, tick: number) {
     if (props.hidden) {
@@ -154,6 +177,7 @@ export function companion(knownTricks: () => Trick[]) {
   }
 
   function sleep() {
+    land()
     endTrick()
     clearSignal()
     stars.replaceChildren()
@@ -237,17 +261,18 @@ export function companion(knownTricks: () => Trick[]) {
     reaction.classList.remove('dreaming', 'left')
     reaction.innerHTML = meal || delight
     if (reduced.matches) {
-      draw('happy')
+      draw(look.effect === 'cloud' ? recline() : 'happy')
       reaction.innerHTML = delight
       if (food) feelingTimer = window.setTimeout(() => reaction.replaceChildren(), 3000)
       return
     }
 
     const start = performance.now()
+    const glide = look.effect === 'cloud' ? flight() : undefined
     const bites = food ? 6 : 0
-    const greeting = food ? celebration(kind, food) : waking ? stretchFrames : []
+    const greeting = food ? celebration(kind, food) : waking && !glide ? stretchFrames : []
     const walkAt = bites + greeting.length + (food ? 0 : 10)
-    const known = waking && !food ? knownTricks() : []
+    const known = waking && !food && !glide ? knownTricks() : []
     const trick = known.length && Math.random() < .5 ? pick(known) : undefined
     const moves = trick ? performances[trick] : activities[pick(pastimes[kind])].moves
     const playAt = 42 + Math.floor(Math.random() * 16)
@@ -257,8 +282,10 @@ export function companion(knownTricks: () => Trick[]) {
       const elapsed = now - start
       if (elapsed >= awakeFor) return sleep()
       const frame = Math.max(0, Math.floor(elapsed / frameMs))
+      const floating = look.effect === 'cloud'
+      if (floating) glide?.(elapsed)
       const playFrame = frame - playAt
-      const playing = playFrame >= 0 && playFrame < moves.length
+      const playing = !floating && playFrame >= 0 && playFrame < moves.length
       if (trick && !playing && lastFrame !== frame) endTrick()
       let pose: Pose = 'walk'
       if (elapsed >= settleAt) {
@@ -273,6 +300,9 @@ export function companion(knownTricks: () => Trick[]) {
       } else if (frame < walkAt) {
         if (meal && lastFrame < bites) reaction.innerHTML = delight
         pose = greeting[frame - bites] ?? 'happy'
+      } else if (floating) {
+        if (reaction.firstChild) reaction.replaceChildren()
+        pose = frame === 36 || frame === 82 ? { face: 'closed' } : {}
       } else if (playing) {
         if (reaction.firstChild) reaction.replaceChildren()
         pose = moves[playFrame]
@@ -293,6 +323,11 @@ export function companion(knownTricks: () => Trick[]) {
       if (lastFrame !== frame) {
         if (trick && playing) perform(trick, playFrame)
         else canvas.style.transform = `scaleX(${direction})`
+        if (floating) {
+          if (pose === 'eat') pose = { head: 12, face: 'lick' }
+          else if (!food && waking && frame < 4) pose = { head: 13 - frame, face: frame < 2 ? 'drowsy' : 'open' }
+          pose = recline(typeof pose === 'object' ? pose : undefined)
+        }
         draw(pose, trick && playing ? playFrame : frame)
         lastFrame = frame
       }

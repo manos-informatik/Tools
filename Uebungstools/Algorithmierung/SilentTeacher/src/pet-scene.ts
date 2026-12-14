@@ -1,6 +1,6 @@
 import type { Pet } from './pet'
 import { drawPet, paint, type Pose, type Sprite } from './pet-art'
-import { activities, frameMs, pastimes, performances, sequence, settleFrames, type Pastime } from './pet-motion'
+import { activities, frameMs, pastimes, performances, recline, sequence, settleFrames, type Pastime } from './pet-motion'
 import { items, tricks, type Item, type Trick } from './pet-items'
 
 type Action = Pastime | Trick | Item
@@ -242,13 +242,12 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     if (effect === 'star' && action && tick > 0) {
       for (let i = 0; i < 3; i++) show('spark', x + (flip ? 1 : -1) * (19 + i * 7), 36 - (tick + i * 4) % 9)
     }
-    if (effect === 'cloud' && typeof pose === 'object' && !pose.rise && !napAction(action)) {
-      pose = { ...pose, rise: Math.round(3 * arc) }
-    }
+    if (effect === 'cloud' && !action) pose = recline()
     drawPet(sprite, kind, pose, tick, { stage, effect, active: usingBed ? active : active.filter(k => !bedding.includes(k)) })
     const size = 30 + 2*stage
     g.save()
-    g.translate(Math.round(x), 46)
+    const lift = effect === 'cloud' && !napAction(action) ? 2 + Math.round(3 * arc) : 0
+    g.translate(Math.round(x), 46 - lift)
     if (flip) g.scale(-1,1)
     g.drawImage(sprite, -size/2, -size-2, size, size+2)
     g.restore()
@@ -259,7 +258,9 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     window.clearTimeout(timer)
     label.textContent = 'Spielen'
     draw('idle', 0)
-    if (!reduced.matches && live()) timer = window.setTimeout(idlePlay, 9500 + Math.random()*5000)
+    if (!reduced.matches && live() && pet.transformation?.food !== 'cloud') {
+      timer = window.setTimeout(idlePlay, 9500 + Math.random()*5000)
+    }
   }
   function play(action: Action) {
     window.clearTimeout(timer)

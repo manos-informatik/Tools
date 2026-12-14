@@ -42,7 +42,7 @@ Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfütter
 | Zauberfutter | Münzen | XP | Verwandlung | Hintergrund der Aufgabe |
 | --- | ---: | ---: | --- | --- |
 | Regenbogenfrucht | 30 | +3 | Dein Tier schillert in Regenbogenfarben. | Wogendes Polarlicht und farbige Reflexe im See |
-| Wolkenkeks | 40 | +4 | Dein Tier schwebt und schläft auf einer kleinen Wolke. | Langsam ziehende Wolken und Nebel über dem Wasser |
+| Wolkenkeks | 40 | +4 | Dein Haustier bleibt auf der Wolke liegen. Beim Aufwachen steigt die Wolke auf, gleitet über das Ufer und sinkt zum Einschlafen wieder ab. Automatische Tricks pausieren. | Langsam ziehende Wolken und Nebel über dem Wasser |
 | Zauberbeere | 60 | +6 | Deinem Tier wachsen helle Zauberflügel. | Glühwürmchen schweben am Waldrand. |
 | Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Das Ufer ist schneebedeckt. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
 | Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und gelegentliche Sternschnuppen |
@@ -128,7 +128,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 62 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, das Einschlafen, 18 Beschäftigungen, alle elf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 66 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle elf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 
