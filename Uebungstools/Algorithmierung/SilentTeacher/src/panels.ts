@@ -1,6 +1,9 @@
 import { catalog, concept, groups } from './catalog'
+import { achievements } from './achievements'
+import { awardList, showcase } from './award-view'
 import { defaults, limits, type Policy } from './config'
 import { due, mastered, nextTopic, type Progress } from './learning'
+import { coinUnit } from './pet'
 import { download, deserialize } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 import type { Level, Task } from './model'
@@ -39,14 +42,15 @@ function summary(p: Progress) {
     <div><b>${due(p, Date.now()).length}</b>Fällig</div>
   </div>`
 }
-function topics(p: Progress, select = false, checked: string[] = []) {
-  const active = concept(p.current.id)
+function topics(p: Progress, activeId: string, select = false, checked: string[] = []) {
+  const active = concept(activeId)
   return groups
     .map((group, i) => {
       const rows = catalog.filter((c) => c.group === group)
       const learned = rows.filter((c) => p.stats[c.id].mastered).length
-      return `<details ${group === active.group ? 'open' : ''}>
-      <summary>${group}<small>${learned} / ${rows.length}</small></summary>
+      const current = group === active.group ? ' <span class="current-group">Aktuell</span>' : ''
+      return `<details>
+      <summary>${group}${current}<small>${learned} / ${rows.length}</small></summary>
       ${select ? `<button class="toggle" data-group="${i}">Gruppe umschalten</button>` : ''}
       ${rows
         .map((c) => {
@@ -82,7 +86,7 @@ function topics(p: Progress, select = false, checked: string[] = []) {
 export function saveFile(p: Progress, status: HTMLElement) {
   const name = download(p)
   status.textContent = `Download gestartet · ${name}
-Nimm die Datei mit und öffne sie am anderen Gerät über „Laden“.`
+Nimm die Datei mit und öffne sie am anderen Gerät über „Fortschritt laden“ unter der Aufgabe.`
 }
 
 export async function loadPanel(p: Progress, file: File, load: (state: Progress) => void) {
@@ -110,7 +114,8 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
       <div><b>${next.turns}</b>In der Datei bearbeitet</div>
     </div>
     ${older ? '<p class="caution">In der Datei sind weniger Aufgaben bearbeitet als auf diesem Gerät.</p>' : ''}
-    <p>Beim Laden ersetzt du den Lernstand auf diesem Gerät.</p>
+    <p>${next.pet.kind ? escape(next.pet.name) : 'Kein Haustier'} · ${next.pet.coins} ${coinUnit(next.pet.coins)}</p>
+    <p>Beim Laden ersetzt du deinen Lernstand samt Haustier und Vorräten auf diesem Gerät.</p>
     <div class="actions">
       <button id="cancel">Abbrechen</button>
       <button id="apply" class="primary">Lernstand übernehmen</button>
@@ -123,8 +128,9 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
   el('cancel').focus()
 }
 
-export function progressPanel(p: Progress, reset: () => void, navigate: (id: string | null) => void) {
+export function progressPanel(p: Progress, activeId: string, reset: () => void, navigate: (id: string | null) => void, save: () => void) {
   const next = nextTopic(p)
+  const all = achievements(p)
   panel(
     'Lernfortschritt',
     summary(p) +
@@ -135,13 +141,22 @@ export function progressPanel(p: Progress, reset: () => void, navigate: (id: str
       <button id="reset" class="danger">Zurücksetzen</button>
     </div>
     <div id="progressStatus" role="status"></div>
+    <details id="achievements">
+      <summary>Erfolge <small>${all.filter(a => a.earned).length} / ${all.length}</small>
+        <span class="showcase" id="progressAwards">${showcase(p)}</span>
+      </summary>
+      <p>${all.every(a => a.earned) ? 'Du hast alle Abschnitte geschafft!' : 'Sichere jedes Thema eines Abschnitts einmal, um sein Abzeichen zu erhalten.'}
+        Wähle aus, welche Abzeichen hier und bei deinem Tier zu sehen sind.</p>
+      <div id="awardList"></div>
+    </details>
     <p>Wähle ein Thema, um dort weiterzulernen.</p>
     <div class="topic-actions">
       ${next ? `<button class="secondary" data-id="${next.id}" id="skipTopic" title="Weiter zu ${next.title}">${icon('skip')} Thema überspringen</button>` : ''}
       ${p.skipped.length ? `<button class="secondary" id="resumeTopics">Übersprungene nachholen (${p.skipped.length})</button>` : ''}
     </div>
-    ${topics(p)}`,
+    ${topics(p, activeId)}`,
   )
+  awardList(p, el('awardList'), el('progressAwards'), save)
   for (const button of content.querySelectorAll<HTMLButtonElement>('button[data-id], #resumeTopics')) {
     button.onclick = () => {
       close()
@@ -152,7 +167,7 @@ export function progressPanel(p: Progress, reset: () => void, navigate: (id: str
   el('export').onclick = () => saveFile(p, status)
   el('import').onclick = () => el('file').click()
   el('reset').onclick = () => {
-    status.innerHTML = `<div class="notice">Lernstand und Einstellungen auf diesem Gerät zurücksetzen?
+    status.innerHTML = `<div class="notice">Lernstand, Haustier, Münzen, Vorräte und Einstellungen auf diesem Gerät zurücksetzen?
       <div class="actions"><button id="cancel">Abbrechen</button><button class="secondary" id="apply">Zurücksetzen</button></div></div>`
     el('cancel').onclick = () => {
       status.replaceChildren()
@@ -169,6 +184,7 @@ export function progressPanel(p: Progress, reset: () => void, navigate: (id: str
 export type Practice = { ids: string[]; level: Level }
 export function teacherPanel(
   p: Progress,
+  activeId: string,
   t: Task,
   practice: Practice | undefined,
   activate: (s: Practice) => void,
@@ -182,7 +198,7 @@ export function teacherPanel(
   panel(
     'Lernmodus',
     `
-    <p>Freies Üben verändert den Lernstand nicht. Dieser Bereich ist frei zugänglich.</p>
+    <p>Pro Treffer gibt es je nach Schwierigkeit 1, 2 oder 3 Münzen. Dein Themenfortschritt bleibt gleich.</p>
     <details><summary>Aktuelle Musterlösung</summary><div class="example">${problem(t, true)}${steps(t)}</div></details>
     <details><summary>Lernkriterien</summary>
       <form id="criteria">
@@ -205,7 +221,7 @@ export function teacherPanel(
       <button id="begin" class="primary"></button>
     </div>
     <p>Mit dem Pfeil direkt üben oder mehrere Konzepte auswählen.</p>
-    ${topics(p, true, practice?.ids)}
+    ${topics(p, activeId, true, practice?.ids)}
   `,
   )
   el('criteria').onsubmit = (e) => {

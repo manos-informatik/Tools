@@ -1,6 +1,8 @@
 import { catalog, concept } from './catalog'
 import { check, display } from './check'
 import { landscape } from './landscape'
+import { musicButton } from './music'
+import { offerPrompt } from './task-prompt'
 import {
   advance,
   freshRound,
@@ -14,11 +16,16 @@ import {
   type Round,
 } from './learning'
 import { signature } from './model'
+import { coinUnit, rewardPractice } from './pet'
+import { petPanel } from './pet-panel'
+import { petProgress, stages, tricks } from './pet-items'
+import { achievements } from './achievements'
 import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practice } from './panels'
 import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 
-landscape(el<HTMLCanvasElement>('scene'))
+const setScenery = landscape(el<HTMLCanvasElement>('scene'))
+musicButton()
 for (const b of document.querySelectorAll<HTMLElement>('[data-icon]'))
   b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon!))
 const loaded = restore()
@@ -34,9 +41,11 @@ const feedback = el('feedback')
 const button = el<HTMLButtonElement>('submit')
 const exercise = el('exercise')
 el('warning').textContent = loaded.warning
+const friend = petPanel(() => p, persist, setScenery)
+const practiceMisses = new Map<string, number>()
 
 function persist() {
-  el('warning').textContent = save(p) ? '' : 'Automatisches Speichern nicht möglich. Nutze „Speichern“ für eine Datei.'
+  el('warning').textContent = save(p) ? '' : 'Automatisches Speichern nicht möglich. Nutze „Fortschritt speichern“ für eine Datei.'
 }
 function write(raw: string) {
   el('transferStatus').textContent = ''
@@ -64,7 +73,8 @@ binary.onkeydown = (e) => {
   }
 }
 input.oninput = () => write(input.value)
-function render(focus = true) {
+function render(focus = true, earned = 0) {
+  friend.sync(state().current.level === 2)
   const r = state().current,
     t = item(),
     checked = state().checked
@@ -94,10 +104,12 @@ function render(focus = true) {
   choose(state().draft)
   for (const opt of options) opt.disabled = checked
   button.innerHTML = checked ? 'Weiter' + icon('next') : 'Prüfen' + icon('enter')
+  el('promptActions').hidden = true
   feedback.replaceChildren()
   feedback.className = ''
   if (checked) {
     const ok = check(t, state().draft).correct
+    if (!ok) offerPrompt(t, c.title, state().draft)
     feedback.className = ok ? 'success' : 'error'
     const remaining = catalog.length - mastered(p).length
     let success = 'Richtig!'
@@ -105,6 +117,7 @@ function render(focus = true) {
     else if (!practice && remaining === p.skipped.length) {
       success = 'Richtig! Unter „Fortschritt“ kannst du übersprungene Themen nachholen.'
     }
+    if (earned && p.pet.kind && !p.pet.hidden) success += ` · +${earned} ${coinUnit(earned)}`
     feedback.innerHTML = ok
       ? icon('check') + success
       : `<div><span class="correction"><span class="sr-only">Deine Antwort </span><s>${escape(state().draft)}</s> → <span class="sr-only">Richtig ist </span><b>${escape(display(t.answer))}</b></span>${steps(t)}</div>`
@@ -139,11 +152,22 @@ function practiceNext() {
 
 el('form').onsubmit = (e) => {
   e.preventDefault()
+  const before = p.pet.coins
   if (state().checked) {
     if (practice) return practiceNext()
     advance(p)
   } else {
     const raw = state().draft
+    if (!input.hidden && raw === 'Lehrkraft') {
+      const testCoins = 1_000_000
+      p.pet.coins += testCoins
+      state().draft = ''
+      persist()
+      render()
+      feedback.className = 'success'
+      feedback.textContent = `Testguthaben · +${testCoins.toLocaleString('de-DE')} Münzen`
+      return
+    }
     const result = check(item(), raw)
     if (!result.valid) {
       feedback.className = 'error'
@@ -152,10 +176,45 @@ el('form').onsubmit = (e) => {
       else input.focus()
       return
     }
-    if (practice) practice.checked = true
-    else submit(p, raw)
+    const round = state().current
+    const stats = p.stats[round.id]
+    const misses = practice ? practiceMisses.get(round.id) ?? 0 : stats.misses
+    const wasMastered = stats.mastered
+    const securedBefore = stats.interval > 0
+    const gold = p.pet.life.gold
+    const previous = petProgress(p)
+    if (practice) {
+      practice.checked = true
+      practiceMisses.set(round.id, result.correct ? 0 : misses + 1)
+      if (result.correct) rewardPractice(p.pet, round.level)
+    } else submit(p, raw)
+    if (!practice || result.correct) persist()
+    render(true, p.pet.coins - before)
+    const award = !securedBefore && stats.interval > 0
+      ? achievements(p).find(a => a.earned && a.section === concept(round.id).group)
+      : undefined
+    if (award) feedback.append(' · Abzeichen für „' + award.section + '“')
+    if (!p.pet.kind || p.pet.hidden) return
+    if (!result.correct) {
+      friend.react(misses ? 'courage' : 'hard')
+      return
+    }
+    const now = petProgress(p)
+    const learned = now.known.find(key => !previous.known.includes(key))
+    const cheer = misses > 0 || (!practice && !wasMastered && stats.mastered)
+    const recovered = p.pet.life.gold > gold
+    friend.react(award ? 'award' : recovered ? 'gold' : learned ? 'trick' : cheer ? 'cheer' : 'good',
+      !award && now.hits % 3 === 0)
+    const news = [
+      now.xp > previous.xp && '+' + (now.xp - previous.xp) + ' XP',
+      recovered && 'Goldenes Herz',
+      now.stage > previous.stage && stages[now.stage].name,
+      learned && 'Neuer Trick · ' + tricks[learned].name,
+    ].filter(Boolean)
+    if (news.length) feedback.append(' · ' + news.join(' · '))
+    return
   }
-  if (!practice) persist()
+  persist()
   render()
 }
 el('hint').onclick = () => {
@@ -178,11 +237,11 @@ function replaceProgress(next = start()) {
   render()
 }
 el('progress').onclick = () =>
-  progressPanel(p, replaceProgress, (id) => {
+  progressPanel(p, state().current.id, replaceProgress, (id) => {
     if (id === null) resumeSkipped(p)
     else jumpTo(p, id)
     replaceProgress(p)
-  })
+  }, persist)
 el('saveFile').onclick = () => saveFile(p, el('transferStatus'))
 const picker = el<HTMLInputElement>('file')
 el('loadFile').onclick = () => picker.click()
@@ -197,9 +256,11 @@ picker.onchange = () => {
 el('teacher').onclick = () =>
   teacherPanel(
     p,
+    state().current.id,
     item(),
     practice,
     (settings) => {
+      practiceMisses.clear()
       const current = freshRound(settings.ids[0], settings.level, [signature(item())])
       practice = { ...settings, current, index: 0, checked: false, draft: '' }
       render()

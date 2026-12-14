@@ -1,6 +1,8 @@
 import { catalog, concept, course } from './catalog'
+import type { Award } from './achievements'
 import { check } from './check'
 import { defaults, day, type Policy } from './config'
+import { newPet, reward, rewardCorrect, type Pet } from './pet'
 import { Params, signature, type Level, type Task } from './model'
 
 export type Round = {
@@ -32,6 +34,8 @@ export type Stats = ReturnType<typeof blankStats>
 export type Progress = {
   version: 1
   policy: Policy
+  pet: Pet
+  displayed: Award[]
   stats: Record<string, Stats>
   current: Round
   draft: string
@@ -83,6 +87,8 @@ export function start(): Progress {
   return {
     version: 1,
     policy: { ...defaults },
+    pet: newPet(),
+    displayed: [],
     stats: Object.fromEntries(catalog.map((c) => [c.id, blankStats()])),
     current: freshRound(catalog[0].id, 0, []),
     draft: '',
@@ -149,6 +155,7 @@ export function submit(p: Progress, input: string, now = Date.now()) {
   const key = signature(item)
   s.recent = [key, ...s.recent.filter((k) => k !== key)].slice(0, 5)
   if (result.correct) {
+    rewardCorrect(p.pet, r.level)
     s.right++
     s.streak++
     s.misses = 0
@@ -159,6 +166,9 @@ export function submit(p: Progress, input: string, now = Date.now()) {
       ...s.evidence.filter((e) => e.key !== key),
     ].slice(0, 10)
     if (r.mode !== 'foundation' && (s.mastered || requirements(p.policy, item, s, r.id).ready)) {
+      // A missed review clears mastery but keeps the scheduling interval.
+      if (!s.interval) p.pet.coins += reward.topic
+      else if (!s.mastered) p.pet.life.gold++
       s.mastered = true
       schedule(p, s, now)
     }

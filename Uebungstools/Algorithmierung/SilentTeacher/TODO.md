@@ -30,3 +30,9 @@
 - [x] Direkt zu einer Kompetenz springen, ein Thema überspringen und ausgelassene Themen einzeln oder gemeinsam wieder aufnehmen.
 - [x] Eingaben beim Wechsel aufbewahren. Automatische Auswahl und Dateitransfer berücksichtigen übersprungene Themen. Ältere Dateien bleiben lesbar.
 - [x] Web- und Offline-Version neu gebaut. Zehn Logiktests und 16 Browsertests in Chromium und Firefox bestanden.
+
+## Freiwilliges Haustier
+
+- [x] Münzen für richtige Antworten, erstmals gesicherte Themen und freie Übungsrunden vergeben. Ältere Lernstände übernehmen.
+- [x] Sechs Pixeltiere, Streicheln, Futterladen und Einschlafen nach 15 Sekunden ohne Kontakt umsetzen.
+- [x] Tastatur, Touch, reduzierte Bewegung, Einkauf und Dateitransfer in Web- und Offline-Version geprüft. 13 Logiktests, 2.592 Java-Vergleiche und 20 Browsertests in Chromium und Firefox bestanden.

@@ -7,8 +7,57 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - Nach der Veröffentlichung [GitHub Pages](https://manos-informatik.github.io/Tools/Uebungstools/Algorithmierung/SilentTeacher/) oder die lokale `index.html` öffnen. Die erste Aufgabe erscheint direkt.
 - Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Wahrheitswerten mit den Pfeiltasten auswählen und mit Enter bestätigen. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
+- Nach einem Fehler wählst du **Hilfsprompt für KI-Hilfe kopieren**. Füge den Text in den Chat deiner KI-Hilfe ein und sende ihn ab. Er enthält das Thema, die Aufgabe mit dem vollständigen Java-Code und deine Eingabe. Falls das Kopieren blockiert ist, erscheint der markierte Text zum manuellen Kopieren. Mit **Als Bild exportieren** speicherst du die Aufgabe und deinen Versuch als PNG. Die Seite verschickt nichts.
+- Der Lautsprecher schaltet **Am stillen See** ein und aus. Das Instrumentalstück mit 62 Schlägen pro Minute läuft in einer Schleife. Der Browser erzeugt die Musik lokal. Beim Öffnen der Seite bleibt sie aus.
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
+- In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
+
+## Dein Haustier
+
+Über **Haustier wählen** am unteren Rand kannst du eine Katze, einen Hund, ein Kaninchen, einen Fuchs, einen Pinguin oder einen Drachen auswählen und dem Tier einen Namen geben. Die Auswahl ist freiwillig.
+
+- Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. Beim Streicheln schnurrt die Katze lautlos und knetet mit den Vorderpfoten. Der Hund wedelt und das Kaninchen hoppelt.
+- Dein Tier wird langsamer, gähnt und legt den Kopf ab. 15 Sekunden nach dem letzten Streicheln oder Füttern schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
+- Für eine richtige Antwort erhältst du auf der leichten Stufe 1 Münze, auf der mittleren 2 und auf der schweren 3. Für ein erstmals sicheres Thema gibt es 5 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 2 Münzen zusätzlich. Fehler kosten nichts.
+- Am Münzzähler steigt der gewonnene Betrag kurz in Grün auf. Beim Einkaufen siehst du jede Ausgabe in Orange. Wenn du den Laden schließt, zeigt der untere Zähler die Summe deiner Ausgaben. Bei reduzierter Bewegung erscheinen die Beträge ohne Animation.
+- Während du übst, reagiert dein schlafendes Tier mit kleinen Zeichen. Nach jedem dritten Treffer siehst du kurz seinen Lieblingstraum. Wenn du eine schwierige Aufgabe nach mehreren Versuchen löst, freut es sich besonders.
+
+Öffne **Haustier** und tippe in der Landschaft auf dein Tier. Jedes hat drei eigene Beschäftigungen. Die Katze spielt zum Beispiel mit Wolle, der Hund gräbt einen Knochen aus und der Pinguin jongliert mit Fischen.
+
+- **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
+- **Zubehör** enthält unter anderem Rennkappe, Gaming-Headset, Neonvisier, Schleife, Krone und Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
+- **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe in der Neonstadt auf den Rennwagen oder den Spielautomaten, um mit deinem Tier zu spielen. Auf dem Platz des Rennwagens kann auch der Spielball stehen, auf dem des Automaten die Waldhütte. Zubehör und Einrichtung kaufst du nur einmal.
+- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
+- **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
+
+Du musst dein Tier nie versorgen. Unter **Haustier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Erfahrungspunkte, Abzeichen und Tricks bleiben erhalten.
+
+## Erfahrung und Zauberfutter
+
+Für jedes erstmals gesicherte Thema bekommt dein Tier **10 Erfahrungspunkte (XP)**. Mit Zauberfutter sammelst du zusätzliche XP, sobald du eine Portion verfütterst. Dein Tier beginnt als Baby und steigt bei 50, 150, 300, 500 und 720 XP bis zur legendären Form auf. Tippe auf den Fortschrittsbalken bei **Haustier**, um alle Stufen und die Herkunft der XP zu sehen.
+
+Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfüttern. Die Verwandlung von Tier und Landschaft dauert **fünf Minuten**, ganz gleich, wie viele Aufgaben du löst. Neben **Haustier** siehst du die verbleibende Zeit in aufgerundeten Minuten. Die Zeit läuft auch in Pausen und nach dem Schließen der Seite weiter. Die XP bleiben dauerhaft erhalten.
+
+| Zauberfutter | Münzen | XP | Verwandlung | Hintergrund der Aufgabe |
+| --- | ---: | ---: | --- | --- |
+| Regenbogenfrucht | 30 | +3 | Dein Tier schillert in Regenbogenfarben. | Wogendes Polarlicht und farbige Reflexe im See |
+| Wolkenkeks | 40 | +4 | Dein Haustier bleibt auf der Wolke liegen. Beim Aufwachen steigt die Wolke auf, gleitet über das Ufer und sinkt zum Einschlafen wieder ab. Automatische Tricks pausieren. | Langsam ziehende Wolken und Nebel über dem Wasser |
+| Zauberbeere | 60 | +6 | Deinem Tier wachsen helle Zauberflügel. | Glühwürmchen schweben am Waldrand. |
+| Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Das Ufer ist schneebedeckt. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
+| Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und gelegentliche Sternschnuppen |
+
+Dein Tier läuft auf einem eigenen Uferstreifen vor dem See. Bei reduzierter Bewegung bleiben die Landschaften still.
+
+Mit **Wechseln** ersetzt du die aktuelle Verwandlung durch eine andere. Mit **Erneuern** behältst du sie. Beides kostet eine Portion, gibt XP und startet die fünf Minuten neu. Wenn du das Tier ausblendest, siehst du die normale Landschaft. Die Einrichtung im Zuhause bleibt unverändert.
+
+Beim Laden älterer Spielstände erhältst du für noch vorhandene Portionen des entfernten Futters einmalig den früheren Kaufpreis in Münzen zurück.
+
+## Abzeichen ausstellen
+
+Für jeden der neun Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
+
+Öffne **Fortschritt → Erfolge** oder **Haustier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle neun gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
 
 ## Themen wechseln und überspringen
 
@@ -21,12 +70,12 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 
 ## In der Schule anfangen und zu Hause weiterlernen
 
-1. Klicke unter der Aufgabe auf **Speichern**. Dein Browser lädt eine Datei mit dem Namen `Java-Lernstand-YYYY-MM-DD_HH-MM-SS.json` herunter. Datum und Uhrzeit helfen dir, den neuesten Stand zu finden.
+1. Klicke unter der Aufgabe auf **Fortschritt speichern**. Dein Browser lädt eine Datei mit dem Namen `Java-Lernstand-YYYY-MM-DD_HH-MM-SS.json` herunter. Datum und Uhrzeit helfen dir, den neuesten Stand zu finden.
 2. Nimm die Datei zum Beispiel auf einem USB-Stick mit. Öffne zu Hause die Anwendung online oder als Offline-Version.
-3. Klicke auf **Laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
+3. Klicke auf **Fortschritt laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten den regulären Lernstand mit Statistiken, Lernkriterien und Wiederholungen. Freies Üben im Lernmodus wird nicht gespeichert. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden.
+Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten und Münzen. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks.
 
 ## Offline weitergeben
 
@@ -53,6 +102,12 @@ npm run dev
 | `src/check.ts`, `src/storage.ts` | Eingabeprüfung und validierter lokaler Zustand |
 | `src/main.ts`, `src/panels.ts`, `src/view.ts` | Aufgabenablauf, Dialoge und Syntaxfarben |
 | `src/landscape.ts`, `src/style.css` | Pixelgrafik und responsives Layout |
+| `src/achievements.ts`, `src/award-view.ts` | Lernabschnitte, Abzeichen und Ausstellung |
+| `src/pet.ts`, `src/pet-items.ts` | Münzen, Vorräte, Ausstattung, Entwicklung und Tricks |
+| `src/pet-panel.ts`, `src/pet-store.ts`, `src/pet.css` | Haustierwahl, Kauf, Einrichtung und Erfolge |
+| `src/pet-art.ts`, `src/pet-sprites.ts`, `src/pet-motion.ts` | Pixelgrafiken und Bewegungsabläufe |
+| `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und interaktive Landschaft |
+| `src/music.ts`, `src/task-prompt.ts` | Musik mit Web Audio und Textprompt für die KI-Hilfe |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
 
@@ -73,9 +128,9 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 16 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 66 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle elf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
-Die Browserprüfungen liefen unter Linux. Edge und Windows wurden nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
+Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 
 ## Veröffentlichung
 

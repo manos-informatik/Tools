@@ -10,6 +10,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2322d3ee' d='M1 6h11v1h3v5h-3v2H3v-1H1z M4 1h2v3H4zm4 1h2v3H8z'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./pet.css" />
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
@@ -35,6 +36,7 @@
         <button id="teacher" title="Lernmodus" aria-label="Lernmodus" data-icon="cap">
           <span>Lernmodus</span>
         </button>
+        <button id="music" aria-label="Hintergrundmusik" aria-pressed="false"></button>
         <button id="fullscreen" title="Vollbild" aria-label="Vollbild" data-icon="expand"></button>
       </nav>
     </header>
@@ -72,6 +74,12 @@
               <button type="submit" class="primary" id="submit"></button>
             </div>
             <div id="feedback" aria-live="polite"></div>
+            <div id="promptActions" hidden>
+              <button type="button" id="copyPrompt" data-icon="copy">Hilfsprompt für KI-Hilfe kopieren</button>
+              <button type="button" id="saveImage" data-icon="down">Als Bild exportieren</button>
+              <textarea id="taskPrompt" aria-label="Hilfsprompt für KI-Hilfe" rows="8" readonly hidden></textarea>
+              <span id="promptStatus" role="status"></span>
+            </div>
           </form>
           <div class="card-foot">
             <button id="hint" data-icon="bulb">Beispiel anzeigen</button>
@@ -80,8 +88,8 @@
         </article>
         <div id="transfer">
           <div class="file-actions" role="group" aria-label="Lernstand mitnehmen">
-            <button id="saveFile" data-icon="down" title="Lernstand als Datei speichern">Speichern</button>
-            <button id="loadFile" data-icon="up" title="Lernstand aus einer Datei laden">Laden</button>
+            <button id="saveFile" data-icon="down" title="Fortschritt als Datei speichern">Fortschritt speichern</button>
+            <button id="loadFile" data-icon="up" title="Fortschritt aus einer Datei laden">Fortschritt laden</button>
           </div>
           <p id="transferStatus" role="status"></p>
         </div>
@@ -92,6 +100,21 @@
         <p id="warning" role="status"></p>
       </div>
     </main>
+    <section id="petBar" aria-label="Haustier">
+      <canvas id="shore" aria-hidden="true"></canvas>
+      <button id="petMenu" aria-haspopup="dialog">
+        <canvas id="kitten" width="32" height="26" aria-hidden="true"></canvas>
+        <span id="petLabel">Haustier wählen</span>
+        <span id="purse" class="coins" hidden></span>
+      </button>
+      <div id="trail" hidden>
+        <button id="companion">
+          <canvas width="32" height="34" aria-hidden="true"></canvas>
+          <span id="reaction" aria-hidden="true"></span>
+        </button>
+      </div>
+      <span class="sr-only" id="petStatus" role="status"></span>
+    </section>
     <footer class="footer"><p>&copy; 2026 Martin-Andersen-Nexö-Gymnasium Dresden</p></footer>
     <input type="file" id="file" accept=".json,application/json" hidden />
     <dialog id="modal" aria-labelledby="heading">

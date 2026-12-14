@@ -1,15 +1,112 @@
-// A deterministic pixel landscape. Nothing is fetched or animated in the background.
-export function landscape(canvas: HTMLCanvasElement) {
-  const g = canvas.getContext('2d')!
+import { durationMinutes, minute, type Pet } from './pet'
+
+// Keep the scenery and the decorative details on independent random sequences.
+function generator(seed: number) {
+  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+}
+
+// The near bank follows the pet's feet even if a long exercise scrolls past the lake.
+function shoreline(canvas: HTMLCanvasElement) {
+  let snowy = false
   const draw = () => {
+    if (!canvas.clientWidth) return
+    const w = canvas.width = Math.ceil(canvas.clientWidth / 2)
+    canvas.height = 18
+    const g = canvas.getContext('2d')!
+    const rand = generator(58)
+    const mark = (x: number, y: number, width: number, height: number, color: string) => {
+      g.fillStyle = color
+      g.fillRect(x, y, width, height)
+    }
+    mark(0, 6, w, 12, '#050f22')
+    if (snowy) {
+      // One continuous strip of snow, with a bright rim and a shaded edge.
+      for (let x = 0; x < w; x++) {
+        const top = Math.floor(4 + Math.sin(x / 14) + .6*Math.cos(x / 5))
+        const edge = Math.floor(11 + .7*Math.sin(x / 8) + rand())
+        mark(x, top, 1, edge - top, '#accde8')
+        mark(x, top, 1, 2, '#deeffc')
+        mark(x, edge, 1, 2, '#527da7')
+        mark(x, edge + 2, 1, 2, '#203e60')
+        if (rand() < .08) mark(x, 8, 2, 1, '#cde6f8')
+      }
+      return
+    }
+    mark(0, 7, w, 5, '#153149')
+    for (let x = 0; x < w; x++) {
+      const y = Math.floor(4 + Math.sin(x / 16) + rand() * 2)
+      mark(x, y, 1, 8 - y, '#15414a')
+      mark(x, y, 1, 1, '#296164')
+      if (rand() < .24) mark(x, y-2, 1, 3, '#235458')
+      if (rand() < .035) mark(x, y-2, 1, 1, '#c2b176')
+      if (rand() < .21) mark(x, 8 + Math.floor(rand()*3), 2, 1, '#335168')
+      mark(x, 11 + Math.floor(rand()*3), 1, 3, '#0b2036')
+    }
+  }
+  new ResizeObserver(draw).observe(canvas)
+  draw()
+  return (snow: boolean) => {
+    if (snow === snowy) return
+    snowy = snow
+    draw()
+  }
+}
+
+const santa = [
+  '.....wrrr........', '......rrrr.......', '......wwwww......', '......wpwkp......',
+  '...oo.wwwww......', '..oooo.rrww......', '.ooooorrwrrw.....', 'roooorrrkrr..rr..',
+  'rryyyyyyyyyyyr...', '.rrrrrrrrrrrr....', '..dddddddddd....y', '....y....y.....y.',
+  '.yyyyyyyyyyyyyy..',
+]
+const deer = [
+  '.......b.b..', '......bb.b..', '.......bbb..', '.......booor',
+  'w.....oo....', '.ooooooo....', '..bbbb......', '..b..b......', '.b....b.....',
+]
+function sleigh(g: CanvasRenderingContext2D, x: number, y: number) {
+  const colors: Record<string, string> = {
+    w: '#f1f8ff', r: '#ee5863', p: '#f8aa81', k: '#251f38', d: '#932847',
+    y: '#ffcf6d', o: '#c98858', b: '#78453a',
+  }
+  const paint = (rows: string[], dx: number, dy: number) => rows.forEach((row, j) =>
+    [...row].forEach((key, i) => {
+      if (key === '.') return
+      g.fillStyle = colors[key]
+      g.fillRect(Math.round(x)+dx+i, Math.round(y)+dy+j, 1, 1)
+    }))
+  g.fillStyle = '#e2c079aa'
+  g.fillRect(Math.round(x)+14, Math.round(y)+6, 24, 1)
+  paint(santa, 0, 0)
+  paint(deer, 19, 1)
+  paint(deer, 33, -1)
+}
+
+// Keep the expensive terrain in a still layer. Only the sky effects need a clock.
+export function landscape(canvas: HTMLCanvasElement) {
+  const setSnow = shoreline(document.querySelector<HTMLCanvasElement>('#shore')!)
+  const screen = canvas.getContext('2d')!
+  const still = document.createElement('canvas')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let timer: number | undefined
+  let active: Pet['transformation'] = null
+  const flightStart = 22, flightEnd = 40
+  const draw = () => {
+    clearTimeout(timer)
+    const effect = active?.food
+    // Derive the flight window from the saved portion so restoring it never replays the sleigh.
+    const start = active ? active.expiresAt - durationMinutes * minute : 0
     const width = canvas.clientWidth,
       height = canvas.clientHeight
     const scale = Math.max(2, Math.round(width / 540))
     const w = (canvas.width = Math.ceil(width / scale)),
       h = (canvas.height = Math.ceil(height / scale))
+    still.width = w
+    still.height = h
+    const background = still.getContext('2d')!
+    let g = background
+    const layers: ((time: number) => void)[] = []
     const lake = Math.floor(h * 0.815)
-    let seed = 341
-    const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+    const rand = generator(341)
+    const detail = generator(71)
     const int = (n: number) => Math.floor(rand() * n)
     function box(x: number, y: number, b: number, d: number, c: string | CanvasGradient) {
       g.fillStyle = c
@@ -27,6 +124,47 @@ export function landscape(canvas: HTMLCanvasElement) {
     )
     box(0, 0, w, h, sky)
     glow(w * 0.2, h * 0.55, w * 0.43, '#1461ac30')
+
+    // Narrow screens leave less sky above the exercise.
+    const high = width < 800 ? 0.135 : 0.23
+    if (effect === 'rainbow') {
+      const ribbon = document.createElement('canvas')
+      ribbon.width = w
+      ribbon.height = Math.ceil(h * .48)
+      g = ribbon.getContext('2d')!
+      for (let x = 0; x < w; x++) {
+        const t = x / w
+        const curve = Math.sin(t * 11) * .065 + Math.cos(t * 21) * .024
+        const y = h * (high + .06) + Math.min(h, w) * curve
+        const length = h * (.16 + .045 * Math.sin(t * 37) + .04 * detail())
+        const light = g.createLinearGradient(0, y - length, 0, y + length * .35)
+        light.addColorStop(0, '#9584ff00')
+        light.addColorStop(.4, '#9584ff20')
+        light.addColorStop(.58, '#60cfff57')
+        light.addColorStop(.72, '#5dffcb89')
+        light.addColorStop(.79, '#cafcae56')
+        light.addColorStop(.86, '#ff97bc37')
+        light.addColorStop(1, '#ff97bc00')
+        g.globalAlpha = .68 + .16 * Math.cos(t * 24) + .12 * detail()
+        box(x, y - length, 1, length * 1.36, light)
+      }
+      g = background
+      layers.push(time => {
+        for (let x = 0; x < w; x += 3) {
+          const wave = Math.sin(time*.23 + x*9/w) + .42*Math.cos(time*.36 - x*16/w)
+          screen.drawImage(ribbon, x, 0, 3, ribbon.height, x, wave*h*.025, 3, ribbon.height)
+        }
+      })
+    } else if (effect === 'magicBerry') {
+      glow(w * .14, h * high, w * .42, '#b96ad239')
+      glow(w * .87, h * .53, w * .36, '#b772ee45')
+    } else if (effect === 'ice') {
+      const frost = g.createLinearGradient(0, 0, 0, lake)
+      frost.addColorStop(0, '#27578824')
+      frost.addColorStop(.7, '#95ddf945')
+      frost.addColorStop(1, '#c2ebff28')
+      box(0, 0, w, lake, frost)
+    }
     for (let i = 0; i < (w * h) / 650; i++) {
       const x = int(w),
         y = int(lake * 0.87)
@@ -40,6 +178,41 @@ export function landscape(canvas: HTMLCanvasElement) {
       }
     }
     g.globalAlpha = 1
+    if (effect === 'star') {
+      layers.push(time => {
+        const t = (time % 34 - 7) / 2.4
+        if (t <= 0 || t >= 1) return
+        const x = w * (.12 + .29*t), y = h * (.09 + .115*t)
+        const light = Math.sin(Math.PI*t)
+        for (let i = 0; i < 21; i++) {
+          g.globalAlpha = light * (1-i/21)**2
+          box(x-i, y-i*.27, 1, 1, '#ffe498')
+        }
+        g.globalAlpha = light
+        glow(x, y, 7, '#ffd579aa')
+        box(x, y, 2, 2, '#fff9db')
+        g.globalAlpha = 1
+      })
+      const span = Math.min(w * .17, h * .31)
+      function constellation(x: number, y: number, points: number[][]) {
+        const stars = points.map(([u, v]) => [Math.round(x + u * span), Math.round(y + v * span)])
+        for (let i = 1; i < stars.length; i++) {
+          const [a, b] = stars[i - 1], [c, d] = stars[i]
+          const steps = Math.max(Math.abs(c - a), Math.abs(d - b))
+          for (let j = 0; j < steps; j++) box(a + (c-a)*j/steps, b + (d-b)*j/steps, 1, 1, '#ffdf9036')
+        }
+        stars.forEach(([a, b], i) => {
+          glow(a, b, i % 2 ? 5 : 10, '#ffc96955')
+          if (i % 2 === 0) {
+            box(a - 2, b, 5, 1, '#ffda89bb')
+            box(a, b - 2, 1, 5, '#ffda89bb')
+          }
+          box(a, b, 1, 1, '#fff6cf')
+        })
+      }
+      constellation(.045*w, high*h, [[0, .23], [.16, .04], [.38, 0], [.51, .12], [.63, .37], [.9, .28], [1, .02], [.51, .12]])
+      constellation(.82*w, h*.39, [[0, .2], [.24, .04], [.46, .22], [.62, -.08], [.92, -.16]])
+    }
     const mx = Math.floor(w * 0.835),
       my = Math.floor(h * 0.214)
     const radius = Math.max(8, Math.min(13, Math.floor(w * 0.029)))
@@ -51,6 +224,53 @@ export function landscape(canvas: HTMLCanvasElement) {
         if (d < radius && Math.hypot(x - radius * 0.42, y + radius * 0.33) > radius * 0.91)
           box(mx + x, my + y, 1, 1, d > radius - 1.6 ? '#88cce4' : '#dcfaff')
       }
+    if (effect === 'cloud') {
+      // Layer the moonlit edges above a darker, scalloped underside.
+      function cloud(x: number, y: number, size: number, opacity: number, flip = false) {
+        const sprite = document.createElement('canvas')
+        sprite.width = Math.ceil(size * 1.4)
+        sprite.height = Math.ceil(size * .55)
+        g = sprite.getContext('2d')!
+        g.translate(Math.round(size*.2 - x), Math.round(size*.36 - y))
+        const height = Math.min(h * .102, size * .26)
+        g.globalAlpha = opacity
+        for (let i = 0; i < size; i++) {
+          const t = flip ? 1 - i / size : i / size
+          const lobe = (mid: number, width: number) => Math.sqrt(Math.max(0, 1 - ((t-mid)/width)**2))
+          const depth = Math.max(.17*lobe(.09,.09), .52*lobe(.21,.105), .69*lobe(.34,.095),
+            lobe(.495,.14), .58*lobe(.68,.106), .34*lobe(.82,.09), .14*lobe(.91,.09))
+          const top = y - Math.round(depth * height)
+          const light = Math.max(1, Math.round(height * depth * (.14 + .09 * Math.cos(t * 36))))
+          const shade = Math.max(.25*lobe(.17,.13), .44*lobe(.33,.11), .33*lobe(.51,.13), .21*lobe(.71,.14))
+          const foot = Math.max(.075*lobe(.19,.13), .15*lobe(.39,.14), .11*lobe(.6,.11), .07*lobe(.76,.11))
+          const base = y - Math.round(shade * height)
+          box(x + i, top, 1, y - top + 1, '#7194c9')
+          box(x + i, top, 1, light, '#b8dafa')
+          box(x + i, top, 1, 1, '#defaff')
+          box(x + i, base, 1, y - base + 1 + Math.round(foot * height), '#46689f')
+        }
+        box(x - size*.04, y + 1, size*.27, 1, '#92b8e4')
+        box(x + size*.64, y + 1, size*.39, 1, '#92b8e4')
+        box(x + size*.29, y + height*.15 + 2, size*.48, 1, '#82afdb80')
+        g = background
+        const span = w + sprite.width
+        const left = x - size*.2, top = y - size*.36
+        layers.push(time => {
+          const offset = time * w * (.004 + opacity * .007) / 5
+          screen.drawImage(sprite, (left + offset + sprite.width) % span - sprite.width, top)
+        })
+      }
+      if (width < 800) {
+        cloud(-w*.03, h*.188, w*.54, .69)
+        cloud(w*.46, h*.164, w*.29, .42, true)
+      } else {
+        cloud(w*.15, h*.193, w*.12, .32, true)
+        cloud(-w*.035, h*.303, w*.295, .62)
+        cloud(w*.075, h*.385, w*.15, .34, true)
+        cloud(w*.71, h*.359, w*.31, .56, true)
+        cloud(w*.875, h*.434, w*.16, .37)
+      }
+    }
     for (let i = 0; i < 20; i++) {
       const x = int(w),
         y = h * (0.38 + rand() * 0.32)
@@ -100,6 +320,13 @@ export function landscape(canvas: HTMLCanvasElement) {
           for (let d = 0; d < length; d++)
             if (d < length * 0.45 || rand() > 0.35) box(x + Math.floor(d * 0.47), top + d, 1, 1, light)
         }
+        if (effect === 'ice') {
+          const cap = Math.floor((h * .61 - top) * (.39 + .06 * Math.sin(x*.45) + .09 * detail()))
+          if (cap > 0) {
+            box(x, top, 1, cap, side > 0 ? '#b5e3fcab' : '#81b5df8c')
+            box(x, top, 1, Math.max(1, cap * .22), '#d4f4ff99')
+          }
+        }
       }
     }
     ridge(
@@ -114,6 +341,12 @@ export function landscape(canvas: HTMLCanvasElement) {
     )
     ridge([0.63, 0.68, 0.72, 0.69, 0.76, 0.79, 0.78, 0.74, 0.72, 0.68, 0.62], '#123256', '', 6)
     ridge([0.69, 0.75, 0.76, 0.805, 0.82, 0.83, 0.797, 0.78, 0.73, 0.66], '#0c2543', '', 9)
+    if (effect === 'ice') {
+      layers.push(time => {
+        const flight = (time - flightStart) / (flightEnd - flightStart)
+        if (flight > 0 && flight < 1) sleigh(screen, (w+48)*flight-48, h*.145 + 3*Math.sin(time*.9))
+      })
+    }
     const water = g.createLinearGradient(0, lake, 0, h)
     water.addColorStop(0, '#2c7494')
     water.addColorStop(0.24, '#17436a')
@@ -123,6 +356,18 @@ export function landscape(canvas: HTMLCanvasElement) {
       const x = int(w),
         depth = rand() ** 1.8
       box(x, lake + depth * (h - lake), 1 + int(14), 1, rand() < 0.52 ? '#86e4fc30' : '#091d3460')
+    }
+    if (effect === 'cloud' || effect === 'ice') {
+      const mist = g.createLinearGradient(0, lake, 0, lake + h * .09)
+      mist.addColorStop(0, effect === 'ice' ? '#b4e8ff68' : '#cde4ff50')
+      mist.addColorStop(1, '#cde4ff00')
+      box(0, lake, w, h * .09, mist)
+    } else if (effect === 'rainbow' || effect === 'star') {
+      const reflections = effect === 'star' ? ['#ffda8050'] : ['#a283ff45', '#5dffcb3d', '#ff97bc30']
+      for (let j = 0; j < w/6; j++) {
+        box(w * (.25 + detail() * .5), lake + detail() * h * .12, 1 + detail() * 10, 1,
+          reflections[j % reflections.length])
+      }
     }
     for (const dir of [1, -1]) {
       const edge = dir === 1 ? 0 : w - 1
@@ -168,11 +413,58 @@ export function landscape(canvas: HTMLCanvasElement) {
       if (rand() < edge ** 5 * 0.42)
         pine(i, y + 2, Math.floor((0.12 + rand() * 0.28) * h * edge ** 3), '#050f22')
     }
+    if (effect === 'magicBerry') {
+      // Fireflies stay near the forest edges, away from the task card and cabin.
+      for (const edge of [0, 1]) {
+        for (let j = 0; j < Math.min(15, w / 20); j++) {
+          const x = Math.abs(edge - (.016 + detail() * .15)) * w
+          const y = (.57 + detail() * .28) * h
+          const pink = j % 3 === 0
+          const radius = 4 + detail() * 4
+          layers.push(time => {
+            const phase = time * (.35 + radius*.04) + j
+            const px = x + 5*Math.sin(phase), py = y + 3*Math.cos(.76*phase + x)
+            g.globalAlpha = .8 + .2*Math.sin(phase*1.6)
+            glow(px, py, radius, pink ? '#ff8fdf88' : '#bf89ff99')
+            box(px, py, 1, 1, pink ? '#ffe4f2' : '#f6edff')
+            g.globalAlpha = 1
+          })
+        }
+      }
+    }
     const fade = g.createLinearGradient(0, h * 0.895, 0, h)
     fade.addColorStop(0, '#050f2200')
     fade.addColorStop(1, '#050f22')
     box(0, h * 0.895, w, h, fade)
+    g = screen
+    function frame() {
+      const moving = !reduced.matches && !document.hidden && layers.length > 0
+      const time = moving ? Math.max(0, Date.now() - start) / 1000 : 0
+      screen.drawImage(still, 0, 0)
+      for (const layer of layers) layer(time)
+      if (moving) {
+        if (effect === 'ice') {
+          if (time >= flightEnd) return
+          if (time < flightStart) {
+            timer = window.setTimeout(frame, (flightStart - time) * 1000)
+            return
+          }
+        }
+        const wait = effect === 'star' && time % 34 < 7 ? 7000 - time % 34 * 1000
+          : effect === 'star' && time % 34 > 9.5 ? 41000 - time % 34 * 1000 : 65
+        timer = window.setTimeout(frame, wait)
+      }
+    }
+    frame()
   }
+  reduced.addEventListener('change', draw)
+  document.addEventListener('visibilitychange', draw)
   new ResizeObserver(draw).observe(canvas)
   draw()
+  return (next: Pet['transformation']) => {
+    if (active === next) return
+    active = next
+    setSnow(active?.food === 'ice')
+    draw()
+  }
 }

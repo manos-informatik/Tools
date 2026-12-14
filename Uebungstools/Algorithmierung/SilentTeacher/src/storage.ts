@@ -2,6 +2,9 @@ import { byId, catalog, concept } from './catalog'
 import { limits, storageKey, type Policy } from './config'
 import { materialize, start, type Progress, type Stats } from './learning'
 import { check } from './check'
+import { animals, durationMinutes, menu, minute, reward, roundSize } from './pet'
+import { items, petProgress, slot, unlocked, type Item } from './pet-items'
+import { achievements } from './achievements'
 
 function insist(ok: unknown): asserts ok {
   if (!ok) throw Error('Ungültiger Java-Lernstand')
@@ -52,7 +55,7 @@ function stats(s: Stats): Stats {
   }
 }
 
-export function deserialize(raw: string): Progress {
+export function deserialize(raw: string, now = Date.now()): Progress {
   insist(raw.length < 2_000_000)
   const data = JSON.parse(raw) as Progress
   insist(data.version === 1)
@@ -67,6 +70,79 @@ export function deserialize(raw: string): Progress {
     const s = stats(data.stats[c.id])
     p.stats[c.id] = s
     sum += s.right + s.wrong
+  }
+  if (data.displayed !== undefined) {
+    const earned = achievements(p).filter(a => a.earned).map(a => a.key)
+    insist(Array.isArray(data.displayed) && data.displayed.every(key => earned.includes(key)))
+    insist(new Set(data.displayed).size === data.displayed.length)
+    p.displayed = [...data.displayed]
+  }
+  if (data.pet === undefined) {
+    // Older files earn the same coins for work already completed.
+    for (const s of Object.values(p.stats)) {
+      p.pet.coins += s.right * reward.correct[0] + (s.interval ? reward.topic : 0)
+    }
+    number(p.pet.coins)
+  } else {
+    const { kind, name, hidden, coins, practiceHits, inventory } = data.pet
+    insist(kind === null || (typeof kind === 'string' && Object.hasOwn(animals, kind)))
+    const nickname = str(name, 20).trim()
+    insist(kind ? nickname.length > 0 : !nickname)
+    p.pet.kind = kind
+    p.pet.name = nickname
+    p.pet.hidden = flag(hidden)
+    // Only the current menu is copied into the new save, so this refund happens once.
+    const oldStock: Record<string, unknown> = inventory
+    let balance = number(coins)
+    for (const [food, price] of Object.entries({ apple: 5, carrot: 10, snack: 25, feast: 50 })) {
+      if (Object.hasOwn(oldStock, food)) balance += number(oldStock[food]) * price
+    }
+    p.pet.coins = number(balance)
+    p.pet.practiceHits = number(practiceHits, roundSize - 1)
+    const effect = data.pet.transformation
+    for (const food of menu) {
+      // These four foods did not exist in saves without a transformation field.
+      if (effect === undefined && food !== 'star' && inventory[food] === undefined) continue
+      p.pet.inventory[food] = number(inventory[food])
+    }
+    if (effect !== undefined && effect !== null) {
+      insist(kind && menu.includes(effect.food))
+      // Old saves counted ten answers. Keep the same fraction of the new five minutes.
+      let expiresAt: number
+      if ('left' in effect) {
+        const left = number(effect.left, 10)
+        insist(left > 0 && !Object.hasOwn(effect, 'expiresAt'))
+        expiresAt = now + durationMinutes * minute * left / 10
+      } else {
+        expiresAt = number(effect.expiresAt)
+        insist(expiresAt > 0)
+      }
+      if (expiresAt > now) {
+        p.pet.transformation = { food: effect.food, expiresAt: Math.min(expiresAt, now + durationMinutes * minute) }
+      }
+    }
+    // Older versions only saved the unfinished practice round.
+    p.pet.life.practice = p.pet.practiceHits
+    const life = data.pet.life
+    if (life !== undefined) {
+      const state = p.pet.life
+      if (life.foodXp !== undefined) state.foodXp = number(life.foodXp)
+      state.practice = number(life.practice)
+      insist(state.practice % roundSize === p.pet.practiceHits)
+      const { learned, hits } = petProgress(p)
+      number(hits)
+      state.gold = number(life.gold, sum)
+      const list = (keys: Item[]) => {
+        insist(Array.isArray(keys) && keys.every(k => typeof k === 'string' && Object.hasOwn(items, k)))
+        insist(new Set(keys).size === keys.length)
+        return [...keys]
+      }
+      state.owned = list(life.owned)
+      insist(state.owned.every(k => items[k].price > 0))
+      state.active = list(life.active)
+      insist(state.active.every(k => state.owned.includes(k) || unlocked(k, learned)))
+      insist(new Set(state.active.map(slot)).size === state.active.length)
+    }
   }
   p.turns = number(data.turns)
   insist(sum === p.turns)
@@ -105,7 +181,7 @@ export function restore() {
     if (raw) return { state: deserialize(raw), warning: '' }
     return { state: start(), warning: '' }
   } catch {
-    return { state: start(), warning: 'Lernstand nicht lesbar. Über „Laden“ kannst du deine Datei öffnen.' }
+    return { state: start(), warning: 'Lernstand nicht lesbar. Über „Fortschritt laden“ kannst du deine Datei öffnen.' }
   }
 }
 export function save(p: Progress) {

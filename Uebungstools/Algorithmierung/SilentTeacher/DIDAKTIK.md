@@ -71,6 +71,22 @@ Bei einer falschen regulären Wiederholung wird die Kompetenz wieder offen, die 
 
 ## Grenzen und Überprüfung
 
-Freies Üben rotiert in Katalogreihenfolge durch die ausgewählten Kompetenzen und verändert den normalen Lernstand nicht. Im Lernmodus kannst du die Lösung anzeigen und neue Aufgaben anfordern. Die Übersicht und die exportierten Daten sind für das Lernen gedacht. Sie sind lokal veränderbar und eignen sich nicht als manipulationssicherer Leistungsnachweis.
+Freies Üben rotiert in Katalogreihenfolge durch die ausgewählten Kompetenzen und lässt die Kompetenzstatistik und die aktuelle reguläre Aufgabe unverändert. Im Lernmodus kannst du die Lösung anzeigen und neue Aufgaben anfordern. Die Übersicht und die exportierten Daten sind für das Lernen gedacht. Sie sind lokal veränderbar und eignen sich nicht als manipulationssicherer Leistungsnachweis.
+
+Das freiwillige Haustier hat keinen Einfluss auf Aufgabenwahl oder Aufstieg im Kurs. Jeder Treffer bringt je nach Aufgabenstufe 1, 2 oder 3 Münzen, auch nach Fehlern. Für eine erstmals gesicherte Kompetenz kommen 5 Münzen hinzu. Ein späterer Fehler bei einer Wiederholung löscht das Wiederholungsintervall nicht. Daran erkennt die Anwendung, dass der Bonus bereits vergeben wurde. Im freien Üben gibt es nach jeweils fünf richtigen Antworten weitere 2 Münzen. Der Zähler bleibt bei Fehlern und Unterbrechungen erhalten. Wer im freien Üben auf der leichten Stufe bei null anfängt und alle Münzen spart, kann nach 22 Treffern eine Regenbogenfrucht oder nach 72 Treffern Sternenfutter kaufen.
+
+**Zauberfutter.** Die fünf Sorten haben fest zugeordnete Wirkungen. Jede Portion verwandelt das Tier für fünf Minuten und verändert die Landschaft hinter den Aufgaben. Wer in dieser Zeit mehr Aufgaben löst, kann den Effekt genauso lange sehen. Die Anzeige wechselt nur einmal pro Minute. Die Bewegungen bleiben im Hintergrund und entfallen bei reduzierter Bewegung. Die gewählte Einrichtung bleibt erhalten.
+
+**Lernhilfe.** Nach einer falschen Antwort erstellt die Seite einen Textprompt mit Thema, Aufgabe und eigenem Versuch. Der Megaprompt in fobizz legt fest, dass die Lernhilfe höchstens einen kurzen Hinweis gibt, eine Frage zum nächsten Schritt stellt und die Lösung offenlässt. Die Lernenden entscheiden selbst, ob und wo sie den Text einfügen.
+
+**Erfahrung.** Jedes erstmals gesicherte Thema bringt dem Haustier 10 XP. Beim Füttern kommen je nach Sorte 3 bis 10 XP hinzu. Diese Punkte bleiben nach dem Ende der Verwandlung erhalten. Die fünf Aufstiege vom Baby bis zur legendären Form sind bei 50, 150, 300, 500 und 720 XP möglich. So können Lernende alle Stufen allein durch den Kurs erreichen. Füttern beschleunigt das Wachstum des Haustiers.
+
+**Erfolge sichtbar machen.** Jeder der neun Themenbereiche hat ein festes Abzeichen. Es wird automatisch vergeben, sobald alle Kompetenzen dieses Bereichs mindestens einmal sicher waren. Die Reihenfolge spielt keine Rolle. Übersprungene Themen müssen nachgeholt werden. Auch ohne Haustier können Lernende unter „Fortschritt → Erfolge“ den Stand jedes Abschnitts sehen und selbst auswählen, welche Abzeichen sie ausstellen. Freies Üben und das Testguthaben verändern diese Ziele nicht.
+
+**Wiederholen.** Im Lernfortschritt zählt der aktuelle Stand. Bei den Abzeichen zählt, was schon einmal erreicht wurde. Ein späterer Fehler lässt die Kompetenz wieder offen, das Abzeichen bleibt erhalten. Für die erneute Sicherung gibt es ein goldenes Herz.
+
+**Lernziele.** Zwei besondere Kleidungsstücke und elf Tricks richten sich nach den Kompetenzen, die mindestens einmal sicher waren. Dafür zählt ein positives Wiederholungsintervall. So kann eine Kompetenz wieder zum Üben offen sein und der zugehörige Trick bleibt erhalten. Freies Üben, Überspringen, Zauberfutter und das Testguthaben schalten keine Kompetenzen frei. Die Themen spiegeln sich in den Bewegungen wider. Bei Schleifen wiederholt das Tier einen Sprung dreimal, bei Arrays sammelt es Sterne der Reihe nach ein.
+
+**Ruhe beim Arbeiten.** Große Spielszenen und gezielt abrufbare Tricks bleiben im Haustierfenster. Während der Aufgaben erscheinen kurze, lautlose Reaktionen. Sie verändern weder die Eingabe noch die Schlafenszeit. Das Tier lässt sich ausblenden und braucht auch nach einer längeren Pause keine Versorgung. Die Anwendung berücksichtigt die Systemeinstellung für reduzierte Bewegung.
 
 [Automatisierte Verläufe](tests/course.test.ts) prüfen durchgehend richtige und gelegentlich falsche Antworten, eine anhaltende Verwechslung, Raten und die Rückkehr nach 40 Tagen. Die Schwellen sind begründete Entwurfsentscheidungen. Die Wirksamkeit im Unterricht muss sich im Einsatz zeigen.
