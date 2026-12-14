@@ -1,6 +1,6 @@
 import { catalog } from './catalog'
 import type { Progress } from './learning'
-import type { Pet } from './pet'
+import type { MagicFood, Pet } from './pet'
 
 export const stages = [
   { at: 0, name: 'Baby' },
@@ -80,7 +80,7 @@ export function petProgress(p: Progress) {
   const known = trickKeys.filter(key => progress(key) === tricks[key].ids.length)
   return { learned, stage, hits, progress, known }
 }
-export type Look = { stage: number, active: Item[] }
+export type Look = { stage: number, active: Item[], effect?: MagicFood }
 
 export function useItem(pet: Pet, key: Item, learned: number) {
   const { active, owned } = pet.life

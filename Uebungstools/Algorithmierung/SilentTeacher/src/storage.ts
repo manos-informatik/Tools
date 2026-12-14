@@ -2,7 +2,7 @@ import { byId, catalog, concept } from './catalog'
 import { limits, storageKey, type Policy } from './config'
 import { materialize, start, type Progress, type Stats } from './learning'
 import { check } from './check'
-import { animals, menu, reward, roundSize } from './pet'
+import { animals, duration, isMagic, menu, reward, roundSize } from './pet'
 import { items, petProgress, slot, unlocked, type Item } from './pet-items'
 import { achievements } from './achievements'
 
@@ -93,7 +93,18 @@ export function deserialize(raw: string): Progress {
     p.pet.hidden = flag(hidden)
     p.pet.coins = number(coins)
     p.pet.practiceHits = number(practiceHits, roundSize - 1)
-    for (const food of menu) p.pet.inventory[food] = number(inventory[food])
+    const effect = data.pet.transformation
+    for (const food of menu) {
+      // These four foods did not exist in saves without a transformation field.
+      if (effect === undefined && isMagic(food) && food !== 'star' && inventory[food] === undefined) continue
+      p.pet.inventory[food] = number(inventory[food])
+    }
+    if (effect !== undefined && effect !== null) {
+      insist(kind && typeof effect.food === 'string' && isMagic(effect.food))
+      const left = number(effect.left, duration)
+      insist(left > 0)
+      p.pet.transformation = { food: effect.food, left }
+    }
     // Older versions only saved the unfinished practice round.
     p.pet.life.practice = p.pet.practiceHits
     const life = data.pet.life

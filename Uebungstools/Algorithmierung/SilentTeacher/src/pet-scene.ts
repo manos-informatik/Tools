@@ -6,6 +6,7 @@ import { items, tricks, type Item, type Trick } from './pet-items'
 type Action = Pastime | Trick | Item
 const width = 192, height = 54
 const bedding: Item[] = ['pillow', 'basket', 'quilt']
+const napAction = (action?: Action) => action === 'hut' || bedding.some(key => action === key)
 const targets: Partial<Record<Item, [number, number, number]>> = {
   hut: [32, 30, 16], lantern: [56, 38, 7], basket: [73, 40, 10], pillow: [73, 40, 10],
   quilt: [72, 43, 10], ball: [130, 42, 9], plant: [150, 38, 8], fire: [166, 39, 9],
@@ -189,7 +190,15 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
         break
     }
     if (kind === 'penguin' && typeof pose === 'object' && pose.paw) pose = { ...pose, clap: pose.paw === 1, sway: 2 }
-    drawPet(sprite, kind, pose, tick, { stage, active: usingBed ? active : active.filter(k => !bedding.includes(k)) })
+    const effect = pet.transformation?.food
+    if (effect === 'ice' && pose === 'sleep') show('winter', x - 12, 4)
+    if (effect === 'star' && action && tick > 0) {
+      for (let i = 0; i < 3; i++) show('spark', x + (flip ? 1 : -1) * (19 + i * 7), 36 - (tick + i * 4) % 9)
+    }
+    if (effect === 'cloud' && typeof pose === 'object' && !pose.rise && !napAction(action)) {
+      pose = { ...pose, rise: Math.round(3 * arc) }
+    }
+    drawPet(sprite, kind, pose, tick, { stage, effect, active: usingBed ? active : active.filter(k => !bedding.includes(k)) })
     const size = 30 + 2*stage
     g.save()
     g.translate(Math.round(x), 46)
@@ -212,7 +221,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     if (activity) label.textContent = activity.label
     if (trick) label.textContent = tricks[trick].name
     if (Object.hasOwn(items, action)) label.textContent = items[action as Item].name
-    const nap = ['pillow','basket','quilt','hut'].includes(action)
+    const nap = napAction(action)
     const moves = activity?.moves ?? (trick ? performances[trick]
       : nap ? [...sequence('tiptoe'), ...settleFrames, ...Array<Pose>(8).fill('sleep'),
           ...sequence('peek','tiptoe')]

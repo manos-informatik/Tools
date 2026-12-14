@@ -19,7 +19,7 @@ import {
   type Progress,
 } from '../src/learning'
 import { deserialize } from '../src/storage'
-import { buy, feed, menu, foods, rewardPractice } from '../src/pet'
+import { buy, feed, menu, foods, isMagic, rewardPractice } from '../src/pet'
 import { useItem, petProgress, stages, trickKeys, tricks } from '../src/pet-items'
 import { random } from './random'
 
@@ -289,8 +289,9 @@ test('Übungsbonus und alle Preise, Vorräte und Grenzen beim Füttern', () => {
     assert.equal(pet.practiceHits, i % 5)
   }
   assert.equal(p.turns, 0)
-  assert.deepEqual(menu.map((key) => foods[key].price), [5, 10, 25, 50, 100])
-  assert.deepEqual(menu.map((key) => foods[key].joy), [1, 2, 3, 4, 5])
+  assert.deepEqual(menu.map((key) => foods[key].price), [5, 10, 25, 50, 100, 30, 40, 60, 75])
+  assert.deepEqual(menu.map((key) => foods[key].joy), [1, 2, 3, 4, 5, 3, 4, 5, 5])
+  pet.coins += 30 + 40 + 60 + 75
   for (const key of menu) {
     assert.equal(feed(pet, key), false)
     assert.equal(buy(pet, key), true)
@@ -302,6 +303,57 @@ test('Übungsbonus und alle Preise, Vorräte und Grenzen beim Füttern', () => {
   assert.equal(pet.coins, 6)
   assert.equal(buy(pet, 'star'), false)
   assert.equal(pet.coins, 6)
+})
+
+test('Jede Verwandlung hält genau zehn gewertete Treffer in Kurs und Übung', () => {
+  for (const food of menu.filter(isMagic)) {
+    const p = start()
+    const { pet } = p
+    pet.kind = 'cat'
+    pet.name = 'Momo'
+    pet.inventory[food] = 1
+    assert.ok(feed(pet, food))
+    submit(p, '')
+    reply(p, false)
+    assert.deepEqual(pet.transformation, { food, left: 10 })
+    const answer = display(materialize(p.current).answer)
+    submit(p, answer)
+    submit(p, answer)
+    assert.equal(pet.transformation?.left, 9)
+    advance(p)
+    for (let i = 0; i < 8; i++) rewardPractice(pet)
+    assert.deepEqual(pet.transformation, { food, left: 1 })
+    pet.inventory.apple = 1
+    assert.ok(feed(pet, 'apple'))
+    assert.equal(pet.transformation?.left, 1)
+    const loaded = deserialize(JSON.stringify(p))
+    assert.deepEqual(loaded.pet.transformation, { food, left: 1 })
+    reply(loaded)
+    assert.equal(loaded.pet.transformation, null)
+  }
+})
+
+test('Zauberfutter wechselt nur bei erfolgreichem Füttern, alte Vorräte bleiben erhalten', () => {
+  const p = start()
+  const { pet } = p
+  pet.kind = 'fox'
+  pet.name = 'Flocke'
+  pet.inventory.star = 2
+  const old = JSON.parse(JSON.stringify(p))
+  delete old.pet.transformation
+  for (const key of ['rainbow', 'cloud', 'magicBerry', 'ice']) delete old.pet.inventory[key]
+  assert.deepEqual(deserialize(JSON.stringify(old)), p)
+  feed(pet, 'star')
+  rewardPractice(pet)
+  assert.equal(feed(pet, 'ice'), false)
+  assert.deepEqual(pet.transformation, { food: 'star', left: 9 })
+  pet.inventory.ice = 1
+  feed(pet, 'ice')
+  assert.deepEqual(pet.transformation, { food: 'ice', left: 10 })
+  for (const transformation of [
+    { food: 'apple', left: 1 }, { food: 'ice', left: 11 }, { food: 'cloud', left: 0 },
+    { food: 'star', left: 2.5 }, { food: 'constructor', left: 5 }, {},
+  ]) assert.throws(() => deserialize(JSON.stringify({ ...p, pet: { ...pet, transformation } })))
 })
 
 test('Entwicklung und Tricks folgen nur den erstmals gesicherten Kompetenzen', () => {

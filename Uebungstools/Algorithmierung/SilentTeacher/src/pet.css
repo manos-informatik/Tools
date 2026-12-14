@@ -55,11 +55,41 @@
 .pixel-coin {
   width: 18px;
 }
+#activeMagic {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  color: #e4d7ff;
+  font-size: .82rem;
+  padding: 4px 7px;
+  background: #342d58;
+  border-radius: 9px;
+}
+#activeMagic svg { width: 17px; }
 #trail {
+  position: relative;
   flex: 1;
   min-width: 0;
   /* Let the tallest reaction clear the save/load buttons, even for a grown pet. */
   padding-top: 26px;
+}
+.stardust {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.stardust span {
+  position: absolute;
+  width: 10px;
+  animation: stardust 1s ease-out both;
+}
+.stardust svg { display: block; width: 100%; }
+@keyframes stardust {
+  from { opacity: 0; transform: scale(.6); }
+  25% { opacity: .9; transform: translateY(-2px); }
+  to { opacity: 0; transform: translateY(-12px) scale(.5); }
 }
 #companion {
   width: min(var(--pet-size), 100%);
@@ -127,13 +157,13 @@
   border-radius: 12px;
   padding: 4px 6px;
   width: 32px;
-  bottom: 76%;
+  bottom: 93%;
 }
 .feeling .pixel-question {
   height: 13px;
 }
 [data-state="sleep"] #reaction {
-  bottom: 75%;
+  bottom: 92%;
   right: 7%;
   width: 44%;
   justify-content: center;
@@ -191,6 +221,28 @@
 #reaction .dream svg {
   width: 19px;
   max-height: 15px;
+}
+#companion[data-effect="ice"] .dream,
+#companion[data-effect="ice"][data-feeling="dream"] .feeling {
+  width: 44px;
+  height: 25px;
+  border-radius: 9px;
+  background: #563f92;
+  overflow: hidden;
+  padding: 1px;
+}
+#companion[data-effect="ice"] .dream svg,
+#companion[data-effect="ice"] .feeling .pixel-winter {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+#companion[data-effect="cloud"][data-state="sleep"]:not(.bedded) canvas {
+  animation: float-nap 10s ease-in-out infinite;
+}
+@keyframes float-nap {
+  0%, 45%, 85%, 100% { translate: 0 0; }
+  65% { translate: 0 -7px; }
 }
 .dreaming .snores {
   opacity: 0;
@@ -286,6 +338,49 @@
 .flavour svg {
   width: 12px;
 }
+.flavour small, #store .magic-hint {
+  display: block;
+  font-size: .8rem;
+  color: var(--ice);
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 5px 0 0;
+}
+#store .magic-hint { margin-bottom: 12px; }
+.magic-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #e0d5ff;
+  font-weight: 700;
+  margin: 17px 0 5px;
+  scroll-margin-top: 8px;
+}
+.shop-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#toMagic {
+  flex: none;
+  padding: 0 4px;
+  color: #e0d5ff;
+  font-size: .82rem;
+  gap: 5px;
+}
+.magic-heading svg, #toMagic svg { width: 16px; }
+.magic-heading span {
+  font-size: .78rem;
+  margin-left: auto;
+  color: #c4eaff;
+  font-weight: 500;
+}
+.food.enchanted {
+  box-shadow: inset 0 0 0 1px #b19cf0;
+  background: #2a2a50;
+}
 .food button {
   font-size: 0.88rem;
   gap: 5px;
@@ -373,6 +468,33 @@
   .food > svg {
     display: none;
   }
+}
+@media (max-width: 450px) {
+  #petMenu:has(#activeMagic:not([hidden])) {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px 7px;
+    padding-block: 4px;
+  }
+  #petMenu:has(#activeMagic:not([hidden])) #purse {
+    grid-area: 2 / 1;
+    padding-left: 0;
+    border: 0;
+    font-size: .75rem;
+  }
+  #activeMagic { grid-area: 1 / 2 / span 2; }
+}
+@media (max-width: 540px) {
+  #toMagic { font-size: .75rem; }
+  .food:has(.flavour small) {
+    grid-template-columns: 32px 1fr 1.1fr;
+    padding: 10px;
+    gap: 8px;
+  }
+  .food:has(.flavour small) > svg { display: block; }
+  .food:has(.flavour small) .flavour { grid-column: span 2; }
+  .food:has(.flavour small) .secondary { display: flex; grid-column: span 2; }
+  .magic-heading span { font-size: .72rem; }
 }
 @media (max-height: 620px) {
   #modal:has(#adopt, #store) {

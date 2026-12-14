@@ -136,31 +136,43 @@ const meals = {
     apple: ['lick', 'wash'], carrot: ['knead', 'knead', 'wink'],
     snack: ['bow', 'hop', 'wave'], feast: ['lick', 'knead', 'wash', 'wink'],
     star: ['peek', 'leap', 'glow', 'wave'],
+    rainbow: ['wash', 'right', 'glow', 'knead'], cloud: ['bow', 'hover', 'knead'],
+    magicBerry: ['wave', 'flick', 'hover', 'lick'], ice: ['shake', 'left', 'leap', 'wink'],
   },
   dog: {
     apple: ['wag', 'lick'], carrot: ['bow', 'wag', 'nod'],
     snack: ['wave', 'hop', 'wag'], feast: ['shake', 'bow', 'leap', 'lick'],
     star: ['wag', 'hop', 'leap', 'glow'],
+    rainbow: ['right', 'wag', 'glow', 'shake'], cloud: ['nod', 'hover', 'wag'],
+    magicBerry: ['flick', 'hop', 'hover', 'wave'], ice: ['left', 'shake', 'bow', 'wag'],
   },
   rabbit: {
     apple: ['nod', 'flick'], carrot: ['hop', 'hop', 'lick'],
     snack: ['peek', 'left', 'right', 'flick'], feast: ['flick', 'bow', 'hop', 'wave'],
     star: ['left', 'hop', 'right', 'leap', 'glow'],
+    rainbow: ['flick', 'left', 'glow', 'hop'], cloud: ['peek', 'hover', 'hop'],
+    magicBerry: ['hop', 'hover', 'flick', 'wave'], ice: ['shake', 'nod', 'leap', 'flick'],
   },
   fox: {
     apple: ['shake', 'wink'], carrot: ['left', 'right', 'wag'],
     snack: ['bow', 'leap', 'wink'], feast: ['wash', 'left', 'right', 'bow'],
     star: ['shake', 'leap', 'wag', 'glow', 'wink'],
+    rainbow: ['right', 'left', 'glow', 'lick'], cloud: ['tiptoe', 'hover', 'wink'],
+    magicBerry: ['wag', 'hover', 'glow', 'flick'], ice: ['flick', 'shake', 'tiptoe', 'leap'],
   },
   penguin: {
     apple: ['nod', 'clap'], carrot: ['left', 'right', 'tiptoe'],
     snack: ['flick', 'hop', 'clap'], feast: ['clap', 'left', 'clap', 'right'],
     star: ['tiptoe', 'leap', 'glow', 'clap', 'clap'],
+    rainbow: ['right', 'clap', 'glow', 'left'], cloud: ['peek', 'hover', 'clap'],
+    magicBerry: ['clap', 'hover', 'flick', 'leap'], ice: ['shake', 'tiptoe', 'hop', 'clap'],
   },
   dragon: {
     apple: ['flick', 'peek'], carrot: ['nod', 'hop', 'flick'],
     snack: ['hover', 'wink'], feast: ['bow', 'flick', 'hover', 'nod'],
     star: ['peek', 'hover', 'glow', 'leap', 'glow'],
+    rainbow: ['shake', 'glow', 'left', 'right'], cloud: ['bow', 'hover', 'glow'],
+    magicBerry: ['right', 'flick', 'hover', 'hop'], ice: ['tiptoe', 'nod', 'shake', 'glow'],
   },
 } satisfies Record<Animal, Record<Food, Gesture[]>>
 

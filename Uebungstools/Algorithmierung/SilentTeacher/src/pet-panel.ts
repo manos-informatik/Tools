@@ -1,10 +1,10 @@
 import { companion } from './companion'
 import type { Progress } from './learning'
 import { close, panel } from './panels'
-import { animals, type Animal, type Pet } from './pet'
+import { animals, transformations, type Animal, type Pet } from './pet'
 import { petProgress } from './pet-items'
 import { balance, petStore } from './pet-store'
-import { drawPet } from './pet-art'
+import { drawPet, pixels } from './pet-art'
 import { el, escape, icon } from './view'
 
 const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
@@ -13,6 +13,9 @@ export function petPanel(progress: () => Progress, persist: () => void) {
   const friend = companion()
   const open = el('petMenu')
   const purse = el('purse')
+  const magic = document.createElement('span')
+  magic.id = 'activeMagic'
+  open.append(magic)
   const kitten = el<HTMLCanvasElement>('kitten')
   drawPet(kitten, 'cat', 'idle')
   let current: Pet | undefined
@@ -20,13 +23,20 @@ export function petPanel(progress: () => Progress, persist: () => void) {
   function sync(hard?: boolean) {
     const { pet } = progress()
     const { stage } = petProgress(progress())
+    const effect = pet.transformation
+    const look = { stage, active: pet.life.active, effect: effect?.food }
     const changed = pet !== current
     if (changed) {
       current = pet
       kitten.hidden = !!pet.kind || pet.hidden
       open.setAttribute('aria-haspopup', pet.hidden && pet.kind ? 'false' : 'dialog')
-      friend.show(pet.hidden ? null : pet.kind, pet.name, { stage, active: pet.life.active })
-    } else friend.update({ stage, active: pet.life.active })
+      friend.show(pet.hidden ? null : pet.kind, pet.name, look)
+    } else friend.update(look)
+    magic.hidden = !effect || pet.hidden
+    if (effect && !pet.hidden) {
+      magic.title = transformations[effect.food].name + ' · Noch ' + effect.left + (effect.left === 1 ? ' Aufgabe' : ' Aufgaben')
+      magic.innerHTML = pixels(effect.food) + effect.left + '<span class="sr-only"> · ' + magic.title + '</span>'
+    }
     if (hard !== undefined) friend.difficulty(hard)
     if (changed) el('petLabel').innerHTML = !pet.kind ? 'Haustier wählen'
       : icon('paw') + (pet.hidden ? 'Haustier zeigen' : 'Mein Tier')

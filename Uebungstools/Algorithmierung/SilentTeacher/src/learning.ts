@@ -2,7 +2,7 @@ import { catalog, concept, course } from './catalog'
 import type { Award } from './achievements'
 import { check } from './check'
 import { defaults, day, type Policy } from './config'
-import { newPet, reward, type Pet } from './pet'
+import { newPet, reward, rewardCorrect, type Pet } from './pet'
 import { Params, signature, type Level, type Task } from './model'
 
 export type Round = {
@@ -155,7 +155,7 @@ export function submit(p: Progress, input: string, now = Date.now()) {
   const key = signature(item)
   s.recent = [key, ...s.recent.filter((k) => k !== key)].slice(0, 5)
   if (result.correct) {
-    p.pet.coins += reward.correct
+    rewardCorrect(p.pet)
     s.right++
     s.streak++
     s.misses = 0

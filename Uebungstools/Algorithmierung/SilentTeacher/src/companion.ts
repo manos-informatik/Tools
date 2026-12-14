@@ -1,4 +1,4 @@
-import { foods, type Animal, type Food } from './pet'
+import { foods, isMagic, transformations, type Animal, type Food } from './pet'
 import { drawPet, dreams, pixels, type Pose, type Sprite } from './pet-art'
 import { activities, celebration, frameMs, pastimes, sequence, settleFrames, stretchFrames, type Motion } from './pet-motion'
 import type { Look } from './pet-items'
@@ -36,6 +36,28 @@ export function companion() {
   let pose: Pose = 'sleep'
   let step = 0
   let hard = false
+  const stars = document.createElement('span')
+  stars.className = 'stardust'
+  stars.setAttribute('aria-hidden', 'true')
+  trail.prepend(stars)
+
+  function leaveStar() {
+    const star = document.createElement('span')
+    star.innerHTML = pixels('spark')
+    star.style.left = Math.round(x + button.offsetWidth * (direction > 0 ? .12 : .88)) + 'px'
+    star.style.bottom = (step % 2 ? 9 : 15) + 'px'
+    stars.append(star)
+    star.onanimationend = () => star.remove()
+    // Keep the trail short even if animations are disabled by the browser.
+    if (stars.childElementCount > 3) stars.firstElementChild!.remove()
+  }
+
+  function appearance(next: Look) {
+    look = next
+    button.dataset.effect = next.effect ?? ''
+    button.classList.toggle('bedded', next.active.includes('basket') || next.active.includes('pillow'))
+    if (next.effect !== 'star') stars.replaceChildren()
+  }
 
   function draw(next: Pose, frame = 0) {
     pose = next
@@ -43,8 +65,14 @@ export function companion() {
     if (animal && !signal.firstChild) drawPet(canvas, animal, pose, step, look)
   }
   function update(next: Look) {
-    if (next.stage === look.stage && next.active === look.active) return
-    look = next
+    if (next.stage === look.stage && next.active === look.active && next.effect === look.effect) return
+    const changed = next.effect !== look.effect
+    appearance(next)
+    if (changed) {
+      clearSignal()
+      reaction.classList.remove('dreaming')
+      reaction.querySelector('.dream')?.replaceChildren()
+    }
     draw(pose, step)
   }
   function clearSignal() {
@@ -58,7 +86,7 @@ export function companion() {
     const kind = animal
     clearSignal()
     button.dataset.feeling = dream ? 'dream' : feeling
-    const symbol: Sprite = dream ? dreams[kind] : signs[feeling]
+    const symbol: Sprite = dream ? (look.effect === 'ice' ? 'winter' : dreams[kind]) : signs[feeling]
     signal.innerHTML = pixels(symbol)
     const cheering = ['cheer', 'gold', 'trick', 'award'].includes(feeling)
     const moves: Motion[] = cheering ? sequence('hop', 'glow')
@@ -88,6 +116,7 @@ export function companion() {
 
   function sleep() {
     clearSignal()
+    stars.replaceChildren()
     cancelAnimationFrame(animation)
     window.clearTimeout(timer)
     button.dataset.state = 'sleep'
@@ -118,8 +147,9 @@ export function companion() {
         step: sleepMove === 2 ? 1 : 0,
       })
       else draw('sleep', animate ? frame : 0)
-      const dream = animate && index === 0 && cycle % 4 === 1
-      if (dream) reaction.querySelector('.dream')!.innerHTML = pixels(hard ? 'question' : dreams[kind])
+      const winter = look.effect === 'ice'
+      const dream = index === 0 && (winter ? cycle % 2 === 0 : animate && cycle % 4 === 1)
+      if (dream) reaction.querySelector('.dream')!.innerHTML = pixels(winter ? 'winter' : hard ? 'question' : dreams[kind])
       reaction.classList.toggle('dreaming', dream)
       if (!animate) return
       const next = (index + 1) % nap.length
@@ -132,7 +162,7 @@ export function companion() {
   reduced.addEventListener('change', sleep)
 
   function show(kind: Animal | null, nickname: string, style: Look) {
-    look = style
+    appearance(style)
     animal = kind
     name = nickname
     trail.hidden = !animal
@@ -146,6 +176,7 @@ export function companion() {
 
   function interact(food?: Food) {
     if (!animal) return
+    stars.replaceChildren()
     clearSignal()
     const kind = animal
     cancelAnimationFrame(animation)
@@ -159,7 +190,7 @@ export function companion() {
     const meal = food ? pixels(food) : ''
     const message = food ? `${name} freut sich über das Futter. ${joy} von 5 Herzen.`
       : kind === 'cat' ? `${name} schnurrt.` : `${name} freut sich!`
-    el('petStatus').textContent = message
+    el('petStatus').textContent = message + (food && isMagic(food) ? ' ' + transformations[food].description + '.' : '')
     button.setAttribute('aria-label', name + ' ist wach. Erneut streicheln.')
     button.dataset.state = 'awake'
     reaction.classList.remove('dreaming', 'left')
@@ -208,6 +239,7 @@ export function companion() {
           x += direction * speed * pace * Math.min(now - previous, 80) / 1000
           if (x >= distance || x <= 0) direction *= -1
           place()
+          if (look.effect === 'star' && frame !== lastFrame && frame % 3 === 0) leaveStar()
         }
       }
       previous = now
