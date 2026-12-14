@@ -405,6 +405,9 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   }
   if (active.includes('scarf') && !tucked) stamp(1, 9, extras.scarf)
   if (active.includes('shades') && !tucked) stamp(0, 3, extras.shades, false)
+  if (active.includes('visor') && !tucked) stamp(0, 2, extras.visor, false)
+  if (active.includes('racer')) stamp(-2, -4, extras.racer)
+  if (active.includes('headset')) stamp(-2, -4, extras.headset, false)
   if (active.includes('bow')) stamp(4, -4, ['rr...rr','rpr.rpr','rppdppr','drdpdrd','d.....d'])
   if (active.includes('cap')) stamp(1, -5, extras.cap)
   if (active.includes('wizard')) stamp(2, -7, extras.wizard)

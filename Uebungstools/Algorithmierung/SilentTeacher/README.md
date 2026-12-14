@@ -7,6 +7,8 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - Nach der Veröffentlichung [GitHub Pages](https://manos-informatik.github.io/Tools/Uebungstools/Algorithmierung/SilentTeacher/) oder die lokale `index.html` öffnen. Die erste Aufgabe erscheint direkt.
 - Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Wahrheitswerten mit den Pfeiltasten auswählen und mit Enter bestätigen. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
+- Nach einem Fehler kannst du mit **Bild speichern** die Aufgabe als PNG herunterladen. Wenn der Browser die Zwischenablage unterstützt, kannst du auch **Bild kopieren** wählen und das Bild in eine Lernhilfe einfügen. Es enthält den vollständigen Aufgabentext, deine Eingabe und eine Bitte um einen Hinweis. Prüfe deine Eingabe vor dem Teilen. Die Seite verschickt das Bild nicht.
+- Der Lautsprecher schaltet **Am stillen See** ein und aus. Das Instrumentalstück mit 62 Schlägen pro Minute läuft in einer Schleife. Der Browser erzeugt die Musik lokal. Beim Öffnen der Seite bleibt sie aus.
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
@@ -17,15 +19,15 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 
 - Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. Beim Streicheln schnurrt die Katze lautlos und knetet mit den Vorderpfoten. Der Hund wedelt und das Kaninchen hoppelt.
 - Dein Tier wird langsamer, gähnt und legt den Kopf ab. 15 Sekunden nach dem letzten Streicheln oder Füttern schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
-- Jede richtige Antwort bringt 1 Münze. Für ein erstmals sicheres Thema gibt es 5 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 2 Münzen zusätzlich. Fehler kosten nichts.
+- Für eine richtige Antwort erhältst du auf der leichten Stufe 1 Münze, auf der mittleren 2 und auf der schweren 3. Für ein erstmals sicheres Thema gibt es 5 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 2 Münzen zusätzlich. Fehler kosten nichts.
 - Am Münzzähler steigt der gewonnene Betrag kurz in Grün auf. Beim Einkaufen siehst du jede Ausgabe in Orange. Wenn du den Laden schließt, zeigt der untere Zähler die Summe deiner Ausgaben. Bei reduzierter Bewegung erscheinen die Beträge ohne Animation.
 - Während du übst, reagiert dein schlafendes Tier mit kleinen Zeichen. Nach jedem dritten Treffer siehst du kurz seinen Lieblingstraum. Wenn du eine schwierige Aufgabe nach mehreren Versuchen löst, freut es sich besonders.
 
 Öffne **Haustier** und tippe in der Landschaft auf dein Tier. Jedes hat drei eigene Beschäftigungen. Die Katze spielt zum Beispiel mit Wolle, der Hund gräbt einen Knochen aus und der Pinguin jongliert mit Fischen.
 
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
-- **Zubehör** enthält unter anderem eine Schleife, eine Krone und einen Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
-- **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe auf den Ball, um zu spielen, oder auf das Körbchen, damit sich dein Tier hineinkuschelt. Zubehör und Einrichtung kaufst du nur einmal.
+- **Zubehör** enthält unter anderem Rennkappe, Gaming-Headset, Neonvisier, Schleife, Krone und Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
+- **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe in der Neonstadt auf den Rennwagen oder den Spielautomaten, um mit deinem Tier zu spielen. Auf dem Platz des Rennwagens kann auch der Spielball stehen, auf dem des Automaten die Waldhütte. Zubehör und Einrichtung kaufst du nur einmal.
 - **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks.
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
@@ -39,11 +41,13 @@ Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfütter
 
 | Zauberfutter | Münzen | XP | Verwandlung | Hintergrund der Aufgabe |
 | --- | ---: | ---: | --- | --- |
-| Regenbogenfrucht | 30 | +3 | Dein Tier schillert in Regenbogenfarben. | Polarlicht und farbige Reflexe im See |
-| Wolkenkeks | 40 | +4 | Dein Tier schwebt und schläft auf einer kleinen Wolke. | Silbrige Wolken und leichter Nebel über dem Wasser |
-| Zauberbeere | 60 | +6 | Deinem Tier wachsen helle Zauberflügel. | Violetter Himmel und Glühwürmchen am Waldrand |
-| Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Schneebedeckte Gipfel und einzelne Schneeflocken |
-| Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und Lichtreflexe im See |
+| Regenbogenfrucht | 30 | +3 | Dein Tier schillert in Regenbogenfarben. | Wogendes Polarlicht und farbige Reflexe im See |
+| Wolkenkeks | 40 | +4 | Dein Tier schwebt und schläft auf einer kleinen Wolke. | Langsam ziehende Wolken und Nebel über dem Wasser |
+| Zauberbeere | 60 | +6 | Deinem Tier wachsen helle Zauberflügel. | Glühwürmchen schweben am Waldrand. |
+| Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Schnee fällt. Gelegentlich fliegt der Weihnachtsmann vorbei. |
+| Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und gelegentliche Sternschnuppen |
+
+Dein Tier läuft auf einem eigenen Uferstreifen vor dem See. Bei reduzierter Bewegung bleiben die Landschaften still.
 
 Mit **Wechseln** ersetzt du die aktuelle Verwandlung durch eine andere. Mit **Erneuern** behältst du sie. Beides kostet eine Portion, gibt XP und startet die fünf Minuten neu. Wenn du das Tier ausblendest, siehst du die normale Landschaft. Die Einrichtung im Zuhause bleibt unverändert.
 
@@ -103,6 +107,7 @@ npm run dev
 | `src/pet-panel.ts`, `src/pet-store.ts`, `src/pet.css` | Haustierwahl, Kauf, Einrichtung und Erfolge |
 | `src/pet-art.ts`, `src/pet-sprites.ts`, `src/pet-motion.ts` | Pixelgrafiken und Bewegungsabläufe |
 | `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und interaktive Landschaft |
+| `src/music.ts`, `src/task-image.ts` | Musik mit Web Audio und lokaler PNG-Export |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
 
@@ -123,7 +128,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 50 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 58 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Bildexport, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

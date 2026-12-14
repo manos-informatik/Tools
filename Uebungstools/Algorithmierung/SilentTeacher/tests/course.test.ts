@@ -251,6 +251,17 @@ test('Am Kursende bleiben ausgelassene Themen nachholbar, alte Dateien lesbar', 
   assert.equal(p.skipped.length, 0)
 })
 
+test('Schwierigkeit bestimmt den Münzgewinn im Kurs und beim freien Üben', () => {
+  for (const level of [0, 1, 2] as const) {
+    const p = start()
+    p.current.level = level
+    reply(p)
+    assert.equal(p.pet.coins, level + 1)
+    for (let i = 0; i < 5; i++) rewardPractice(p.pet, level)
+    assert.equal(p.pet.coins, 6 * (level + 1) + 2)
+  }
+})
+
 test('Münzen nur einmal pro Treffer und erstmaliger Sicherung, auch nach Fehlern', () => {
   const p = start()
   submit(p, '')
@@ -261,18 +272,25 @@ test('Münzen nur einmal pro Treffer und erstmaliger Sicherung, auch nach Fehler
   submit(p, answer)
   assert.equal(p.pet.coins, 1)
   advance(p)
-  for (let i = 0; i < 10 && !p.stats.add.mastered; i++) reply(p)
+  let earned = 1
+  function secureAddition() {
+    for (let i = 0; i < 10 && !p.stats.add.mastered; i++) {
+      earned += 1 + p.current.level
+      reply(p)
+    }
+  }
+  secureAddition()
   assert.ok(p.stats.add.mastered)
-  assert.equal(p.pet.coins, p.stats.add.right + 5)
+  assert.equal(p.pet.coins, earned + 5)
   const { pet, ...legacy } = p
-  assert.deepEqual(deserialize(JSON.stringify(legacy)).pet, pet)
+  assert.deepEqual(deserialize(JSON.stringify(legacy)).pet, { ...pet, coins: p.stats.add.right + 5 })
   assert.equal(p.pet.life.gold, 0)
   jumpTo(p, 'add')
   reply(p, false)
   assert.ok(petProgress(p).known.includes('hello'))
-  for (let i = 0; i < 10 && !p.stats.add.mastered; i++) reply(p)
+  secureAddition()
   assert.ok(p.stats.add.mastered)
-  assert.equal(p.pet.coins, p.stats.add.right + 5)
+  assert.equal(p.pet.coins, earned + 5)
   assert.equal(p.pet.life.gold, 1)
   assert.deepEqual(deserialize(JSON.stringify(p)).pet, p.pet)
 })

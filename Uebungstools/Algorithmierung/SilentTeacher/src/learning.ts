@@ -155,7 +155,7 @@ export function submit(p: Progress, input: string, now = Date.now()) {
   const key = signature(item)
   s.recent = [key, ...s.recent.filter((k) => k !== key)].slice(0, 5)
   if (result.correct) {
-    rewardCorrect(p.pet)
+    rewardCorrect(p.pet, r.level)
     s.right++
     s.streak++
     s.misses = 0

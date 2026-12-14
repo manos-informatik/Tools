@@ -8,13 +8,14 @@ const width = 192, height = 54
 const bedding: Item[] = ['pillow', 'basket', 'quilt']
 const napAction = (action?: Action) => action === 'hut' || bedding.some(key => action === key)
 const targets: Partial<Record<Item, [number, number, number]>> = {
+  arcade: [34, 30, 14], car: [130, 42, 10],
   hut: [32, 30, 16], lantern: [56, 38, 7], basket: [73, 40, 10], pillow: [73, 40, 10],
   quilt: [72, 43, 10], ball: [130, 42, 9], plant: [150, 38, 8], fire: [166, 39, 9],
 }
 
 // Paint the still scenery once. The pet and its props move in front of this layer.
 function clearing(g: CanvasRenderingContext2D, active: Item[]) {
-  const dusk = active.includes('dusk'), snow = active.includes('snow')
+  const dusk = active.includes('dusk'), snow = active.includes('snow'), city = active.includes('city')
   let seed = 113
   const rand = (max: number) => Math.floor(((seed = seed * 16807 % 2147483647) / 2147483647) * max)
   const rect = (x: number, y: number, w: number, h: number, fill: string | CanvasGradient) => {
@@ -22,7 +23,7 @@ function clearing(g: CanvasRenderingContext2D, active: Item[]) {
     g.fillRect(x, y, w, h)
   }
   const sky = g.createLinearGradient(0, 0, 0, 38)
-  const colors = dusk ? ['#543969', '#d66972', '#ffbc6e']
+  const colors = city ? ['#120f36', '#62249a', '#ff69ab'] : dusk ? ['#543969', '#d66972', '#ffbc6e']
     : snow ? ['#18244d', '#2c6888', '#95e5f7'] : ['#111e48', '#344986', '#f69492']
   colors.forEach((c, i) => sky.addColorStop(i / 2, c))
   rect(0, 0, width, height, sky)
@@ -54,7 +55,18 @@ function clearing(g: CanvasRenderingContext2D, active: Item[]) {
     rect(x, edge, 1, 38-edge, dusk ? '#613258' : '#193359')
     if (rand(3) === 0) pine(x, edge + 1, 3 + rand(7), dusk ? '#613258' : '#193359')
   }
-  rect(0, 34, width, 8, dusk ? '#a85678' : '#346a97')
+  if (city) {
+    for (let x = 0; x < width; x += 10) {
+      const top = 10 + rand(16)
+      const light = ['#62e3ff', '#ff809b', '#a88eff'][rand(3)]
+      rect(x, top, 9, 34 - top, '#211747')
+      rect(x, top, 9, 1, light)
+      rect(x+7, top, 1, 34-top, '#413574')
+      for (let y = top+3; y < 33; y += 3)
+        for (let i = 1; i < 7; i += 3) if (rand(3)) rect(x+i, y, 2, 1, light)
+    }
+  }
+  rect(0, 34, width, 8, city ? '#51277a' : dusk ? '#a85678' : '#346a97')
   for (let i = 0; i < 74; i++) rect(rand(width), 34+rand(8), rand(8)+1, 1, '#ffffff28')
   for (let i = 0; i < 10; i++) rect(mx-6+rand(10), 34+rand(8), rand(6)+1, 1, '#fff3ba78')
   for (let i = 0; i < 28; i++) {
@@ -74,6 +86,7 @@ function clearing(g: CanvasRenderingContext2D, active: Item[]) {
     }
   }
   if (active.includes('hut')) paint(g, 'hut', 18, 14, 2)
+  if (active.includes('arcade')) paint(g, 'arcade', 21, 6, 2)
   if (active.includes('plant')) paint(g, 'plant', 143, 30)
   if (active.includes('lantern')) paint(g, 'lantern', 52, 32)
   if (active.includes('lights')) for (let x = 1; x < width; x += 16) paint(g, 'lights', x, 0)
@@ -110,6 +123,10 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       show('spark', 162 + tick % 3, 30 - tick % 6)
     }
     if (has('ball') && action !== 'ball' && action !== 'compare') show('ball', 125, 38)
+    if (has('car')) {
+      const drive = action === 'car' ? 45 * Math.sin(t*2*Math.PI) : 0
+      show('car', 121 + drive, 37 + (action === 'car' ? 6*arc : 0))
+    }
     const usingBed = bedding.some(key => action === key)
     if (!usingBed || !(pose === 'sleep' || (typeof pose === 'object' && pose.back === 17))) {
       if (has('basket')) show('basket', 64, 37)
@@ -117,6 +134,12 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       if (has('quilt')) show('quilt', 62, 41)
     }
     switch (action) {
+      case 'arcade':
+        to(63)
+        show('spark', 31 + 6*Math.sin(t*10), 18 + 4*Math.cos(t*10))
+        show('note', 49, 18 - 12*arc)
+        break
+      case 'car': x += 12*arc; flip = t > .5; break
       case 'basket': case 'quilt': case 'pillow': to(72); break
       case 'hut': to(38); break
       case 'lantern': to(73); break
@@ -225,6 +248,8 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     const moves = activity?.moves ?? (trick ? performances[trick]
       : nap ? [...sequence('tiptoe'), ...settleFrames, ...Array<Pose>(8).fill('sleep'),
           ...sequence('peek','tiptoe')]
+      : action === 'car' ? sequence('right','leap','left','hop','wink')
+      : action === 'arcade' ? sequence('tiptoe','knead','hop','glow')
       : action === 'ball' ? sequence('knead','hop','leap','wave')
       : action === 'fire' ? sequence('left','wash','nod','wink')
       : sequence('nod','peek','glow','wink'))

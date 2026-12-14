@@ -115,7 +115,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
     goods.innerHTML = menu.map(row).join('') + `
       <details>
       <summary>Wie verdiene ich Münzen?</summary>
-      <p>Jede richtige Antwort bringt ${reward.correct} ${coinUnit(reward.correct)}. Für ein erstmals sicheres Thema gibt es ${reward.topic} Münzen extra.</p>
+      <p>Leicht bringt ${reward.correct[0]} Münze, Mittel ${reward.correct[1]} und Schwer ${reward.correct[2]} Münzen. Für ein erstmals sicheres Thema gibt es ${reward.topic} Münzen extra.</p>
       <p>Im freien Üben gibt es nach ${roundSize} richtigen Antworten ${reward.practice} Münzen zusätzlich. Du hast ${pet.practiceHits} von ${roundSize} geschafft.</p>
       <p>Fehler kosten nichts. Dein Tier kann jederzeit ohne Futter schlafen.</p>
     </details>`

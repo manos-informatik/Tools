@@ -13,6 +13,36 @@ function medal(light: string, dark: string, glyph: string[]) {
 
 // Shared pixel art for the wardrobe, the clearing and the little dream bubbles.
 export const extras = {
+  racer: [
+    '......rryrr....', '....rrrwwrrr...', '...rrrwwrrrdr..', '...rkrwrrrrdd..',
+    '...dddddddddd..', 'rrrrrrrrrrrrr..', 'ddddd..........',
+  ],
+  visor: [
+    'kkkkkkkkkkkkkkk', 'mcccuucccuucccm', 'kvvucvvvvucvvvk', '.mmmmmmmmmmmmm.',
+  ],
+  headset: [
+    '.....ccccccccc.....', '...vvmmmmmmmmmvv...', '..vm...........mv..',
+    '.vm.............mv.', '.vm.............mv.', 'kvvk...........kvvk',
+    'kcck...........kcck', 'kcmk...........kmck', 'kcck...........kcck',
+    '.kk.............kk.', '...kk..............', '.....kkcc..........',
+  ],
+  car: [
+    'rrr...kkkkk......', '.d...kccuuck.....', '.d..rkcakcckr....',
+    'rrrrryyyyyrrrrrl.', 'rdkkkrrrrrrkkkrrr', 'dkauakddddkauakdd',
+    '.kaoakkkkkkaoak..', '..kkk......kkk...',
+  ],
+  arcade: [
+    '.vvvvvvvvvvv.', 'vmcccccccccvm','vmkkyyykykkvm','vmpppppppppvm',
+    '.mkkkkkkkkkm.', '.mkcckkkcckm.', '.mkkcckcckkm.', '.mkccccccckm.',
+    '.mkckccckckm.', '.mkkckkkckkm.', 'mmkkkkkkkkkmm', 'vvvrvvvvvyyvv',
+    'ccckccccccccc', '.mmmmmmmmmmm.', '.mvkkkaaakvm.', '.mvkkkkykkvm.',
+    '.mvkkkkkkkvm.', '.mvvvvvvvvvm.', '.kkkkkkkkkkk.',
+  ],
+  city: [
+    '.....c.......r..', '....vvv.....vvv.', '.r..vcv.....vcv.',
+    'vmv.vvv..cc.vvv.', 'vcv.vcv.vvvvvcv.', 'vmvvvmv.vppvvvvv',
+    'vcvpcmvvmvvvpcvv', 'vmvvmcvcmppvvvmv', 'mmmmmmmmmmmmmmmm',
+  ],
   medal: medal('c', 'm', ['..l..', '.lll.', 'lllll', '.lll.', '.l.l.']),
   numbers: medal('p', 'd', ['..w..', '..w..', 'wwwww', '..w..', '..w..']),
   variables: medal('c', 'm', ['w...w', '.w.w.', '..w..', '.w.w.', 'w...w']),

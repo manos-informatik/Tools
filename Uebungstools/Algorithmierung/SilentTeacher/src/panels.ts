@@ -198,7 +198,7 @@ export function teacherPanel(
   panel(
     'Lernmodus',
     `
-    <p>Im freien Üben verdienst du Münzen. Dein Themenfortschritt bleibt gleich.</p>
+    <p>Pro Treffer gibt es je nach Schwierigkeit 1, 2 oder 3 Münzen. Dein Themenfortschritt bleibt gleich.</p>
     <details><summary>Aktuelle Musterlösung</summary><div class="example">${problem(t, true)}${steps(t)}</div></details>
     <details><summary>Lernkriterien</summary>
       <form id="criteria">

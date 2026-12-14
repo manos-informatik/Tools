@@ -2,6 +2,9 @@ import type { Task } from './model'
 import { display } from './check'
 
 const paths: Record<string, string> = {
+  copy: 'M9 9h12v12H9zM15 6V3H3v12h3',
+  sound: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+  mute: 'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
   paw: 'M6 17c0-2 4-7 6-7s6 5 6 7c0 5-4 2-6 2s-6 3-6-2ZM3 8a1.6 2.4 -25 1 0 2 4 1.6 2.4 -25 1 0-2-4Zm18 0a1.6 2.4 25 1 0-2 4 1.6 2.4 25 1 0 2-4ZM9 3a1.6 2.4 0 1 0 0 4.8A1.6 2.4 0 1 0 9 3Zm6 0a1.6 2.4 0 1 0 0 4.8A1.6 2.4 0 1 0 15 3Z',
   chart: 'M4 20v-6m6 6V9m6 11V4m5 16H2',
   cap: 'M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7',

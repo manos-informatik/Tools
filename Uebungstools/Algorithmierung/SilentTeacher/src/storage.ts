@@ -80,7 +80,7 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   if (data.pet === undefined) {
     // Older files earn the same coins for work already completed.
     for (const s of Object.values(p.stats)) {
-      p.pet.coins += s.right * reward.correct + (s.interval ? reward.topic : 0)
+      p.pet.coins += s.right * reward.correct[0] + (s.interval ? reward.topic : 0)
     }
     number(p.pet.coins)
   } else {

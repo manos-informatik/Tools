@@ -1,6 +1,8 @@
 import { catalog, concept } from './catalog'
 import { check, display } from './check'
 import { landscape } from './landscape'
+import { musicButton } from './music'
+import { offerImage } from './task-image'
 import {
   advance,
   freshRound,
@@ -23,6 +25,7 @@ import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 
 const setScenery = landscape(el<HTMLCanvasElement>('scene'))
+musicButton()
 for (const b of document.querySelectorAll<HTMLElement>('[data-icon]'))
   b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon!))
 const loaded = restore()
@@ -101,10 +104,12 @@ function render(focus = true, earned = 0) {
   choose(state().draft)
   for (const opt of options) opt.disabled = checked
   button.innerHTML = checked ? 'Weiter' + icon('next') : 'Prüfen' + icon('enter')
+  el('imageActions').hidden = true
   feedback.replaceChildren()
   feedback.className = ''
   if (checked) {
     const ok = check(t, state().draft).correct
+    if (!ok) offerImage(t, c.title, state().draft)
     feedback.className = ok ? 'success' : 'error'
     const remaining = catalog.length - mastered(p).length
     let success = 'Richtig!'
@@ -181,7 +186,7 @@ el('form').onsubmit = (e) => {
     if (practice) {
       practice.checked = true
       practiceMisses.set(round.id, result.correct ? 0 : misses + 1)
-      if (result.correct) rewardPractice(p.pet)
+      if (result.correct) rewardPractice(p.pet, round.level)
     } else submit(p, raw)
     if (!practice || result.correct) persist()
     render(true, p.pet.coins - before)

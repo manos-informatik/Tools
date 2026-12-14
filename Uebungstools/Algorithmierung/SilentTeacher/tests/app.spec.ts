@@ -36,6 +36,49 @@ test.beforeEach(({ page }) => {
 })
 test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]))
 
+test('Musik startet nur auf Wunsch und lässt sich wieder ausschalten', async ({ page }) => {
+  await page.goto('./')
+  const music = page.locator('#music')
+  await expect(music).toHaveAttribute('aria-pressed', 'false')
+  await music.click()
+  await expect(music).toHaveAttribute('aria-pressed', 'true')
+  await music.click()
+  await expect(music).toHaveAttribute('aria-pressed', 'false')
+  await music.click()
+  await page.reload()
+  await expect(music).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('Nur eine falsch beantwortete Aufgabe bietet ein PNG für die Lernhilfe an', async ({ page }) => {
+  await page.goto('./')
+  const actions = page.locator('#imageActions')
+  await expect(actions).toBeHidden()
+  await page.locator('#answer').fill('abc')
+  await enter(page)
+  await expect(actions).toBeHidden()
+  await page.locator('#answer').fill('999')
+  await enter(page)
+  await page.reload()
+  await expect(actions).toBeVisible()
+  const before = await saved(page)
+  const pending = page.waitForEvent('download')
+  await page.locator('#saveImage').click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Java-Aufgabe.png')
+  const stream = await file.createReadStream()
+  const chunks = []
+  for await (const chunk of stream) chunks.push(chunk)
+  const bytes = Buffer.concat(chunks)
+  expect(bytes.toString('ascii', 1, 4)).toBe('PNG')
+  expect(bytes.readUInt32BE(16)).toBeGreaterThanOrEqual(1920)
+  expect(await saved(page)).toEqual(before)
+  await page.locator('#submit').click()
+  await expect(actions).toBeHidden()
+  await page.locator('#answer').fill(display(materialize((await saved(page)).current).answer))
+  await enter(page)
+  await expect(actions).toBeHidden()
+})
+
 test('Tastatur, Korrektur, Neuladen und Aufstieg', async ({ page }) => {
   await page.goto('./')
   const answer = page.locator('#answer')
@@ -243,7 +286,7 @@ test('Lernmodus, Auswahl, Lösungen, Kriterien und isolierte Übung', async ({ p
   await expect(page.locator('#answer')).toHaveValue('17')
   const after = await saved(page)
   const hits = Number(correct)
-  expect(after).toEqual({ ...normal, pet: { ...normal.pet, coins: hits, practiceHits: hits,
+  expect(after).toEqual({ ...normal, pet: { ...normal.pet, coins: 3 * hits, practiceHits: hits,
     life: { ...normal.pet.life, practice: hits } } })
 })
 test('Doppelklick ohne Netzwerk, Touch und kleine Bildschirme', async ({ browser, page }) => {
@@ -806,6 +849,59 @@ test('Futter-XP bleiben nach Aufstieg, Erneuern und Ablauf bei ausgeblendetem Ti
   await expect(page.locator('#goods')).toContainText('40 XP durch Lernen und 20 XP durch Zauberfutter')
 })
 
+test('Ufer und Neonstadt bleiben beim Laden erhalten, Spielzeug und Kopfbedeckung wechseln', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('#shore')).toBeHidden()
+  await page.locator('#answer').fill('Lehrkraft')
+  await enter(page)
+  await page.locator('#petMenu').click()
+  await page.locator('#adopt .primary').click()
+  await expect(page.locator('#shore')).toBeVisible()
+  const shore = await page.locator('#shore').boundingBox()
+  const pet = await page.locator('#companion').boundingBox()
+  expect(shore!.y).toBeLessThan(pet!.y + pet!.height)
+  expect(shore!.y + shore!.height).toBeGreaterThan(pet!.y + pet!.height)
+  await page.locator('#petMenu').click()
+  await page.locator('[data-section=gear]').click()
+  for (const id of ['racer','headset','visor']) await page.locator('#item-'+id).click()
+  await page.locator('[data-section=home]').click()
+  for (const id of ['ball','hut','car','arcade','city']) await page.locator('#item-'+id).click()
+  await page.reload()
+  expect((await saved(page)).pet.life.active).toEqual(['headset','visor','car','arcade','city'])
+  await page.locator('#petMenu').click()
+  const box = (await page.locator('#clearing canvas').boundingBox())!
+  for (const [x, name] of [[34, 'Spielautomat'], [130, 'Rennwagen']] as const) {
+    await page.locator('#clearing canvas').click({ position: {x: x*box.width/192, y: 39*box.height/54} })
+    await expect(page.locator('#actName')).toHaveText(name)
+  }
+})
+
+test('Zauberlandschaften bewegen sich nur bei erlaubter Bewegung', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.kind = 'cat'
+  p.pet.name = 'Momo'
+  for (const food of foodKeys) p.pet.inventory[food] = 1
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  for (const food of foodKeys) {
+    await page.locator('#petMenu').press('Enter')
+    await page.locator('#feed-'+food).press('Enter')
+    const first = await scenery(page)
+    await page.clock.fastForward(8000)
+    expect(await scenery(page), food).not.toBe(first)
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => scenery(page)).not.toBe(0)
+  await page.clock.fastForward(100)
+  const still = await scenery(page)
+  await page.clock.fastForward(8000)
+  expect(await scenery(page)).toBe(still)
+})
+
 test('Jedes Zauberfutter ändert die Aufgabenlandschaft und lässt die Hütte unverändert', async ({ page }) => {
   await page.goto('./')
   const p = await saved(page)
@@ -983,6 +1079,7 @@ test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page })
   await expect(pet).toHaveAccessibleName(/Keks <b> schläft/)
   const before = await saved(page)
   await page.locator('#teacher').click()
+  await page.locator('#level').selectOption('0')
   await page.locator('summary:has(.current-group)').click()
   await page.locator('.jump[data-id=add]').click()
   for (let i = 0; i < 72; i++) {

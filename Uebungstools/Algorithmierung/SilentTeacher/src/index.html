@@ -36,6 +36,7 @@
         <button id="teacher" title="Lernmodus" aria-label="Lernmodus" data-icon="cap">
           <span>Lernmodus</span>
         </button>
+        <button id="music" aria-label="Hintergrundmusik" aria-pressed="false"></button>
         <button id="fullscreen" title="Vollbild" aria-label="Vollbild" data-icon="expand"></button>
       </nav>
     </header>
@@ -73,6 +74,11 @@
               <button type="submit" class="primary" id="submit"></button>
             </div>
             <div id="feedback" aria-live="polite"></div>
+            <div id="imageActions" hidden>
+              <button type="button" id="copyImage" data-icon="copy">Bild kopieren</button>
+              <button type="button" id="saveImage" data-icon="down">Bild speichern</button>
+              <span id="imageStatus" role="status"></span>
+            </div>
           </form>
           <div class="card-foot">
             <button id="hint" data-icon="bulb">Beispiel anzeigen</button>
@@ -94,6 +100,7 @@
       </div>
     </main>
     <section id="petBar" aria-label="Haustier">
+      <canvas id="shore" aria-hidden="true"></canvas>
       <button id="petMenu" aria-haspopup="dialog">
         <canvas id="kitten" width="32" height="26" aria-hidden="true"></canvas>
         <span id="petLabel">Haustier wählen</span>

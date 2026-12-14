@@ -1,4 +1,5 @@
 import { newLife } from './pet-items'
+import type { Level } from './model'
 
 export const animals = {
   cat: 'Katze',
@@ -35,7 +36,7 @@ export const transformations = {
   star: { name: 'Sternenspur', description: 'Sternenspur und leuchtende Sternbilder' },
 } satisfies Record<Food, { name: string, description: string }>
 export const roundSize = 5
-export const reward = { correct: 1, topic: 5, practice: 2 }
+export const reward = { correct: [1, 2, 3], topic: 5, practice: 2 }
 
 export function coinUnit(count: number) {
   return count === 1 ? 'Münze' : 'Münzen'
@@ -55,13 +56,13 @@ export function newPet() {
 }
 export type Pet = ReturnType<typeof newPet>
 
-export function rewardCorrect(pet: Pet) {
-  pet.coins += reward.correct
+export function rewardCorrect(pet: Pet, level: Level) {
+  pet.coins += reward.correct[level]
 }
 
-export function rewardPractice(pet: Pet) {
+export function rewardPractice(pet: Pet, level: Level = 0) {
   pet.life.practice++
-  rewardCorrect(pet)
+  rewardCorrect(pet, level)
   if (++pet.practiceHits === roundSize) {
     pet.coins += reward.practice
     pet.practiceHits = 0
