@@ -19,7 +19,7 @@ import {
   type Progress,
 } from '../src/learning'
 import { deserialize } from '../src/storage'
-import { buy, feed, menu, foods, isMagic, rewardPractice } from '../src/pet'
+import { buy, feed, menu, foods, rewardPractice } from '../src/pet'
 import { useItem, petProgress, stages, trickKeys, tricks } from '../src/pet-items'
 import { random } from './random'
 
@@ -282,16 +282,16 @@ test('Übungsbonus und alle Preise, Vorräte und Grenzen beim Füttern', () => {
   const pet = p.pet
   pet.kind = 'fox'
   pet.name = 'Flocke'
-  assert.equal(buy(pet, 'apple'), false)
-  for (let i = 1; i <= 140; i++) {
+  assert.equal(buy(pet, 'rainbow'), false)
+  for (let i = 1; i <= 223; i++) {
     rewardPractice(pet)
     assert.equal(pet.coins, i + Math.floor(i / 5) * 2)
     assert.equal(pet.practiceHits, i % 5)
   }
   assert.equal(p.turns, 0)
-  assert.deepEqual(menu.map((key) => foods[key].price), [5, 10, 25, 50, 100, 30, 40, 60, 75])
-  assert.deepEqual(menu.map((key) => foods[key].joy), [1, 2, 3, 4, 5, 3, 4, 5, 5])
-  pet.coins += 30 + 40 + 60 + 75
+  assert.deepEqual(menu, ['rainbow', 'cloud', 'magicBerry', 'ice', 'star'])
+  assert.deepEqual(menu.map((key) => foods[key].price), [30, 40, 60, 75, 100])
+  assert.deepEqual(menu.map((key) => foods[key].joy), [3, 4, 5, 5, 5])
   for (const key of menu) {
     assert.equal(feed(pet, key), false)
     assert.equal(buy(pet, key), true)
@@ -306,7 +306,7 @@ test('Übungsbonus und alle Preise, Vorräte und Grenzen beim Füttern', () => {
 })
 
 test('Jede Verwandlung hält genau zehn gewertete Treffer in Kurs und Übung', () => {
-  for (const food of menu.filter(isMagic)) {
+  for (const food of menu) {
     const p = start()
     const { pet } = p
     pet.kind = 'cat'
@@ -323,14 +323,24 @@ test('Jede Verwandlung hält genau zehn gewertete Treffer in Kurs und Übung', (
     advance(p)
     for (let i = 0; i < 8; i++) rewardPractice(pet)
     assert.deepEqual(pet.transformation, { food, left: 1 })
-    pet.inventory.apple = 1
-    assert.ok(feed(pet, 'apple'))
-    assert.equal(pet.transformation?.left, 1)
     const loaded = deserialize(JSON.stringify(p))
     assert.deepEqual(loaded.pet.transformation, { food, left: 1 })
     reply(loaded)
     assert.equal(loaded.pet.transformation, null)
   }
+})
+
+test('Entferntes Futter wird einmal zum alten Preis gutgeschrieben', () => {
+  const p = start()
+  p.pet.kind = 'cat'
+  p.pet.name = 'Momo'
+  p.pet.coins = 7
+  p.pet.inventory.rainbow = 2
+  p.pet.transformation = { food: 'ice', left: 3 }
+  const inventory = { ...p.pet.inventory, apple: 3, carrot: 2, snack: 1, feast: 1 }
+  const restored = deserialize(JSON.stringify({ ...p, pet: { ...p.pet, inventory } }))
+  assert.deepEqual(restored, { ...p, pet: { ...p.pet, coins: 117 } })
+  assert.deepEqual(deserialize(JSON.stringify(restored)), restored)
 })
 
 test('Zauberfutter wechselt nur bei erfolgreichem Füttern, alte Vorräte bleiben erhalten', () => {
@@ -410,7 +420,7 @@ test('Frühere Lernstände behalten Kurserfolge, Vorräte und Ausstattung', () =
   const p = start()
   for (const c of catalog.filter(c => c.group === 'Arrays')) p.stats[c.id].interval = 1
   for (let i = 0; i < 12; i++) rewardPractice(p.pet)
-  p.pet.inventory.apple = 1
+  p.pet.inventory.rainbow = 1
   useItem(p.pet, 'ball', 0)
   const { displayed, ...old } = structuredClone(p)
   Object.assign(old.pet.life, { opened: 2, finds: { ruby: 1 } })
@@ -442,7 +452,8 @@ test('Ungültige Haustierdaten nicht übernehmen', () => {
   for (const invalid of [
     { kind: 'constructor', name: 'Test' }, { kind: 'cat', name: ' ' }, { name: 'a'.repeat(21) },
     { coins: -5 }, { coins: 5.2 }, { hidden: 'false' }, { practiceHits: 5 },
-    { inventory: { ...p.pet.inventory, apple: -1 } }, { inventory: {} },
+    { inventory: { ...p.pet.inventory, apple: -1 } }, { inventory: { ...p.pet.inventory, ice: -1 } },
+    { inventory: { ...p.pet.inventory, feast: Number.MAX_SAFE_INTEGER } }, { inventory: {} },
   ]) assert.throws(() => deserialize(JSON.stringify({ ...p, pet: { ...p.pet, ...invalid } })))
   for (const invalid of [
     { practice: 1 }, { gold: 1 },

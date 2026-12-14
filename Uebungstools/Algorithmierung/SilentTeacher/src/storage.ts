@@ -2,7 +2,7 @@ import { byId, catalog, concept } from './catalog'
 import { limits, storageKey, type Policy } from './config'
 import { materialize, start, type Progress, type Stats } from './learning'
 import { check } from './check'
-import { animals, duration, isMagic, menu, reward, roundSize } from './pet'
+import { animals, duration, menu, reward, roundSize } from './pet'
 import { items, petProgress, slot, unlocked, type Item } from './pet-items'
 import { achievements } from './achievements'
 
@@ -91,16 +91,22 @@ export function deserialize(raw: string): Progress {
     p.pet.kind = kind
     p.pet.name = nickname
     p.pet.hidden = flag(hidden)
-    p.pet.coins = number(coins)
+    // Only the current menu is copied into the new save, so this refund happens once.
+    const oldStock: Record<string, unknown> = inventory
+    let balance = number(coins)
+    for (const [food, price] of Object.entries({ apple: 5, carrot: 10, snack: 25, feast: 50 })) {
+      if (Object.hasOwn(oldStock, food)) balance += number(oldStock[food]) * price
+    }
+    p.pet.coins = number(balance)
     p.pet.practiceHits = number(practiceHits, roundSize - 1)
     const effect = data.pet.transformation
     for (const food of menu) {
       // These four foods did not exist in saves without a transformation field.
-      if (effect === undefined && isMagic(food) && food !== 'star' && inventory[food] === undefined) continue
+      if (effect === undefined && food !== 'star' && inventory[food] === undefined) continue
       p.pet.inventory[food] = number(inventory[food])
     }
     if (effect !== undefined && effect !== null) {
-      insist(kind && typeof effect.food === 'string' && isMagic(effect.food))
+      insist(kind && menu.includes(effect.food))
       const left = number(effect.left, duration)
       insist(left > 0)
       p.pet.transformation = { food: effect.food, left }

@@ -1,7 +1,7 @@
 import { companion } from './companion'
 import type { Progress } from './learning'
 import { close, panel } from './panels'
-import { animals, transformations, type Animal, type Pet } from './pet'
+import { animals, transformations, type Animal, type Food, type Pet } from './pet'
 import { petProgress } from './pet-items'
 import { balance, petStore } from './pet-store'
 import { drawPet, pixels } from './pet-art'
@@ -9,7 +9,7 @@ import { el, escape, icon } from './view'
 
 const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
 
-export function petPanel(progress: () => Progress, persist: () => void) {
+export function petPanel(progress: () => Progress, persist: () => void, setScenery: (food?: Food) => void) {
   const friend = companion()
   const open = el('petMenu')
   const purse = el('purse')
@@ -24,6 +24,7 @@ export function petPanel(progress: () => Progress, persist: () => void) {
     const { pet } = progress()
     const { stage } = petProgress(progress())
     const effect = pet.transformation
+    setScenery(pet.hidden ? undefined : effect?.food)
     const look = { stage, active: pet.life.active, effect: effect?.food }
     const changed = pet !== current
     if (changed) {

@@ -3,7 +3,7 @@ import { achievements } from './achievements'
 import { awardList, showcase } from './award-view'
 import type { Progress } from './learning'
 import { panel, close } from './panels'
-import { animals, buy, coinUnit, duration, feed, foods, isMagic, menu, reward, roundSize,
+import { animals, buy, coinUnit, duration, feed, foods, menu, reward, roundSize,
   transformations, type Food } from './pet'
 import { pixels, type Sprite } from './pet-art'
 import { itemKeys, items, petProgress, stages, trickKeys, tricks, unlocked, useItem, wearable,
@@ -14,7 +14,7 @@ import { el, escape, icon } from './view'
 const coin = pixels('coin')
 export const balance = (amount: number) => `${coin} ${amount}<span class="sr-only"> ${coinUnit(amount)}</span>`
 const pages = {
-  food: ['Futter', 'apple'], gear: ['Zubehör', 'crown'], home: ['Zuhause', 'hut'],
+  food: ['Zauberfutter', 'star'], gear: ['Zubehör', 'crown'], home: ['Zuhause', 'hut'],
   tricks: ['Tricks', 'spark'], awards: ['Erfolge', 'medal'],
 } as const
 type Section = keyof typeof pages
@@ -53,10 +53,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
         ${sections.map(id => `<button data-section="${id}">${pixels(pages[id][1])}<span>${pages[id][0]}</span></button>`).join('')}
       </div>
       <div id="shelf">
-        <div class="shop-info">
-          <p id="receipt" role="status"></p>
-          <button id="toMagic">${pixels('spark')} Zauberfutter</button>
-        </div>
+        <p id="receipt" role="status"></p>
         <div id="goods"></div>
         <div class="actions">
           <button id="editPet" class="secondary">Haustier ändern</button>
@@ -82,15 +79,15 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
   function foodShop() {
     const effect = pet.transformation
     receipt.textContent = effect
-      ? `${transformations[effect.food].name} · Noch ${effect.left} ${effect.left === 1 ? 'richtige Antwort' : 'richtige Antworten'}`
-      : 'Kaufe Futter oder füttere dein Tier aus dem Vorrat.'
+      ? `${transformations[effect.food].name} · Noch ${effect.left} ${effect.left === 1 ? 'richtige Antwort' : 'richtige Antworten'}. Wechseln ersetzt den Effekt.`
+      : `Jede Portion verändert dein Tier und die Landschaft für ${duration} richtige Antworten.`
     function row(key: Food) {
       const food = foods[key]
       return `<div class="food${effect?.food === key ? ' enchanted' : ''}" role="group" aria-label="${food.name}">
         ${pixels(key)}
         <div class="flavour">${food.name}
           <span aria-label="Freude ${food.joy} von 5" role="img">${pixels('heart').repeat(food.joy)}</span>
-          ${isMagic(key) ? `<small>${transformations[key].description}</small>` : ''}
+          <small>${transformations[key].description}</small>
         </div>
         <button class="secondary" id="buy-${key}" aria-label="${food.name} kaufen für ${food.price} Münzen">
           <span>Kaufen</span>${coin} ${food.price}
@@ -98,12 +95,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
         <button class="primary" id="feed-${key}"></button>
       </div>`
     }
-    goods.innerHTML = menu.filter(k => !isMagic(k)).map(row).join('') + `
-      <div class="magic-heading" id="magicHeading" tabindex="-1">${pixels('spark')} Zauberfutter <span>${duration} richtige Antworten</span></div>
-      <p class="magic-hint">${effect
-        ? 'Eine neue Verwandlung ersetzt die aktuelle. Normales Futter ändert sie nicht.'
-        : 'Jede Portion verwandelt dein Tier. Fehler und Pausen zählen nicht.'}</p>
-      ${menu.filter(isMagic).map(row).join('')}
+    goods.innerHTML = menu.map(row).join('') + `
       <details>
       <summary>Wie verdiene ich Münzen?</summary>
       <p>Jede richtige Antwort bringt ${reward.correct} ${coinUnit(reward.correct)}. Für ein erstmals sicheres Thema gibt es ${reward.topic} Münzen extra.</p>
@@ -115,17 +107,13 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
         el<HTMLButtonElement>('buy-' + key).disabled = pet.coins < foods[key].price
         const button = el<HTMLButtonElement>('feed-' + key)
         const count = pet.inventory[key]
-        const action = effect && isMagic(key) ? (key === effect.food ? 'Erneuern' : 'Wechseln') : 'Füttern'
+        const action = effect ? (key === effect.food ? 'Erneuern' : 'Wechseln') : 'Füttern'
         button.textContent = `${action} (${count})`
         button.disabled = !count
         button.setAttribute('aria-label', `${foods[key].name} ${action.toLowerCase()}, ${count} im Vorrat`)
       }
     }
     stock()
-    el('toMagic').onclick = () => {
-      el('magicHeading').scrollIntoView({ block: 'start' })
-      el('magicHeading').focus({ preventScroll: true })
-    }
     for (const key of menu) {
       el('buy-' + key).onclick = () => {
         if (!buy(pet, key)) return
@@ -216,7 +204,6 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food) => voi
   }
 
   function select(key: Section) {
-    el('toMagic').hidden = key !== 'food'
     for (const id of sections) tab(id).setAttribute('aria-pressed', String(id === key))
     if (key === 'food') foodShop()
     else if (key === 'tricks') showTricks()

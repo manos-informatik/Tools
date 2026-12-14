@@ -11,30 +11,22 @@ export const animals = {
 export type Animal = keyof typeof animals
 
 export const foods = {
-  apple: { name: 'Apfel', price: 5, joy: 1 },
-  carrot: { name: 'Karotte', price: 10, joy: 2 },
-  snack: { name: 'Lieblingssnack', price: 25, joy: 3 },
-  feast: { name: 'Festmahl', price: 50, joy: 4 },
-  star: { name: 'Sternenfutter', price: 100, joy: 5 },
   rainbow: { name: 'Regenbogenfrucht', price: 30, joy: 3 },
   cloud: { name: 'Wolkenkeks', price: 40, joy: 4 },
   magicBerry: { name: 'Zauberbeere', price: 60, joy: 5 },
   ice: { name: 'Schneekristall', price: 75, joy: 5 },
+  star: { name: 'Sternenfutter', price: 100, joy: 5 },
 }
 export type Food = keyof typeof foods
 export const menu = Object.keys(foods) as Food[]
 export const duration = 10
 export const transformations = {
-  star: { name: 'Sternenspur', description: 'Hinterlässt beim Laufen kleine Sterne' },
-  rainbow: { name: 'Regenbogen', description: 'Färbt dein Tier in Regenbogenfarben' },
-  cloud: { name: 'Schweben', description: 'Lässt dein Tier ab und zu schweben' },
-  magicBerry: { name: 'Zauberflügel', description: 'Verleiht deinem Tier kleine Flügel' },
-  ice: { name: 'Wintertraum', description: 'Lässt dein Tier von Schnee träumen' },
-} satisfies Partial<Record<Food, { name: string, description: string }>>
-export type MagicFood = keyof typeof transformations
-export function isMagic(food: Food): food is MagicFood {
-  return Object.hasOwn(transformations, food)
-}
+  rainbow: { name: 'Regenbogen', description: 'Regenbogenfarben und Polarlicht' },
+  cloud: { name: 'Schweben', description: 'Dein Tier schwebt unter silbrigen Wolken' },
+  magicBerry: { name: 'Zauberflügel', description: 'Kleine Flügel und Glühwürmchen im Wald' },
+  ice: { name: 'Wintertraum', description: 'Winterträume und verschneite Gipfel' },
+  star: { name: 'Sternenspur', description: 'Sternenspur und leuchtende Sternbilder' },
+} satisfies Record<Food, { name: string, description: string }>
 export const roundSize = 5
 export const reward = { correct: 1, topic: 5, practice: 2 }
 
@@ -51,7 +43,7 @@ export function newPet() {
     life: newLife(),
     practiceHits: 0,
     inventory: Object.fromEntries(menu.map(key => [key, 0])) as Record<Food, number>,
-    transformation: null as { food: MagicFood, left: number } | null,
+    transformation: null as { food: Food, left: number } | null,
   }
 }
 export type Pet = ReturnType<typeof newPet>
@@ -81,6 +73,6 @@ export function buy(pet: Pet, food: Food) {
 export function feed(pet: Pet, food: Food) {
   if (!pet.kind || !pet.inventory[food]) return false
   pet.inventory[food]--
-  if (isMagic(food)) pet.transformation = { food, left: duration }
+  pet.transformation = { food, left: duration }
   return true
 }

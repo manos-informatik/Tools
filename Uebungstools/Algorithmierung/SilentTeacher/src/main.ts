@@ -22,7 +22,7 @@ import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practi
 import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 
-landscape(el<HTMLCanvasElement>('scene'))
+const setScenery = landscape(el<HTMLCanvasElement>('scene'))
 for (const b of document.querySelectorAll<HTMLElement>('[data-icon]'))
   b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon!))
 const loaded = restore()
@@ -38,7 +38,7 @@ const feedback = el('feedback')
 const button = el<HTMLButtonElement>('submit')
 const exercise = el('exercise')
 el('warning').textContent = loaded.warning
-const friend = petPanel(() => p, persist)
+const friend = petPanel(() => p, persist, setScenery)
 const practiceMisses = new Map<string, number>()
 
 function persist() {

@@ -41,16 +41,6 @@ const icons = {
     '....byyobtttt.', '....byyyob....', '...byooyoob...', '..byyyoobbb...', '..byooobb.....',
     '.bybbobb......', '.byoobb.......', 'boobb.........', 'bbb...........',
   ],
-  snack: [
-    '..oooo...oooo..', '.owwwwo.owwwwo.', 'owuuwwwwwwwwwwb', 'owwwwwwwwwwwwob',
-    '.boooooooyooob.', 'bprrrrppprrrrpb', 'brrrrrrrrrrrrrb', '.bdddddddddddb.',
-    'oyyyyyyyyyyyyyo', 'oybyyyyyyybyyyo', '.ooooyyyyyoooo.', '..bbbooooobbb..',
-  ],
-  feast: [
-    '...........ww..', '..........wuuw.', '.....bb...wwwww', '...bbyybbww.ww.',
-    '..boyyyyob.....', '.boowooooob....', '.boyooobbob....', '.boooobooob..g.',
-    'ggbboooobb.ggtg', 'tggrbbbbggggtgt', 'uuuuuuuuuuuuuuu', '.aaaaaaaaaaaaa.', '...ccccccccc...',
-  ],
   star: [
     '..c....o....c..', '.......y.......', '......olo......', 'c.....yly.....c',
     '...ooyyllyoo...', '..oylllyyyyyy..', '...oyyyyyyyo...', '....oyyyyyy....',

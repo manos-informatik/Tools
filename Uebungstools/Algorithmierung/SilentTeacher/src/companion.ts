@@ -1,4 +1,4 @@
-import { foods, isMagic, transformations, type Animal, type Food } from './pet'
+import { foods, transformations, type Animal, type Food } from './pet'
 import { drawPet, dreams, pixels, type Pose, type Sprite } from './pet-art'
 import { activities, celebration, frameMs, pastimes, sequence, settleFrames, stretchFrames, type Motion } from './pet-motion'
 import type { Look } from './pet-items'
@@ -190,7 +190,7 @@ export function companion() {
     const meal = food ? pixels(food) : ''
     const message = food ? `${name} freut sich über das Futter. ${joy} von 5 Herzen.`
       : kind === 'cat' ? `${name} schnurrt.` : `${name} freut sich!`
-    el('petStatus').textContent = message + (food && isMagic(food) ? ' ' + transformations[food].description + '.' : '')
+    el('petStatus').textContent = message + (food ? ' ' + transformations[food].description + '.' : '')
     button.setAttribute('aria-label', name + ' ist wach. Erneut streicheln.')
     button.dataset.state = 'awake'
     reaction.classList.remove('dreaming', 'left')
