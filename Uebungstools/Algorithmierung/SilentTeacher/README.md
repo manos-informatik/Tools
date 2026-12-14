@@ -8,6 +8,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Wahrheitswerten mit den Pfeiltasten auswählen und mit Enter bestätigen. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
+- In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
 
 ## Dein Haustier

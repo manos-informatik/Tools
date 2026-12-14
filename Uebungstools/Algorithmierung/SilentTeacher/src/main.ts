@@ -232,7 +232,7 @@ function replaceProgress(next = start()) {
   render()
 }
 el('progress').onclick = () =>
-  progressPanel(p, replaceProgress, (id) => {
+  progressPanel(p, state().current.id, replaceProgress, (id) => {
     if (id === null) resumeSkipped(p)
     else jumpTo(p, id)
     replaceProgress(p)
@@ -251,6 +251,7 @@ picker.onchange = () => {
 el('teacher').onclick = () =>
   teacherPanel(
     p,
+    state().current.id,
     item(),
     practice,
     (settings) => {

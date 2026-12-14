@@ -599,6 +599,15 @@ summary small {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
+.current-group {
+  margin-left: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #143747;
+  color: #8beaff;
+  font-size: .75rem;
+  vertical-align: middle;
+}
 summary::marker,
 .active {
   color: var(--primary);

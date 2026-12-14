@@ -42,14 +42,15 @@ function summary(p: Progress) {
     <div><b>${due(p, Date.now()).length}</b>Fällig</div>
   </div>`
 }
-function topics(p: Progress, select = false, checked: string[] = []) {
-  const active = concept(p.current.id)
+function topics(p: Progress, activeId: string, select = false, checked: string[] = []) {
+  const active = concept(activeId)
   return groups
     .map((group, i) => {
       const rows = catalog.filter((c) => c.group === group)
       const learned = rows.filter((c) => p.stats[c.id].mastered).length
-      return `<details ${group === active.group ? 'open' : ''}>
-      <summary>${group}<small>${learned} / ${rows.length}</small></summary>
+      const current = group === active.group ? ' <span class="current-group">Aktuell</span>' : ''
+      return `<details>
+      <summary>${group}${current}<small>${learned} / ${rows.length}</small></summary>
       ${select ? `<button class="toggle" data-group="${i}">Gruppe umschalten</button>` : ''}
       ${rows
         .map((c) => {
@@ -127,7 +128,7 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
   el('cancel').focus()
 }
 
-export function progressPanel(p: Progress, reset: () => void, navigate: (id: string | null) => void, save: () => void) {
+export function progressPanel(p: Progress, activeId: string, reset: () => void, navigate: (id: string | null) => void, save: () => void) {
   const next = nextTopic(p)
   const all = achievements(p)
   panel(
@@ -153,7 +154,7 @@ export function progressPanel(p: Progress, reset: () => void, navigate: (id: str
       ${next ? `<button class="secondary" data-id="${next.id}" id="skipTopic" title="Weiter zu ${next.title}">${icon('skip')} Thema überspringen</button>` : ''}
       ${p.skipped.length ? `<button class="secondary" id="resumeTopics">Übersprungene nachholen (${p.skipped.length})</button>` : ''}
     </div>
-    ${topics(p)}`,
+    ${topics(p, activeId)}`,
   )
   awardList(p, el('awardList'), el('progressAwards'), save)
   for (const button of content.querySelectorAll<HTMLButtonElement>('button[data-id], #resumeTopics')) {
@@ -183,6 +184,7 @@ export function progressPanel(p: Progress, reset: () => void, navigate: (id: str
 export type Practice = { ids: string[]; level: Level }
 export function teacherPanel(
   p: Progress,
+  activeId: string,
   t: Task,
   practice: Practice | undefined,
   activate: (s: Practice) => void,
@@ -219,7 +221,7 @@ export function teacherPanel(
       <button id="begin" class="primary"></button>
     </div>
     <p>Mit dem Pfeil direkt üben oder mehrere Konzepte auswählen.</p>
-    ${topics(p, true, practice?.ids)}
+    ${topics(p, activeId, true, practice?.ids)}
   `,
   )
   el('criteria').onsubmit = (e) => {
