@@ -1,12 +1,12 @@
 import { companion } from './companion'
 import type { Progress } from './learning'
 import { close, panel } from './panels'
-import { animals, buy, coinUnit, feed, foods, menu, reward, roundSize, type Animal, type Pet } from './pet'
+import { animals, type Animal, type Pet } from './pet'
+import { petProgress } from './pet-items'
+import { balance, petStore } from './pet-store'
 import { drawPet, pixels } from './pet-art'
 import { el, escape, icon } from './view'
 
-const coin = pixels('coin')
-const balance = (amount: number) => `${coin} ${amount}<span class="sr-only"> ${coinUnit(amount)}</span>`
 const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
 
 export function petPanel(progress: () => Progress, persist: () => void) {
@@ -17,18 +17,24 @@ export function petPanel(progress: () => Progress, persist: () => void) {
   drawPet(kitten, 'cat', 'idle')
   let current: Pet | undefined
 
-  function sync() {
-    const { pet, stats } = progress()
-    if (pet !== current) {
+  function sync(hard?: boolean) {
+    const { pet } = progress()
+    const { stage, chests } = petProgress(progress())
+    const changed = pet !== current
+    if (changed) {
       current = pet
       kitten.hidden = !!pet.kind || pet.hidden
       open.setAttribute('aria-haspopup', pet.hidden && pet.kind ? 'false' : 'dialog')
-      el('petLabel').innerHTML = !pet.kind ? 'Haustier wählen'
-        : icon('paw') + (pet.hidden ? 'Haustier zeigen' : 'Futterladen')
-      friend.show(pet.hidden ? null : pet.kind, pet.name)
+      friend.show(pet.hidden ? null : pet.kind, pet.name, { stage, active: pet.life.active })
+    } else friend.update({ stage, active: pet.life.active })
+    if (hard !== undefined) friend.difficulty(hard)
+    const label = el('petLabel')
+    if (changed || label.dataset.chests !== String(chests)) {
+      label.dataset.chests = String(chests)
+      label.innerHTML = !pet.kind ? 'Haustier wählen' : pet.hidden ? icon('paw') + 'Haustier zeigen'
+        : (chests ? pixels('chest') + '<span class="sr-only">Truhe bereit · </span>' : icon('paw')) + 'Mein Tier'
     }
-    const learned = Object.values(stats).filter((s) => s.interval > 0).length
-    el('trail').style.setProperty('--pet-size', Math.min(96, 72 + learned) + 'px')
+    el('trail').style.setProperty('--pet-size', [72, 77, 82, 87, 92, 96][stage] + 'px')
     purse.hidden = pet.hidden || (!pet.kind && !pet.coins)
     if (purse.dataset.value !== String(pet.coins)) {
       purse.dataset.value = String(pet.coins)
@@ -88,72 +94,10 @@ export function petPanel(progress: () => Progress, persist: () => void) {
   }
 
   function shop(pet: Pet) {
-    if (!pet.kind) return
-    panel('Futterladen', `
-      <div id="store">
-        <div class="portrait">
-          ${preview}
-          <div><b>${escape(pet.name)}</b><small>${animals[pet.kind]}</small></div>
-          <span class="coins" id="wallet"></span>
-        </div>
-        <p id="receipt" role="status">Kaufe Futter für dein Tier. Du kannst es auch später füttern.</p>
-        ${menu.map((key) => {
-          const food = foods[key]
-          return `<div class="food" role="group" aria-label="${food.name}">
-            ${pixels(key)}
-            <div class="flavour">${food.name}<span aria-label="Freude ${food.joy} von 5" role="img">${pixels('heart').repeat(food.joy)}</span></div>
-            <button class="secondary" id="buy-${key}" aria-label="${food.name} kaufen für ${food.price} Münzen">
-              <span>Kaufen</span>${coin} ${food.price}
-            </button>
-            <button class="primary" id="feed-${key}"></button>
-          </div>`
-        }).join('')}
-        <details>
-          <summary>Wie verdiene ich Münzen?</summary>
-          <p>Jede richtige Antwort bringt ${reward.correct} ${coinUnit(reward.correct)}. Sobald du ein Thema zum ersten Mal sicher beherrschst, bekommst du ${reward.topic} Münzen extra.</p>
-          <p>Im freien Üben gibt es nach ${roundSize} richtigen Antworten ${reward.practice} Münzen zusätzlich. Du hast ${pet.practiceHits} von ${roundSize} geschafft.</p>
-          <p>Fehler kosten keine Münzen. Dein Tier wächst mit deinem Fortschritt und kann jederzeit ohne Futter schlafen.</p>
-        </details>
-        <div class="actions">
-          <button id="editPet" class="secondary">Haustier ändern</button>
-          <button id="hidePet">Ausblenden</button>
-        </div>
-      </div>`)
-    drawPet(el('store').querySelector('canvas')!, pet.kind, 'idle')
-    function refresh() {
-      el('wallet').innerHTML = balance(pet.coins)
-      for (const key of menu) {
-        el<HTMLButtonElement>('buy-' + key).disabled = pet.coins < foods[key].price
-        const button = el<HTMLButtonElement>('feed-' + key)
-        const count = pet.inventory[key]
-        button.textContent = `Füttern (${count})`
-        button.disabled = !count
-        button.setAttribute('aria-label', `${foods[key].name} füttern, ${count} im Vorrat`)
-      }
-    }
-    refresh()
-    for (const key of menu) {
-      el('buy-' + key).onclick = () => {
-        if (!buy(pet, key)) return
-        persist()
-        sync()
-        refresh()
-        el('receipt').textContent = `${foods[key].name} gekauft. Du hast jetzt ${pet.inventory[key]} im Vorrat.`
-        if (el<HTMLButtonElement>('buy-' + key).disabled) el('feed-' + key).focus()
-      }
-      el('feed-' + key).onclick = () => {
-        if (!feed(pet, key)) return
-        persist()
-        close()
-        friend.interact(key)
-        el('companion').scrollIntoView({ block: 'nearest' })
-      }
-    }
-    el('editPet').onclick = () => choose(pet)
-    el('hidePet').onclick = () => {
+    petStore(progress(), () => { persist(); sync() }, friend.interact, () => choose(pet), () => {
       pet.hidden = true
       apply()
-    }
+    })
   }
 
   open.onclick = () => {
@@ -164,5 +108,5 @@ export function petPanel(progress: () => Progress, persist: () => void) {
       apply()
     } else shop(pet)
   }
-  return sync
+  return { sync, react: friend.react }
 }

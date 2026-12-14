@@ -17,8 +17,17 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. Beim Streicheln schnurrt die Katze lautlos und knetet mit den Vorderpfoten. Der Hund wedelt und das Kaninchen hoppelt.
 - Dein Tier wird langsamer, gähnt und legt den Kopf ab. 15 Sekunden nach dem letzten Streicheln oder Füttern schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
 - Jede richtige Antwort bringt 1 Münze. Für ein erstmals sicheres Thema gibt es 5 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 2 Münzen zusätzlich. Fehler kosten nichts.
-- Im **Futterladen** kaufst du einen Apfel (5), eine Karotte (10), einen Lieblingssnack (25), ein Festmahl (50) oder Sternenfutter (100). Mit **Füttern** gibst du deinem Tier eine Portion aus deinem Vorrat. Jedes Tier freut sich über die fünf Futtersorten auf seine eigene Art. Das Kaninchen macht nach einer Karotte zwei Hüpfer, der Pinguin klatscht nach einem Apfel mit den Flossen.
-- Dein Tier wächst mit den ersten 24 gesicherten Themen. Du musst es nie versorgen. Unter **Futterladen** kannst du es umbenennen, wechseln oder ausblenden. Münzen und Vorräte bleiben dabei erhalten.
+- Während du übst, reagiert dein schlafendes Tier mit kleinen Zeichen. Nach jedem dritten Treffer siehst du kurz seinen Lieblingstraum. Wenn du eine schwierige Aufgabe nach mehreren Versuchen löst, freut es sich besonders.
+
+Öffne **Mein Tier** und tippe in der Landschaft auf dein Tier. Jedes hat drei eigene Beschäftigungen. Die Katze spielt zum Beispiel mit Wolle, der Hund gräbt einen Knochen aus und der Pinguin jongliert mit Fischen.
+
+- **Futter** bietet Apfel (5 Münzen), Karotte (10), Lieblingssnack (25), Festmahl (50) und Sternenfutter (100). Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich über die fünf Futtersorten auf seine eigene Art.
+- **Zubehör** enthält unter anderem eine Schleife, eine Krone und einen Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
+- **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe auf den Ball, um zu spielen, oder auf das Körbchen, damit sich dein Tier hineinkuschelt. Zubehör und Einrichtung kaufst du nur einmal.
+- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks. Dein Tier wächst vom Baby über fünf weitere Stufen bei 5, 15, 30, 50 und 72 gesicherten Themen bis zur legendären Form.
+- **Schätze** enthält deine Truhen. Nach fünf richtigen Antworten gibt es eine Futtertruhe, nach zehn eine Sammeltruhe. Dann beginnt die nächste Runde. Fehler und Pausen unterbrechen sie nicht. Die ersten zwölf Sammeltruhen liefern zwölf verschiedene Fundstücke. Für ein nach einer falschen Wiederholung erneut gesichertes Thema erhältst du ein goldenes Herz.
+
+Du musst dein Tier nie versorgen. Unter **Mein Tier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Fundstücke und Tricks bleiben erhalten.
 
 ## Themen wechseln und überspringen
 
@@ -36,7 +45,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 3. Klicke auf **Laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, das Haustier, Münzen und Futtervorräte. Beim freien Üben werden die verdienten Münzen und die Treffer für den nächsten Bonus gespeichert. Die Übungsauswahl bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Für die darin gespeicherten Treffer und bereits gesicherten Themen werden die Münzen nachgetragen.
+Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten, Münzen und Sammlung. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Aus den gespeicherten Kurstreffern und Themen ergeben sich rückwirkend Truhen, Entwicklung und Tricks. Frühere Versionen haben beim freien Üben nur die Treffer der angefangenen Bonusrunde gespeichert. Abgeschlossene Übungsrunden lassen sich daraus nicht rekonstruieren.
 
 ## Offline weitergeben
 
@@ -63,8 +72,10 @@ npm run dev
 | `src/check.ts`, `src/storage.ts` | Eingabeprüfung und validierter lokaler Zustand |
 | `src/main.ts`, `src/panels.ts`, `src/view.ts` | Aufgabenablauf, Dialoge und Syntaxfarben |
 | `src/landscape.ts`, `src/style.css` | Pixelgrafik und responsives Layout |
-| `src/pet.ts`, `src/pet-panel.ts`, `src/pet.css` | Münzen, Vorräte, Haustierwahl und Futterladen |
-| `src/pet-art.ts`, `src/pet-motion.ts`, `src/companion.ts` | Tiergrafiken, Futterreaktionen und Bewegung |
+| `src/pet.ts`, `src/pet-items.ts` | Münzen, Vorräte, Ausstattung, Entwicklung, Tricks und Truhen |
+| `src/pet-panel.ts`, `src/pet-store.ts`, `src/pet.css` | Haustierwahl, Kauf, Einrichtung und Sammlung |
+| `src/pet-art.ts`, `src/pet-sprites.ts`, `src/pet-motion.ts` | Pixelgrafiken und Bewegungsabläufe |
+| `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und interaktive Landschaft |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
 
@@ -85,7 +96,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 28 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen und das Einschlafen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 36 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe und Truhen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

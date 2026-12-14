@@ -1,5 +1,7 @@
 import type { Animal } from './pet'
 import type { Motion } from './pet-motion'
+import type { Look } from './pet-items'
+import { extras } from './pet-sprites'
 
 // Every sprite shares the same pixel grid, including the small shop icons.
 const ink = '#151627'
@@ -10,6 +12,7 @@ const base: Record<string, string> = {
 }
 
 const icons = {
+  ...extras,
   coin: [
     '...oooooo...', '..oyllllwo..', '.oyllyyyyyo.', 'olllyoooyyyo',
     'olyyooyyoyyo', 'olyyooyyoyyo', 'oyyyooyyoyyo', 'oyyyooyyoyoo',
@@ -60,7 +63,18 @@ export const dreams = {
   cat: 'fish', dog: 'bone', rabbit: 'carrot', fox: 'berry', penguin: 'fish', dragon: 'star',
 } as const satisfies Record<Animal, keyof typeof icons>
 
-export function pixels(id: keyof typeof icons) {
+export type Sprite = keyof typeof icons
+
+export function paint(g: CanvasRenderingContext2D, id: Sprite, x: number, y: number, scale = 1) {
+  const rows = icons[id]
+  rows.forEach((row, j) => [...row].forEach((key, i) => {
+    if (key === '.') return
+    g.fillStyle = base[key]
+    g.fillRect(Math.round(x) + i * scale, Math.round(y) + j * scale, scale, scale)
+  }))
+}
+
+export function pixels(id: Sprite) {
   const rows = icons[id]
   const paths: Record<string, string> = {}
   rows.forEach((row, y) => [...row].forEach((key, x) => {
@@ -77,6 +91,11 @@ const coats = {
   fox: ['#ff7839', '#cb4128', '#ffb65c'],
   penguin: ['#405279', '#263654', '#6891a7'],
   dragon: ['#4de1b6', '#259b97', '#a8ffcb'],
+}
+const magic = {
+  cat: ['#ff9b80', '#b7497c', '#ffe4aa'], dog: ['#ffce87', '#aa514b', '#fffaca'],
+  rabbit: ['#c5edff', '#8f9cfa', '#fffaff'], fox: ['#c3d8ff', '#756cba', '#e3ffff'],
+  penguin: ['#826ed4', '#463588', '#b4e2ff'], dragon: ['#62e3fa', '#546dda', '#d2fffb'],
 }
 const ears = {
   cat: ['fh...........hf', 'fhh.........hhf', 'fppf.......fppf', 'fpprf.....frppf', 'ffffffffffhffff'],
@@ -107,10 +126,11 @@ const flippers = [
 
 export type Pose = 'sleep' | 'walk' | 'happy' | 'idle' | 'eat' | Motion
 
-export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, frame = 0) {
+export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, frame = 0,
+  { stage, active }: Look = { stage: 0, active: [] }) {
   const g = canvas.getContext('2d')!
   g.clearRect(0, 0, canvas.width, canvas.height)
-  const [f, s, h] = coats[kind]
+  const [f, s, h] = (stage >= 4 ? magic : coats)[kind]
   const palette: Record<string, string> = { ...base, f, s, h }
   function box(x: number, y: number, w: number, height: number, color: string) {
     g.fillStyle = color
@@ -148,8 +168,21 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   g.save()
   g.translate(0, canvas.height - 26)
   box(6 + rise, 24, 21 - rise * 2, 2, '#040a1c88')
+  if (tucked && active.includes('basket')) paint(g, 'basket', 0, 10, 2)
+  if (tucked && active.includes('pillow')) paint(g, 'pillow', 2, 14, 2)
   g.translate(0, -rise)
-  if (penguin) {
+  if (stage === 5) {
+    stamp(10, -5, ['..yyyyyyyyyy..','.yl........ly.','..yyyyyyyyyy..'], false)
+    paint(g, 'spark', 2, 4)
+  }
+  if (penguin && move?.slide) {
+    stamp(2, 17, ['..oo.', '.oyyo', 'oyyyo', 'oooo.'])
+    stamp(6, 16, [
+      '....hhhhhhff....', '..hfffffffffff..', '.fffffffffffffff', 'sfffffffffffffff',
+      'ssffwwwwwwwwwwww', '.swwwwwwwwwwwwww', '..awwwwwwwwwwwwa', '....aaaaaaaaaa..',
+    ])
+    stamp(8, 17 + frame % 2, ['...hhfff', '.fhfffff', 'ffffssss', 'ssss....'])
+  } else if (penguin) {
     const belly = tucked ? 17 : back - 1
     if (!move?.clap) {
       for (const i of [-1, 1]) {
@@ -175,7 +208,14 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
       'sffffffffwwwwwfs', '.sssfffwwwwwwws.', '...ssssaaaaass..',
     ])
     if (kind === 'cat') stamp(9, back, ['.sf.sf', '.sf.sf', '..s...'], false)
-    if (kind === 'dragon') stamp(6 - lift, back - 4 - lift, wings[lift])
+    if (stage >= 2 && kind !== 'dragon') {
+      stamp(8, back + 1, ['.sh..sh', '..sh..s', '...h...'], false)
+    }
+    if (kind === 'dragon') {
+      const tip = stage >= 3 ? 2 : stage >= 1 ? 1 : 0
+      if (tip) stamp(6 - lift - tip, back - 4 - lift - tip, ['h...', 'fh..', 'ffhh', '.fft'])
+      stamp(6 - lift, back - 4 - lift, wings[lift])
+    }
     const paw = kind === 'fox' ? 'sss' : 'www'
     for (const [x, phase] of [[8, 1], [12, -1], [20, -1], [24, 1]]) {
       if (move?.paw && x === 20) continue
@@ -189,6 +229,9 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
     }
   }
 
+  if (active.includes('cape')) stamp(penguin ? 3 : 6, back - 3, extras.cape)
+  if (tucked && active.includes('quilt')) stamp(4, 17, extras.quilt)
+  if (move?.curl) stamp(6, 18, ['wwhh......', 'wwffff...f','..sfffffff','....ssssss'])
   if (move?.sparkle) {
     const star = ['..l..', '..y..', 'lyuyl', '..y..', '..l..']
     stamp(4, 3 - lift, star, false)
@@ -196,9 +239,17 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   }
   g.save()
   g.translate(headX, headY)
+  if (move?.tilt) {
+    g.translate(7, 8)
+    g.rotate(move.tilt * Math.PI / 180)
+    g.translate(-7, -8)
+  }
   if (kind !== 'dog' && !penguin) {
     const tilt = kind === 'rabbit' ? -sway : kind === 'fox' && !walk && lift === 2 ? -1 : 0
     stamp(kind === 'rabbit' ? 2 : 0, 2 - ears[kind].length, ears[kind], true, tilt)
+    if (kind === 'dragon' && stage >= 2) {
+      stamp(0, -6, ['y.............y','ly...........yl','.oy.........yo.'])
+    }
   }
   stamp(0, 0, [
     '...hhhhhhhhh...', '.hhfffffffffff.', '.hffffffffffff.', 'ffffffffffffffs',
@@ -219,21 +270,33 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   }
   if (kind === 'fox') stamp(0, 5, ['w.............w', 'www...www...www', '.wwwwwwwwwwwww.', '..wwwwwwwwwww..'], false)
   if (penguin) stamp(1, 2, ['.wwww...wwww.', 'wwwwww.wwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', '.wwwwwwwwwww.'], false)
+  if (stage >= 1) stamp(6, 0, ['whw','.w.'], false)
+  if (stage >= 2 && penguin) stamp(4, -2, ['..hh..','hffffh'], false)
+  if (stage >= 3) stamp(4, -1, ['.h.w.h.', 'hswhwsh', '.hhwhh.'], false)
+  if (stage >= 4) stamp(5, -1, ['..y..','.ycy.','..y..'], false)
   if (kind === 'dragon') stamp(4, 6, ['.hhhhhh.', 'ffkffkff', '.hhhhhh.'], false)
   else if (penguin) stamp(6, 5, ['.yy.', 'oyyo', '.oo.'], false)
   else stamp(5, 6 - Number(kind === 'rabbit' && lift === 2), ['wwkkww', 'wwwwww', '.wwww.'], false)
   if ((kind === 'dog' && happy) || face === 'lick') stamp(7, 7, ['rr', 'pp'], false)
   if (face === 'yawn') stamp(6, 6, ['.kk.', 'kkkk', 'kppk', '.kk.'], false)
-  const closed = sleep || face === 'closed' || face === 'yawn' || (walk && frame % 37 === 0)
+  const closed = sleep || face === 'closed' || face === 'peek' || face === 'yawn' || (walk && frame % 37 === 0)
   for (const x of [3, 11]) {
     let eye = ['.kk.', 'k..k']
-    if (closed) eye = ['....', '.kkk']
+    if (face === 'peek' && x === 11) eye = ['....', '.uk.', '.kk.']
+    else if (closed) eye = ['....', '.kkk']
     else if (face === 'drowsy') eye = ['....', '.kkk', '..k.']
     else if (face === 'bright') eye = ['.kk.', 'kuyk', 'kylk', '.kk.']
     else if (walk || pose === 'idle' || (face === 'wink' && x === 3)) eye = ['.uk.', '.kk.', '.kk.']
     stamp(x - 1, 3, eye, false)
     stamp(x === 3 ? 1 : 13, 6, ['pp'], false)
   }
+  if (active.includes('scarf') && !tucked) stamp(1, 9, extras.scarf)
+  if (active.includes('shades')) stamp(0, closed ? -2 : 3, extras.shades, false)
+  if (active.includes('bow')) stamp(1, -3, extras.bow)
+  if (active.includes('cap')) stamp(1, -5, extras.cap)
+  if (active.includes('wizard')) stamp(2, -7, extras.wizard)
+  if (active.includes('crown')) stamp(1, -5, extras.crown)
+  if (active.includes('laurel')) stamp(1, -4, extras.laurel)
   if (move?.paw) stamp(-1, 10 - 2 * move.paw, ['.w.w.', 'wwwww', 'wwpww', 'wpppw', '.fff.'])
   if (move?.clap) stamp(1, 9, ['hhfff...fffhh', 'ffhhff.ffhhff', '.ffhhfffhhff.', '..sssssssss..'])
   g.restore()

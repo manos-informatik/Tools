@@ -1,12 +1,18 @@
 import { foods, type Animal, type Food } from './pet'
-import { drawPet, dreams, pixels, type Pose } from './pet-art'
-import { celebration, frameMs, settleFrames, stretchFrames } from './pet-motion'
+import { drawPet, dreams, pixels, type Pose, type Sprite } from './pet-art'
+import { activities, celebration, frameMs, pastimes, sequence, settleFrames, stretchFrames, type Motion } from './pet-motion'
+import type { Look } from './pet-items'
 import { el } from './view'
 
 const awakeFor = 15_000
 const settleAt = awakeFor - settleFrames.length * frameMs
 // One small movement between long pauses. Each pair is [pose frame, duration in ms].
 const nap = [[0, 4600], [1, 200], [2, 320], [1, 200], [0, 4400]]
+const signs = {
+  good: 'heart', dream: 'moon', chest: 'chest', hard: 'question', courage: 'heart',
+  cheer: 'spark', gold: 'gold', trick: 'crown',
+} as const
+export type Feeling = keyof typeof signs
 
 // Only direct contact starts a walk. Rendering a new task never calls interact().
 export function companion() {
@@ -14,6 +20,10 @@ export function companion() {
   const canvas = button.querySelector('canvas')!
   const trail = el('trail')
   const reaction = el('reaction')
+  const signal = document.createElement('span')
+  signal.className = 'feeling'
+  signal.setAttribute('aria-hidden', 'true')
+  button.append(signal)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let animal: Animal | null = null
   let name = ''
@@ -21,6 +31,54 @@ export function companion() {
   let direction = 1
   let animation = 0
   let timer: number | undefined
+  let feelingTimer = 0
+  let look: Look = { stage: 0, active: [] }
+  let pose: Pose = 'sleep'
+  let step = 0
+  let hard = false
+
+  function draw(next: Pose, frame = 0) {
+    pose = next
+    step = frame
+    if (animal && !signal.firstChild) drawPet(canvas, animal, pose, step, look)
+  }
+  function update(next: Look) {
+    if (next.stage === look.stage && next.active === look.active) return
+    look = next
+    draw(pose, step)
+  }
+  function clearSignal() {
+    window.clearTimeout(feelingTimer)
+    signal.replaceChildren()
+    delete button.dataset.feeling
+  }
+  // A short reaction never starts a walk or changes the existing sleep deadline.
+  function react(feeling: Feeling, dream = false) {
+    if (!animal || document.hidden || button.dataset.state !== 'sleep') return
+    const kind = animal
+    clearSignal()
+    button.dataset.feeling = dream ? 'dream' : feeling
+    const symbol: Sprite = dream ? dreams[kind] : signs[feeling]
+    signal.innerHTML = pixels(symbol)
+    const cheering = ['cheer', 'gold', 'trick'].includes(feeling)
+    const moves: Motion[] = cheering ? sequence('hop', 'glow')
+      : feeling === 'courage' ? [{ head: 12, back: 16, face: 'peek' }, { head: 11, back: 15, face: 'wink' }, { head: 12, back: 16 }]
+      : []
+    let i = 0
+    function showFrame() {
+      if (i < moves.length && !reduced.matches) {
+        drawPet(canvas, kind, moves[i++], 0, look)
+        feelingTimer = window.setTimeout(showFrame, cheering ? frameMs : 350)
+      } else {
+        drawPet(canvas, kind, pose, step, look)
+        feelingTimer = window.setTimeout(() => {
+          clearSignal()
+          draw(pose, step)
+        }, moves.length && !reduced.matches ? 650 : 1700)
+      }
+    }
+    showFrame()
+  }
 
   function place() {
     x = Math.max(0, Math.min(x, trail.clientWidth - button.offsetWidth))
@@ -29,6 +87,7 @@ export function companion() {
   new ResizeObserver(place).observe(trail)
 
   function sleep() {
+    clearSignal()
     cancelAnimationFrame(animation)
     window.clearTimeout(timer)
     button.dataset.state = 'sleep'
@@ -38,15 +97,30 @@ export function companion() {
     canvas.style.transform = `scaleX(${direction})`
     reaction.classList.toggle('left', direction < 0)
     reaction.innerHTML = `<span class="snores"><span>z</span> <span>Z</span></span>
-      <span class="dream">${pixels(dreams[kind])}</span>`
+      <span class="dream"></span>`
 
     // Keep the sleeping pet off the animation loop. Every fourth nap starts with a dream.
     let cycle = 0
+    let sleepMove = 0
     function rest(index: number) {
       const animate = !reduced.matches && !document.hidden
       const [frame, duration] = nap[index]
-      drawPet(canvas, kind, 'sleep', animate ? frame : 0)
-      reaction.classList.toggle('dreaming', animate && index === 0 && cycle % 4 === 1)
+      if (index === 0 && cycle) sleepMove = Math.floor(Math.random() * 4)
+      if (animate && sleepMove === 3 && index === 2) {
+        direction *= -1
+        canvas.style.transform = `scaleX(${direction})`
+        reaction.classList.toggle('left', direction < 0)
+      }
+      if (animate && frame && sleepMove) draw({
+        head: frame === 2 ? 13 : 14, back: 17, sway: 1,
+        face: sleepMove === 1 && frame === 2 ? 'peek' : 'closed',
+        curl: sleepMove === 2 && (kind === 'cat' || kind === 'fox'),
+        step: sleepMove === 2 ? 1 : 0,
+      })
+      else draw('sleep', animate ? frame : 0)
+      const dream = animate && index === 0 && cycle % 4 === 1
+      if (dream) reaction.querySelector('.dream')!.innerHTML = pixels(hard ? 'question' : dreams[kind])
+      reaction.classList.toggle('dreaming', dream)
       if (!animate) return
       const next = (index + 1) % nap.length
       if (!next) cycle++
@@ -57,7 +131,8 @@ export function companion() {
   document.addEventListener('visibilitychange', sleep)
   reduced.addEventListener('change', sleep)
 
-  function show(kind: Animal | null, nickname: string) {
+  function show(kind: Animal | null, nickname: string, style: Look) {
+    look = style
     animal = kind
     name = nickname
     trail.hidden = !animal
@@ -71,6 +146,7 @@ export function companion() {
 
   function interact(food?: Food) {
     if (!animal) return
+    clearSignal()
     const kind = animal
     cancelAnimationFrame(animation)
     window.clearTimeout(timer)
@@ -89,7 +165,7 @@ export function companion() {
     reaction.classList.remove('dreaming', 'left')
     reaction.innerHTML = meal || hearts
     if (reduced.matches) {
-      drawPet(canvas, kind, 'happy')
+      draw('happy')
       reaction.innerHTML = hearts
       return
     }
@@ -98,6 +174,9 @@ export function companion() {
     const bites = food ? 6 : 0
     const greeting = food ? celebration(kind, food) : waking ? stretchFrames : []
     const walkAt = bites + greeting.length + (food ? 0 : 10)
+    const options = pastimes[kind]
+    const pastime = activities[options[Math.floor(Math.random() * options.length)]]
+    const playAt = 42 + Math.floor(Math.random() * 16)
     let previous = start
     let lastFrame = -1
     function tick(now: number) {
@@ -117,6 +196,9 @@ export function companion() {
       } else if (frame < walkAt) {
         if (meal && lastFrame < bites) reaction.innerHTML = hearts
         pose = greeting[frame - bites] ?? 'happy'
+      } else if (frame >= playAt && frame < playAt + pastime.moves.length) {
+        if (reaction.firstChild) reaction.replaceChildren()
+        pose = pastime.moves[frame - playAt]
       } else {
         if (reaction.firstChild) reaction.replaceChildren()
         const distance = trail.clientWidth - button.offsetWidth
@@ -130,7 +212,7 @@ export function companion() {
       }
       previous = now
       if (lastFrame !== frame) {
-        drawPet(canvas, kind, pose, frame)
+        draw(pose, frame)
         lastFrame = frame
       }
       canvas.style.transform = `scaleX(${direction})`
@@ -140,5 +222,5 @@ export function companion() {
   }
   button.onpointerdown = (event) => button.setPointerCapture(event.pointerId)
   button.onclick = () => interact()
-  return { show, interact }
+  return { show, interact, update, react, difficulty(value: boolean) { hard = value } }
 }

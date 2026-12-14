@@ -6,6 +6,8 @@ import { materialize, mastered, type Progress } from '../src/learning'
 import { catalog } from '../src/catalog'
 import { display } from '../src/check'
 import { animals, foods, menu as foodKeys, type Animal } from '../src/pet'
+import { trickKeys, tricks } from '../src/pet-items'
+import { activities, pastimes } from '../src/pet-motion'
 
 const saved = async (page: Page): Promise<Progress> =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey)
@@ -224,7 +226,9 @@ test('Lernmodus, Auswahl, Lösungen, Kriterien und isolierte Übung', async ({ p
   await page.locator('#end').click()
   await expect(page.locator('#answer')).toHaveValue('17')
   const after = await saved(page)
-  expect(after).toEqual({ ...normal, pet: { ...normal.pet, coins: correct ? 1 : 0, practiceHits: correct ? 1 : 0 } })
+  const hits = Number(correct)
+  expect(after).toEqual({ ...normal, pet: { ...normal.pet, coins: hits, practiceHits: hits,
+    life: { ...normal.pet.life, practice: hits } } })
 })
 test('Doppelklick ohne Netzwerk, Touch und kleine Bildschirme', async ({ browser, page }) => {
   const context = await browser.newContext({
@@ -322,6 +326,152 @@ test('Testguthaben erfordert die genaue Schreibweise und lässt die Aufgabe offe
   await page.locator('#submit').click()
   await expect(answer).toBeEditable()
   expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 2_000_000 } })
+})
+
+test('Zuhause und Zubehör bleiben auch auf kleinen Bildschirmen benutzbar', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./')
+  await page.locator('#answer').fill('Lehrkraft')
+  await enter(page)
+  await page.locator('#petMenu').click()
+  await page.locator('#adopt .primary').click()
+  await page.locator('#petMenu').click()
+  await page.locator('[data-section=gear]').click()
+  await expect(page.locator('#item-scarf')).toBeDisabled()
+  await page.locator('#item-bow').click()
+  await page.locator('#item-cap').click()
+  await expect(page.locator('#item-bow')).toHaveAttribute('aria-pressed', 'false')
+  await page.locator('[data-section=home]').click()
+  for (const key of ['basket', 'ball', 'snow']) await page.locator('#item-' + key).click()
+  expect((await saved(page)).pet.coins).toBe(1_000_000 - 30 - 80 - 45 - 15 - 120)
+  await page.reload()
+  await page.locator('#petMenu').click()
+  await expect(page.locator('.portrait')).toContainText('Baby')
+  const scene = page.locator('#clearing canvas')
+  const box = (await scene.boundingBox())!
+  await scene.click({ position: { x: box.width * 130/192, y: box.height * 42/54 } })
+  await expect(page.locator('#actName')).toHaveText('Spielball')
+  await scene.click({ position: { x: box.width * 73/192, y: box.height * 40/54 } })
+  await expect(page.locator('#actName')).toHaveText('Schlafkörbchen')
+  await page.locator('#growth').click()
+  await expect(page.locator('.trick-list button:enabled')).toHaveCount(0)
+  await page.locator('[data-section=loot]').click()
+  await expect(page.locator('#openChest')).toBeDisabled()
+  expect((await saved(page)).pet.life.active).toEqual(['cap', 'basket', 'ball', 'snow'])
+})
+
+test('Träume, Ermutigung und beide Truhen nach zehn Treffern mit Fehlern', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.goto('./')
+  await page.locator('#petMenu').press('Enter')
+  await page.locator('#adopt .primary').press('Enter')
+  const pet = page.locator('#companion')
+  for (let i = 1; i <= 10; i++) {
+    if (i === 2) {
+      for (const mood of ['hard', 'courage']) {
+        await page.locator('#answer').fill('999')
+        await enter(page)
+        await expect(pet).toHaveAttribute('data-feeling', mood)
+        await enter(page)
+      }
+    }
+    await page.locator('#answer').fill(display(materialize((await saved(page)).current).answer))
+    await enter(page)
+    if (i === 1) await expect(pet.locator('.feeling .pixel-heart')).toHaveCount(1)
+    if (i % 3 === 0) await expect(pet.locator('.feeling .pixel-fish')).toHaveCount(1)
+    if (i % 5 === 0) await expect(page.locator('#feedback')).toContainText('Truhe bereit')
+    await enter(page)
+  }
+  await expect(pet).toHaveAttribute('data-state', 'sleep')
+  await page.locator('#petMenu').press('Enter')
+  await page.locator('[data-section=loot]').press('Enter')
+  await expect(page.locator('.chest')).toContainText('Futtertruhe')
+  await page.locator('#openChest').press('Enter')
+  await expect(page.locator('.chest')).toContainText('Sammeltruhe')
+  await page.locator('#openChest').press('Enter')
+  await expect(page.locator('.album-title')).toContainText('1 / 12')
+  await expect(page.locator('#openChest')).toBeDisabled()
+  await page.reload()
+  const p = await saved(page)
+  expect(Object.values(p.pet.inventory).reduce((a,b) => a+b, 0)).toBe(1)
+  expect(p.pet.life.opened).toBe(2)
+  expect(Object.values(p.pet.life.finds)).toEqual([1])
+  await page.locator('#petMenu').press('Enter')
+  await page.locator('#growth').press('Enter')
+  await expect(page.locator('#trick-hello')).toBeEnabled()
+  await expect(page.locator('#trick-finale')).toBeDisabled()
+})
+
+test('Jedes Tier zeigt beim Spielen drei eigene Aktivitäten vor der ersten Wiederholung', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  const p = await saved(page)
+  for (const kind of Object.keys(animals) as Animal[]) {
+    p.pet.kind = kind
+    p.pet.name = animals[kind]
+    await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+    await page.reload()
+    await page.locator('#petMenu').press('Enter')
+    const scene = page.locator('#clearing')
+    const frame = () => scene.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+    const shown = []
+    for (let i = 0; i < 3; i++) {
+      await scene.press('Enter')
+      const label = await page.locator('#actName').innerText()
+      shown.push(label)
+      const poses = new Set([await frame()])
+      for (let j = 0; j < 5; j++) {
+        await page.clock.runFor(250)
+        poses.add(await frame())
+      }
+      expect(poses.size, kind + ' / ' + label).toBeGreaterThan(2)
+    }
+    expect(shown.sort()).toEqual(pastimes[kind].map(k => activities[k].label).sort())
+    await page.keyboard.press('Escape')
+    await page.clock.runFor(16000)
+    await expect(page.locator('#companion')).toHaveAttribute('data-state', 'sleep')
+  }
+})
+
+test('Alle erlernten Tricks lassen sich vorführen und kehren zur Ruhe zurück', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.kind = 'dragon'
+  p.pet.name = 'Pico'
+  for (const s of Object.values(p.stats)) {
+    s.right = 4
+    s.interval = 2
+    s.mastered = true
+    p.turns += 4
+  }
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  await page.locator('#petMenu').press('Enter')
+  await expect(page.locator('.portrait')).toContainText('Legendär')
+  await page.locator('#growth').press('Enter')
+  const frame = () => page.locator('#clearing canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const idle = await frame()
+  for (const key of trickKeys) {
+    await page.locator('#trick-' + key).press('Enter')
+    await expect(page.locator('#actName')).toHaveText(tricks[key].name)
+    const poses = new Set([await frame()])
+    for (let i = 0; i < 6; i++) {
+      await page.clock.runFor(175)
+      poses.add(await frame())
+    }
+    expect(poses.size, key).toBeGreaterThan(2)
+    await page.clock.runFor(5000)
+    expect(await frame() === idle, key).toBe(true)
+    await expect(page.locator('#actName')).toHaveText('Spielen')
+  }
+  await page.keyboard.press('Escape')
+  expect(await saved(page)).toEqual(p)
 })
 
 test('Nur Streicheln und Füttern wecken das Tier für 15 Sekunden', async ({ page }) => {
@@ -508,7 +658,8 @@ test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page })
     await enter(page)
   }
   await page.locator('#end').click()
-  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 100, practiceHits: 2 } })
+  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 100, practiceHits: 2,
+    life: { ...before.pet.life, practice: 72 } } })
   await menu.click()
   await page.locator('#buy-star').click()
   await page.locator('#feed-star').click()

@@ -165,6 +165,7 @@ export function submit(p: Progress, input: string, now = Date.now()) {
     if (r.mode !== 'foundation' && (s.mastered || requirements(p.policy, item, s, r.id).ready)) {
       // A missed review clears mastery but keeps the scheduling interval.
       if (!s.interval) p.pet.coins += reward.topic
+      else if (!s.mastered) p.pet.life.gold++
       s.mastered = true
       schedule(p, s, now)
     }

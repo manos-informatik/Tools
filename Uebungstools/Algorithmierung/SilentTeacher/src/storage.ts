@@ -3,6 +3,7 @@ import { limits, storageKey, type Policy } from './config'
 import { materialize, start, type Progress, type Stats } from './learning'
 import { check } from './check'
 import { animals, menu, reward, roundSize } from './pet'
+import { items, petProgress, slot, treasures, unlocked, type Item, type Treasure } from './pet-items'
 
 function insist(ok: unknown): asserts ok {
   if (!ok) throw Error('Ungültiger Java-Lernstand')
@@ -86,6 +87,38 @@ export function deserialize(raw: string): Progress {
     p.pet.coins = number(coins)
     p.pet.practiceHits = number(practiceHits, roundSize - 1)
     for (const food of menu) p.pet.inventory[food] = number(inventory[food])
+    // Older versions only saved the unfinished practice round.
+    p.pet.life.practice = p.pet.practiceHits
+    const life = data.pet.life
+    if (life !== undefined) {
+      const state = p.pet.life
+      state.practice = number(life.practice)
+      insist(state.practice % roundSize === p.pet.practiceHits)
+      const { learned, hits } = petProgress(p)
+      number(hits)
+      state.gold = number(life.gold, sum)
+      state.opened = number(life.opened, Math.floor(hits / 5))
+      const list = (keys: Item[]) => {
+        insist(Array.isArray(keys) && keys.every(k => typeof k === 'string' && Object.hasOwn(items, k)))
+        insist(new Set(keys).size === keys.length)
+        return [...keys]
+      }
+      state.owned = list(life.owned)
+      insist(state.owned.every(k => items[k].price > 0))
+      state.active = list(life.active)
+      insist(state.active.every(k => state.owned.includes(k) || unlocked(k, learned)))
+      insist(new Set(state.active.map(slot)).size === state.active.length)
+      let found = 0
+      insist(life.finds && typeof life.finds === 'object' && !Array.isArray(life.finds))
+      for (const [key, count] of Object.entries(life.finds)) {
+        insist(Object.hasOwn(treasures, key))
+        const quantity = number(count)
+        insist(quantity > 0)
+        state.finds[key as Treasure] = quantity
+        found += quantity
+      }
+      insist(found === Math.floor(state.opened / 2))
+    }
   }
   p.turns = number(data.turns)
   insist(sum === p.turns)

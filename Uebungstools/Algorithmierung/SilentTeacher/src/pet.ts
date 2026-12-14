@@ -1,3 +1,5 @@
+import { newLife } from './pet-items'
+
 export const animals = {
   cat: 'Katze',
   dog: 'Hund',
@@ -30,6 +32,7 @@ export function newPet() {
     name: '',
     hidden: false,
     coins: 0,
+    life: newLife(),
     practiceHits: 0,
     inventory: { apple: 0, carrot: 0, snack: 0, feast: 0, star: 0 },
   }
@@ -37,6 +40,7 @@ export function newPet() {
 export type Pet = ReturnType<typeof newPet>
 
 export function rewardPractice(pet: Pet) {
+  pet.life.practice++
   pet.coins += reward.correct
   if (++pet.practiceHits === roundSize) {
     pet.coins += reward.practice

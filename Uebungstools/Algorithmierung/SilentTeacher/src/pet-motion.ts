@@ -1,4 +1,5 @@
 import type { Animal, Food } from './pet'
+import type { Trick } from './pet-items'
 
 // Coordinates on the sprite grid. A still frame defaults to a happy standing pose.
 export type Motion = {
@@ -6,12 +7,15 @@ export type Motion = {
   back?: number
   reach?: number
   look?: number
+  tilt?: number
   step?: number
   sway?: -2 | -1 | 0 | 1 | 2
   rise?: number
   paw?: 1 | 2
   clap?: boolean
-  face?: 'lick' | 'wink' | 'bright' | 'drowsy' | 'yawn' | 'closed'
+  face?: 'lick' | 'wink' | 'bright' | 'drowsy' | 'yawn' | 'closed' | 'peek'
+  curl?: boolean
+  slide?: boolean
   sparkle?: boolean
 }
 
@@ -66,6 +70,67 @@ const gestures = {
     { sparkle: true, face: 'bright', sway: 2 }, { sparkle: true, sway: 1 }, {}],
 } satisfies Record<string, Motion[]>
 
+type Gesture = keyof typeof gestures
+
+export function sequence(...parts: Gesture[]): Motion[] {
+  return parts.flatMap<Motion>(part => gestures[part])
+}
+
+export const pastimes = {
+  cat: ['wash', 'butterfly', 'yarn'],
+  dog: ['chase', 'dig', 'listen'],
+  rabbit: ['sniff', 'ears', 'binky'],
+  fox: ['stalk', 'grass', 'curl'],
+  penguin: ['slide', 'trip', 'juggle'],
+  dragon: ['sneeze', 'rings', 'fly'],
+} as const
+export type Pastime = typeof pastimes[Animal][number]
+export const activities: Record<Pastime, { label: string, moves: Motion[] }> = {
+  wash: { label: 'Pfoten putzen', moves: sequence('lick', 'wash', 'wash') },
+  butterfly: { label: 'Schmetterling jagen', moves: sequence('peek', 'bow', 'leap', 'wave') },
+  yarn: { label: 'Mit Wolle spielen', moves: sequence('knead', 'hop', 'knead', 'wave') },
+  chase: { label: 'Schwanz jagen', moves: sequence('shake', 'wag', 'hop', 'shake', 'wag') },
+  dig: { label: 'Knochen ausgraben', moves: sequence('bow', 'knead', 'knead', 'peek', 'lick') },
+  listen: { label: 'Lauschen', moves: [
+    { tilt: -6 }, { tilt: -12 }, { tilt: -12, face: 'peek' }, { tilt: -6 }, {},
+    { tilt: 5 }, { tilt: 10, sway: 1 }, { tilt: 10, sway: 2 }, ...sequence('wink'),
+  ] },
+  sniff: { label: 'Schnuppern', moves: sequence('nod', 'flick', 'nod', 'wink') },
+  ears: { label: 'Ohren wackeln', moves: sequence('left', 'right', 'flick', 'flick') },
+  binky: { label: 'Luftsprünge', moves: sequence('hop', 'leap', 'hop') },
+  stalk: { label: 'Anschleichen', moves: sequence('bow', 'tiptoe', 'tiptoe', 'peek') },
+  grass: { label: 'Ins Gras springen', moves: sequence('bow', 'leap', 'peek') },
+  curl: { label: 'Einkuscheln', moves: [...settleFrames, ...Array<Motion>(8).fill({ curl: true, back: 17, head: 14, face: 'closed' })] },
+  slide: { label: 'Bauchrutsche', moves: [
+    ...sequence('tiptoe'), { head: 12, look: 3 },
+    ...Array<Motion>(10).fill({ head: 14, look: 6, slide: true }),
+    { head: 12, look: 3 }, ...sequence('clap'),
+  ] },
+  trip: { label: 'Stolpern', moves: [
+    ...sequence('left', 'right'), { tilt: 13, step: 1 }, { tilt: 20, head: 11 },
+    { head: 14, look: 5, slide: true, face: 'closed' }, { head: 14, look: 5, slide: true, face: 'peek' },
+    ...sequence('peek', 'clap'),
+  ] },
+  juggle: { label: 'Mit Fischen jonglieren', moves: sequence('clap', 'flick', 'clap', 'flick', 'clap') },
+  sneeze: { label: 'Funken niesen', moves: sequence('peek', 'nod', 'glow', 'wink') },
+  rings: { label: 'Rauchkringel pusten', moves: sequence('nod', 'flick', 'flick', 'wink') },
+  fly: { label: 'Flugversuch', moves: sequence('flick', 'hop', 'hover', 'nod') },
+}
+
+export const performances: Record<Trick, Motion[]> = {
+  hello: sequence('wave', 'wink', 'wave'),
+  paw: sequence('nod', 'wave', 'wave', 'lick'),
+  hide: sequence('knead', 'bow', 'left', 'right', 'peek', 'glow'),
+  transform: sequence('flick', 'glow', 'flick', 'glow', 'wink'),
+  compare: sequence('left', 'right', 'hop', 'wink'),
+  switch: sequence('nod', 'peek', 'nod', 'glow'),
+  choose: sequence('lick', 'nod', 'peek', 'hop', 'wave'),
+  jump: sequence('leap', 'leap', 'leap'),
+  collect: sequence('hop', 'hop', 'hop', 'glow'),
+  dance: sequence('left', 'hop', 'right', 'knead', 'wave', 'wink'),
+  finale: sequence('bow', 'hover', 'glow', 'left', 'right', 'leap', 'glow', 'wave'),
+}
+
 const meals = {
   cat: {
     apple: ['lick', 'wash'], carrot: ['knead', 'knead', 'wink'],
@@ -97,8 +162,8 @@ const meals = {
     snack: ['hover', 'wink'], feast: ['bow', 'flick', 'hover', 'nod'],
     star: ['peek', 'hover', 'glow', 'leap', 'glow'],
   },
-} satisfies Record<Animal, Record<Food, (keyof typeof gestures)[]>>
+} satisfies Record<Animal, Record<Food, Gesture[]>>
 
 export function celebration(kind: Animal, food: Food): Motion[] {
-  return meals[kind][food].flatMap<Motion>((gesture) => gestures[gesture])
+  return sequence(...meals[kind][food])
 }

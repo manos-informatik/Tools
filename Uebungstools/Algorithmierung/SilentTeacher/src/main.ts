@@ -16,6 +16,7 @@ import {
 import { signature } from './model'
 import { coinUnit, rewardPractice } from './pet'
 import { petPanel } from './pet-panel'
+import { petProgress, stages, tricks } from './pet-items'
 import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practice } from './panels'
 import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
@@ -36,7 +37,8 @@ const feedback = el('feedback')
 const button = el<HTMLButtonElement>('submit')
 const exercise = el('exercise')
 el('warning').textContent = loaded.warning
-const syncPet = petPanel(() => p, persist)
+const friend = petPanel(() => p, persist)
+const practiceMisses = new Map<string, number>()
 
 function persist() {
   el('warning').textContent = save(p) ? '' : 'Automatisches Speichern nicht möglich. Nutze „Speichern“ für eine Datei.'
@@ -68,7 +70,7 @@ binary.onkeydown = (e) => {
 }
 input.oninput = () => write(input.value)
 function render(focus = true, earned = 0) {
-  syncPet()
+  friend.sync(state().current.level === 2)
   const r = state().current,
     t = item(),
     checked = state().checked
@@ -168,14 +170,41 @@ el('form').onsubmit = (e) => {
       else input.focus()
       return
     }
+    const round = state().current
+    const stats = p.stats[round.id]
+    const misses = practice ? practiceMisses.get(round.id) ?? 0 : stats.misses
+    const wasMastered = stats.mastered
+    const gold = p.pet.life.gold
+    const previous = petProgress(p)
     if (practice) {
       practice.checked = true
+      practiceMisses.set(round.id, result.correct ? 0 : misses + 1)
       if (result.correct) rewardPractice(p.pet)
     } else submit(p, raw)
+    if (!practice || result.correct) persist()
+    render(true, p.pet.coins - before)
+    if (!p.pet.kind || p.pet.hidden) return
+    if (!result.correct) {
+      friend.react(misses ? 'courage' : 'hard')
+      return
+    }
+    const now = petProgress(p)
+    const learned = now.known.find(key => !previous.known.includes(key))
+    const cheer = misses > 0 || (!practice && !wasMastered && stats.mastered)
+    const recovered = p.pet.life.gold > gold
+    friend.react(recovered ? 'gold' : learned ? 'trick' : cheer ? 'cheer'
+      : now.hits % 5 === 0 ? 'chest' : 'good', now.hits % 3 === 0)
+    const news = [
+      recovered && 'Goldenes Herz',
+      now.stage > previous.stage && stages[now.stage].name,
+      learned && 'Neuer Trick · ' + tricks[learned].name,
+      now.hits % 5 === 0 && 'Truhe bereit',
+    ].filter(Boolean)
+    if (news.length) feedback.append(' · ' + news.join(' · '))
+    return
   }
-  const earned = p.pet.coins - before
-  if (!practice || earned) persist()
-  render(true, earned)
+  persist()
+  render()
 }
 el('hint').onclick = () => {
   const r = state().current
@@ -219,6 +248,7 @@ el('teacher').onclick = () =>
     item(),
     practice,
     (settings) => {
+      practiceMisses.clear()
       const current = freshRound(settings.ids[0], settings.level, [signature(item())])
       practice = { ...settings, current, index: 0, checked: false, draft: '' }
       render()
