@@ -2,6 +2,7 @@ import { byId, catalog, concept } from './catalog'
 import { limits, storageKey, type Policy } from './config'
 import { materialize, start, type Progress, type Stats } from './learning'
 import { check } from './check'
+import { animals, menu, reward, roundSize } from './pet'
 
 function insist(ok: unknown): asserts ok {
   if (!ok) throw Error('Ungültiger Java-Lernstand')
@@ -67,6 +68,24 @@ export function deserialize(raw: string): Progress {
     const s = stats(data.stats[c.id])
     p.stats[c.id] = s
     sum += s.right + s.wrong
+  }
+  if (data.pet === undefined) {
+    // Older files earn the same coins for work already completed.
+    for (const s of Object.values(p.stats)) {
+      p.pet.coins += s.right * reward.correct + (s.interval ? reward.topic : 0)
+    }
+    number(p.pet.coins)
+  } else {
+    const { kind, name, hidden, coins, practiceHits, inventory } = data.pet
+    insist(kind === null || (typeof kind === 'string' && Object.hasOwn(animals, kind)))
+    const nickname = str(name, 20).trim()
+    insist(kind ? nickname.length > 0 : !nickname)
+    p.pet.kind = kind
+    p.pet.name = nickname
+    p.pet.hidden = flag(hidden)
+    p.pet.coins = number(coins)
+    p.pet.practiceHits = number(practiceHits, roundSize - 1)
+    for (const food of menu) p.pet.inventory[food] = number(inventory[food])
   }
   p.turns = number(data.turns)
   insist(sum === p.turns)

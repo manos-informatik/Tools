@@ -71,6 +71,8 @@ Bei einer falschen regulären Wiederholung wird die Kompetenz wieder offen, die 
 
 ## Grenzen und Überprüfung
 
-Freies Üben rotiert in Katalogreihenfolge durch die ausgewählten Kompetenzen und verändert den normalen Lernstand nicht. Im Lernmodus kannst du die Lösung anzeigen und neue Aufgaben anfordern. Die Übersicht und die exportierten Daten sind für das Lernen gedacht. Sie sind lokal veränderbar und eignen sich nicht als manipulationssicherer Leistungsnachweis.
+Freies Üben rotiert in Katalogreihenfolge durch die ausgewählten Kompetenzen und lässt die Kompetenzstatistik und die aktuelle reguläre Aufgabe unverändert. Im Lernmodus kannst du die Lösung anzeigen und neue Aufgaben anfordern. Die Übersicht und die exportierten Daten sind für das Lernen gedacht. Sie sind lokal veränderbar und eignen sich nicht als manipulationssicherer Leistungsnachweis.
+
+Das freiwillige Haustier hat keinen Einfluss auf Aufgabenwahl oder Aufstieg. Jeder Treffer bringt 5 Münzen, auch nach Fehlern. Für eine erstmals gesicherte Kompetenz kommen 30 Münzen hinzu. Ein späterer Fehler bei einer Wiederholung löscht das Wiederholungsintervall nicht. Daran erkennt die Anwendung, dass der Bonus bereits vergeben wurde. Im freien Üben gibt es nach jeweils fünf richtigen Antworten weitere 15 Münzen. Der Zähler bleibt bei Fehlern und Unterbrechungen erhalten.
 
 [Automatisierte Verläufe](tests/course.test.ts) prüfen durchgehend richtige und gelegentlich falsche Antworten, eine anhaltende Verwechslung, Raten und die Rückkehr nach 40 Tagen. Die Schwellen sind begründete Entwurfsentscheidungen. Die Wirksamkeit im Unterricht muss sich im Einsatz zeigen.

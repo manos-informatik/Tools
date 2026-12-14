@@ -110,7 +110,8 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
       <div><b>${next.turns}</b>In der Datei bearbeitet</div>
     </div>
     ${older ? '<p class="caution">In der Datei sind weniger Aufgaben bearbeitet als auf diesem Gerät.</p>' : ''}
-    <p>Beim Laden ersetzt du den Lernstand auf diesem Gerät.</p>
+    <p>${next.pet.kind ? escape(next.pet.name) : 'Kein Haustier'} · ${next.pet.coins} Münzen</p>
+    <p>Beim Laden ersetzt du deinen Lernstand samt Haustier und Vorräten auf diesem Gerät.</p>
     <div class="actions">
       <button id="cancel">Abbrechen</button>
       <button id="apply" class="primary">Lernstand übernehmen</button>
@@ -152,7 +153,7 @@ export function progressPanel(p: Progress, reset: () => void, navigate: (id: str
   el('export').onclick = () => saveFile(p, status)
   el('import').onclick = () => el('file').click()
   el('reset').onclick = () => {
-    status.innerHTML = `<div class="notice">Lernstand und Einstellungen auf diesem Gerät zurücksetzen?
+    status.innerHTML = `<div class="notice">Lernstand, Haustier, Münzen, Vorräte und Einstellungen auf diesem Gerät zurücksetzen?
       <div class="actions"><button id="cancel">Abbrechen</button><button class="secondary" id="apply">Zurücksetzen</button></div></div>`
     el('cancel').onclick = () => {
       status.replaceChildren()
@@ -182,7 +183,7 @@ export function teacherPanel(
   panel(
     'Lernmodus',
     `
-    <p>Freies Üben verändert den Lernstand nicht. Dieser Bereich ist frei zugänglich.</p>
+    <p>Im freien Üben verdienst du Münzen. Dein Themenfortschritt bleibt gleich.</p>
     <details><summary>Aktuelle Musterlösung</summary><div class="example">${problem(t, true)}${steps(t)}</div></details>
     <details><summary>Lernkriterien</summary>
       <form id="criteria">

@@ -18,6 +18,7 @@ import {
   type Progress,
 } from '../src/learning'
 import { deserialize } from '../src/storage'
+import { buy, feed, menu, foods, rewardPractice } from '../src/pet'
 import { random } from './random'
 
 test('Abhängigkeiten und 1.000 Varianten pro Generator', () => {
@@ -246,4 +247,62 @@ test('Am Kursende bleiben ausgelassene Themen nachholbar, alte Dateien lesbar', 
   resumeSkipped(p)
   assert.equal(p.current.id, 'add')
   assert.equal(p.skipped.length, 0)
+})
+
+test('Münzen nur einmal pro Treffer und erstmaliger Sicherung, auch nach Fehlern', () => {
+  const p = start()
+  submit(p, '')
+  reply(p, false)
+  assert.equal(p.pet.coins, 0)
+  const answer = display(materialize(p.current).answer)
+  submit(p, answer)
+  submit(p, answer)
+  assert.equal(p.pet.coins, 5)
+  advance(p)
+  for (let i = 0; i < 10 && !p.stats.add.mastered; i++) reply(p)
+  assert.ok(p.stats.add.mastered)
+  assert.equal(p.pet.coins, 5 * p.stats.add.right + 30)
+  const { pet, ...legacy } = p
+  assert.deepEqual(deserialize(JSON.stringify(legacy)).pet, pet)
+  jumpTo(p, 'add')
+  reply(p, false)
+  for (let i = 0; i < 10 && !p.stats.add.mastered; i++) reply(p)
+  assert.ok(p.stats.add.mastered)
+  assert.equal(p.pet.coins, 5 * p.stats.add.right + 30)
+})
+
+test('Übungsbonus und alle Preise, Vorräte und Grenzen beim Füttern', () => {
+  const p = start()
+  const pet = p.pet
+  pet.kind = 'fox'
+  pet.name = 'Flocke'
+  assert.equal(buy(pet, 'apple'), false)
+  for (let i = 1; i <= 25; i++) {
+    rewardPractice(pet)
+    assert.equal(pet.coins, i * 5 + Math.floor(i / 5) * 15)
+    assert.equal(pet.practiceHits, i % 5)
+  }
+  assert.equal(p.turns, 0)
+  assert.deepEqual(menu.map((key) => foods[key].price), [5, 10, 25, 50, 100])
+  assert.deepEqual(menu.map((key) => foods[key].joy), [1, 2, 3, 4, 5])
+  for (const key of menu) {
+    assert.equal(feed(pet, key), false)
+    assert.equal(buy(pet, key), true)
+    assert.equal(pet.inventory[key], 1)
+    assert.deepEqual(deserialize(JSON.stringify(p)).pet, pet)
+    assert.equal(feed(pet, key), true)
+    assert.equal(feed(pet, key), false)
+  }
+  assert.equal(pet.coins, 10)
+  assert.equal(buy(pet, 'star'), false)
+  assert.equal(pet.coins, 10)
+})
+
+test('Ungültige Haustierdaten nicht übernehmen', () => {
+  const p = start()
+  for (const invalid of [
+    { kind: 'constructor', name: 'Test' }, { kind: 'cat', name: ' ' }, { name: 'a'.repeat(21) },
+    { coins: -5 }, { coins: 5.2 }, { hidden: 'false' }, { practiceHits: 5 },
+    { inventory: { ...p.pet.inventory, apple: -1 } }, { inventory: {} },
+  ]) assert.throws(() => deserialize(JSON.stringify({ ...p, pet: { ...p.pet, ...invalid } })))
 })

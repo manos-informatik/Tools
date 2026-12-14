@@ -2,6 +2,7 @@ import type { Task } from './model'
 import { display } from './check'
 
 const paths: Record<string, string> = {
+  paw: 'M6 17c0-2 4-7 6-7s6 5 6 7c0 5-4 2-6 2s-6 3-6-2ZM3 8a1.6 2.4 -25 1 0 2 4 1.6 2.4 -25 1 0-2-4Zm18 0a1.6 2.4 25 1 0-2 4 1.6 2.4 25 1 0 2-4ZM9 3a1.6 2.4 0 1 0 0 4.8A1.6 2.4 0 1 0 9 3Zm6 0a1.6 2.4 0 1 0 0 4.8A1.6 2.4 0 1 0 15 3Z',
   chart: 'M4 20v-6m6 6V9m6 11V4m5 16H2',
   cap: 'M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7',
   expand: 'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',

@@ -10,6 +10,15 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
 
+## Dein Haustier
+
+Über **Haustier wählen** am unteren Rand kannst du eine Katze, einen Hund, ein Kaninchen, einen Fuchs, einen Pinguin oder einen Drachen auswählen und dem Tier einen Namen geben. Die Auswahl ist freiwillig.
+
+- Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. 15 Sekunden nach dem letzten Streicheln oder Füttern schläft es wieder ein. Die Aufgaben wecken es nicht. Bei reduzierter Bewegung bleibt es an seinem Platz.
+- Jede richtige Antwort bringt 5 Münzen. Für ein erstmals sicheres Thema gibt es 30 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 15 Münzen zusätzlich. Fehler kosten nichts.
+- Im **Futterladen** kaufst du einen Apfel (5), eine Karotte (10), einen Lieblingssnack (25), ein Festmahl (50) oder Sternenfutter (100). Mit **Füttern** gibst du deinem Tier eine Portion aus deinem Vorrat. Die Herzen zeigen, wie sehr sich dein Tier freut.
+- Dein Tier wächst mit den ersten 24 gesicherten Themen. Du musst es nie versorgen. Unter **Futterladen** kannst du es umbenennen, wechseln oder ausblenden. Münzen und Vorräte bleiben dabei erhalten.
+
 ## Themen wechseln und überspringen
 
 Öffne **Fortschritt**, klappe einen Bereich auf und wähle das gewünschte Thema. Auch wenn du die Grundlagen noch nicht abgeschlossen hast, kannst du dort direkt weiterlernen. Jede Antwort zählt für deinen Lernstand.
@@ -26,7 +35,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 3. Klicke auf **Laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten den regulären Lernstand mit Statistiken, Lernkriterien und Wiederholungen. Freies Üben im Lernmodus wird nicht gespeichert. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden.
+Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, das Haustier, Münzen und Futtervorräte. Beim freien Üben werden die verdienten Münzen und die Treffer für den nächsten Bonus gespeichert. Die Übungsauswahl bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Für die darin gespeicherten Treffer und bereits gesicherten Themen werden die Münzen nachgetragen.
 
 ## Offline weitergeben
 
@@ -53,6 +62,8 @@ npm run dev
 | `src/check.ts`, `src/storage.ts` | Eingabeprüfung und validierter lokaler Zustand |
 | `src/main.ts`, `src/panels.ts`, `src/view.ts` | Aufgabenablauf, Dialoge und Syntaxfarben |
 | `src/landscape.ts`, `src/style.css` | Pixelgrafik und responsives Layout |
+| `src/pet.ts`, `src/pet-panel.ts`, `src/pet.css` | Münzen, Vorräte, Haustierwahl und Futterladen |
+| `src/pet-art.ts`, `src/companion.ts` | Tiergrafiken und Bewegung |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
 
@@ -73,7 +84,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 16 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 20 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, Haustier und Futterladen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux. Edge und Windows wurden nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

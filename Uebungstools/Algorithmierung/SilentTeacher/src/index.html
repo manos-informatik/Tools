@@ -10,6 +10,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2322d3ee' d='M1 6h11v1h3v5h-3v2H3v-1H1z M4 1h2v3H4zm4 1h2v3H8z'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./pet.css" />
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
@@ -92,6 +93,20 @@
         <p id="warning" role="status"></p>
       </div>
     </main>
+    <section id="petBar" aria-label="Haustier">
+      <button id="petMenu" aria-haspopup="dialog">
+        <canvas id="kitten" width="32" height="26" aria-hidden="true"></canvas>
+        <span id="petLabel">Haustier wählen</span>
+        <span id="purse" class="coins" hidden></span>
+      </button>
+      <div id="trail" hidden>
+        <button id="companion">
+          <canvas width="32" height="26" aria-hidden="true"></canvas>
+          <span id="reaction" aria-hidden="true"></span>
+        </button>
+      </div>
+      <span class="sr-only" id="petStatus" role="status"></span>
+    </section>
     <footer class="footer"><p>&copy; 2026 Martin-Andersen-Nexö-Gymnasium Dresden</p></footer>
     <input type="file" id="file" accept=".json,application/json" hidden />
     <dialog id="modal" aria-labelledby="heading">

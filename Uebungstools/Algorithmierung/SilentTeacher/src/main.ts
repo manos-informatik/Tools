@@ -14,6 +14,8 @@ import {
   type Round,
 } from './learning'
 import { signature } from './model'
+import { rewardPractice } from './pet'
+import { petPanel } from './pet-panel'
 import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practice } from './panels'
 import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
@@ -34,6 +36,7 @@ const feedback = el('feedback')
 const button = el<HTMLButtonElement>('submit')
 const exercise = el('exercise')
 el('warning').textContent = loaded.warning
+const syncPet = petPanel(() => p, persist)
 
 function persist() {
   el('warning').textContent = save(p) ? '' : 'Automatisches Speichern nicht möglich. Nutze „Speichern“ für eine Datei.'
@@ -64,7 +67,8 @@ binary.onkeydown = (e) => {
   }
 }
 input.oninput = () => write(input.value)
-function render(focus = true) {
+function render(focus = true, earned = 0) {
+  syncPet()
   const r = state().current,
     t = item(),
     checked = state().checked
@@ -105,6 +109,7 @@ function render(focus = true) {
     else if (!practice && remaining === p.skipped.length) {
       success = 'Richtig! Unter „Fortschritt“ kannst du übersprungene Themen nachholen.'
     }
+    if (earned && p.pet.kind && !p.pet.hidden) success += ` · +${earned} Münzen`
     feedback.innerHTML = ok
       ? icon('check') + success
       : `<div><span class="correction"><span class="sr-only">Deine Antwort </span><s>${escape(state().draft)}</s> → <span class="sr-only">Richtig ist </span><b>${escape(display(t.answer))}</b></span>${steps(t)}</div>`
@@ -139,6 +144,7 @@ function practiceNext() {
 
 el('form').onsubmit = (e) => {
   e.preventDefault()
+  const before = p.pet.coins
   if (state().checked) {
     if (practice) return practiceNext()
     advance(p)
@@ -152,11 +158,14 @@ el('form').onsubmit = (e) => {
       else input.focus()
       return
     }
-    if (practice) practice.checked = true
-    else submit(p, raw)
+    if (practice) {
+      practice.checked = true
+      if (result.correct) rewardPractice(p.pet)
+    } else submit(p, raw)
   }
-  if (!practice) persist()
-  render()
+  const earned = p.pet.coins - before
+  if (!practice || earned) persist()
+  render(true, earned)
 }
 el('hint').onclick = () => {
   const r = state().current
