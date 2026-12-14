@@ -14,7 +14,8 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 
 Über **Haustier wählen** am unteren Rand kannst du eine Katze, einen Hund, ein Kaninchen, einen Fuchs, einen Pinguin oder einen Drachen auswählen und dem Tier einen Namen geben. Die Auswahl ist freiwillig.
 
-- Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. 15 Sekunden nach dem letzten Streicheln oder Füttern schläft es wieder ein. Die Aufgaben wecken es nicht. Bei reduzierter Bewegung bleibt es an seinem Platz.
+- Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. Beim Streicheln schnurrt die Katze lautlos und knetet mit den Vorderpfoten. Der Hund wedelt und das Kaninchen hoppelt.
+- 15 Sekunden nach dem letzten Streicheln oder Füttern schläft dein Tier wieder ein. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
 - Jede richtige Antwort bringt 5 Münzen. Für ein erstmals sicheres Thema gibt es 30 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 15 Münzen zusätzlich. Fehler kosten nichts.
 - Im **Futterladen** kaufst du einen Apfel (5), eine Karotte (10), einen Lieblingssnack (25), ein Festmahl (50) oder Sternenfutter (100). Mit **Füttern** gibst du deinem Tier eine Portion aus deinem Vorrat. Die Herzen zeigen, wie sehr sich dein Tier freut.
 - Dein Tier wächst mit den ersten 24 gesicherten Themen. Du musst es nie versorgen. Unter **Futterladen** kannst du es umbenennen, wechseln oder ausblenden. Münzen und Vorräte bleiben dabei erhalten.
@@ -84,9 +85,9 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 20 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, Haustier und Futterladen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 22 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, Haustieranimationen und Futterladen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
-Die Browserprüfungen liefen unter Linux. Edge und Windows wurden nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
+Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 
 ## Veröffentlichung
 

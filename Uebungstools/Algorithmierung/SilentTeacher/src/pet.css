@@ -92,12 +92,73 @@
 #reaction .pixel-heart:nth-child(even) {
   transform: translateY(-5px);
 }
+.purr {
+  font: bold 12px/1 var(--mono);
+  color: var(--ice);
+}
 [data-state="sleep"] #reaction {
-  bottom: 73%;
-  right: 3%;
-  font: bold 13px var(--mono);
-  color: #b2cbea;
+  bottom: 75%;
+  right: 7%;
+  width: 44%;
+  justify-content: center;
+  font: bold 14px/1 var(--mono);
+  color: #c2daf3;
+}
+[data-state="sleep"] #reaction.left {
+  right: auto;
+  left: 7%;
+}
+.snores {
+  display: flex;
+  gap: 5px;
   transform: rotate(-12deg);
+  transition: opacity 0.6s ease;
+}
+.snores span {
+  animation: drift 4.8s ease-in-out infinite;
+}
+.snores span + span {
+  animation-delay: -3.7s;
+}
+@keyframes drift {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; transform: translate(1px, -3px); }
+}
+.dream {
+  position: absolute;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 21px;
+  background: #162a46;
+  border: 1px solid #aac8e1;
+  border-radius: 12px;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.6s ease, transform 1.2s ease;
+}
+.dream::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 12px;
+  width: 3px;
+  height: 3px;
+  background: #aac8e1;
+  box-shadow: -3px 4px 0 -0.5px #aac8e1;
+}
+#reaction .dream svg {
+  width: 19px;
+  max-height: 15px;
+}
+.dreaming .snores {
+  opacity: 0;
+}
+.dreaming .dream {
+  opacity: 0.95;
+  transform: translateY(-2px);
+  transition-delay: 0.35s;
 }
 [data-state="awake"] #reaction:has(.pixel-heart) {
   animation: delight 1.25s ease-out both;
