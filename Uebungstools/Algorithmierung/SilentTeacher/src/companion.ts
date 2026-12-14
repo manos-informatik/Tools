@@ -1,9 +1,10 @@
 import { foods, type Animal, type Food } from './pet'
-import { drawPet, dreams, pixels, stretchFrames, type Pose } from './pet-art'
+import { drawPet, dreams, pixels, type Pose } from './pet-art'
+import { celebration, frameMs, settleFrames, stretchFrames } from './pet-motion'
 import { el } from './view'
 
 const awakeFor = 15_000
-const frameMs = 125
+const settleAt = awakeFor - settleFrames.length * frameMs
 // One small movement between long pauses. Each pair is [pose frame, duration in ms].
 const nap = [[0, 4600], [1, 200], [2, 320], [1, 200], [0, 4400]]
 
@@ -74,7 +75,7 @@ export function companion() {
     cancelAnimationFrame(animation)
     window.clearTimeout(timer)
     timer = window.setTimeout(sleep, awakeFor)
-    const stretchUntil = button.dataset.state === 'sleep' && !food ? stretchFrames.length * frameMs : 0
+    const waking = button.dataset.state === 'sleep'
     const joy = food ? foods[food].joy : 2
     const heart = pixels('heart')
     const hearts = !food && kind === 'cat'
@@ -94,8 +95,9 @@ export function companion() {
     }
 
     const start = performance.now()
-    const eatUntil = food ? 760 : 0
-    const happyUntil = stretchUntil + eatUntil + 850 + joy * 180
+    const bites = food ? 6 : 0
+    const greeting = food ? celebration(kind, food) : waking ? stretchFrames : []
+    const walkAt = bites + greeting.length + (food ? 0 : 10)
     let previous = start
     let lastFrame = -1
     function tick(now: number) {
@@ -103,22 +105,25 @@ export function companion() {
       if (elapsed >= awakeFor) return sleep()
       const frame = Math.max(0, Math.floor(elapsed / frameMs))
       let pose: Pose = 'walk'
-      let jump = 0
-      if (elapsed < eatUntil) {
-        pose = frame % 2 ? 'idle' : 'eat'
-      } else if (elapsed < happyUntil) {
-        if (meal && reaction.querySelector('.pixel-heart') === null) reaction.innerHTML = hearts
-        pose = elapsed < stretchUntil ? 'stretch' : 'happy'
-        if (food) {
-          const phase = (elapsed - eatUntil) / (happyUntil - eatUntil)
-          jump = Math.abs(Math.sin(phase * Math.ceil(joy / 2) * Math.PI)) * (joy * 3)
+      if (elapsed >= settleAt) {
+        if (button.dataset.state !== 'settling') {
+          reaction.replaceChildren()
+          button.dataset.state = 'settling'
+          button.setAttribute('aria-label', name + ' legt sich schlafen. Zum Streicheln antippen.')
         }
+        pose = settleFrames[Math.floor((elapsed - settleAt) / frameMs)]
+      } else if (frame < bites) {
+        pose = frame % 2 ? 'idle' : 'eat'
+      } else if (frame < walkAt) {
+        if (meal && lastFrame < bites) reaction.innerHTML = hearts
+        pose = greeting[frame - bites] ?? 'happy'
       } else {
         if (reaction.firstChild) reaction.replaceChildren()
         const distance = trail.clientWidth - button.offsetWidth
         if (distance > 0) {
           const speed = Math.max(24, Math.min(90, distance / 11))
-          x += direction * speed * Math.min(now - previous, 80) / 1000
+          const pace = Math.min(1, (settleAt - elapsed) / 650)
+          x += direction * speed * pace * Math.min(now - previous, 80) / 1000
           if (x >= distance || x <= 0) direction *= -1
           place()
         }
@@ -128,7 +133,7 @@ export function companion() {
         drawPet(canvas, kind, pose, frame)
         lastFrame = frame
       }
-      canvas.style.transform = `translateY(${-Math.round(jump)}px) scaleX(${direction})`
+      canvas.style.transform = `scaleX(${direction})`
       animation = requestAnimationFrame(tick)
     }
     animation = requestAnimationFrame(tick)

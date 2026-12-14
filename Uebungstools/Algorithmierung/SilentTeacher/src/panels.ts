@@ -1,6 +1,7 @@
 import { catalog, concept, groups } from './catalog'
 import { defaults, limits, type Policy } from './config'
 import { due, mastered, nextTopic, type Progress } from './learning'
+import { coinUnit } from './pet'
 import { download, deserialize } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 import type { Level, Task } from './model'
@@ -110,7 +111,7 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
       <div><b>${next.turns}</b>In der Datei bearbeitet</div>
     </div>
     ${older ? '<p class="caution">In der Datei sind weniger Aufgaben bearbeitet als auf diesem Gerät.</p>' : ''}
-    <p>${next.pet.kind ? escape(next.pet.name) : 'Kein Haustier'} · ${next.pet.coins} Münzen</p>
+    <p>${next.pet.kind ? escape(next.pet.name) : 'Kein Haustier'} · ${next.pet.coins} ${coinUnit(next.pet.coins)}</p>
     <p>Beim Laden ersetzt du deinen Lernstand samt Haustier und Vorräten auf diesem Gerät.</p>
     <div class="actions">
       <button id="cancel">Abbrechen</button>

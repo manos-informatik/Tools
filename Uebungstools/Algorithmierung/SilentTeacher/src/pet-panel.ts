@@ -1,12 +1,12 @@
 import { companion } from './companion'
 import type { Progress } from './learning'
 import { close, panel } from './panels'
-import { animals, buy, feed, foods, menu, reward, roundSize, type Animal, type Pet } from './pet'
+import { animals, buy, coinUnit, feed, foods, menu, reward, roundSize, type Animal, type Pet } from './pet'
 import { drawPet, pixels } from './pet-art'
 import { el, escape, icon } from './view'
 
 const coin = pixels('coin')
-const balance = (amount: number) => `${coin} ${amount}<span class="sr-only"> Münzen</span>`
+const balance = (amount: number) => `${coin} ${amount}<span class="sr-only"> ${coinUnit(amount)}</span>`
 const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
 
 export function petPanel(progress: () => Progress, persist: () => void) {
@@ -110,7 +110,7 @@ export function petPanel(progress: () => Progress, persist: () => void) {
         }).join('')}
         <details>
           <summary>Wie verdiene ich Münzen?</summary>
-          <p>Jede richtige Antwort bringt ${reward.correct} Münzen. Sobald du ein Thema zum ersten Mal sicher beherrschst, bekommst du ${reward.topic} Münzen extra.</p>
+          <p>Jede richtige Antwort bringt ${reward.correct} ${coinUnit(reward.correct)}. Sobald du ein Thema zum ersten Mal sicher beherrschst, bekommst du ${reward.topic} Münzen extra.</p>
           <p>Im freien Üben gibt es nach ${roundSize} richtigen Antworten ${reward.practice} Münzen zusätzlich. Du hast ${pet.practiceHits} von ${roundSize} geschafft.</p>
           <p>Fehler kosten keine Münzen. Dein Tier wächst mit deinem Fortschritt und kann jederzeit ohne Futter schlafen.</p>
         </details>

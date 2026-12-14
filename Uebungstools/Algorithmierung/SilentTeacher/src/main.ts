@@ -14,7 +14,7 @@ import {
   type Round,
 } from './learning'
 import { signature } from './model'
-import { rewardPractice } from './pet'
+import { coinUnit, rewardPractice } from './pet'
 import { petPanel } from './pet-panel'
 import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practice } from './panels'
 import { restore, save } from './storage'
@@ -109,7 +109,7 @@ function render(focus = true, earned = 0) {
     else if (!practice && remaining === p.skipped.length) {
       success = 'Richtig! Unter „Fortschritt“ kannst du übersprungene Themen nachholen.'
     }
-    if (earned && p.pet.kind && !p.pet.hidden) success += ` · +${earned} Münzen`
+    if (earned && p.pet.kind && !p.pet.hidden) success += ` · +${earned} ${coinUnit(earned)}`
     feedback.innerHTML = ok
       ? icon('check') + success
       : `<div><span class="correction"><span class="sr-only">Deine Antwort </span><s>${escape(state().draft)}</s> → <span class="sr-only">Richtig ist </span><b>${escape(display(t.answer))}</b></span>${steps(t)}</div>`

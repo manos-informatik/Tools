@@ -257,18 +257,18 @@ test('Münzen nur einmal pro Treffer und erstmaliger Sicherung, auch nach Fehler
   const answer = display(materialize(p.current).answer)
   submit(p, answer)
   submit(p, answer)
-  assert.equal(p.pet.coins, 5)
+  assert.equal(p.pet.coins, 1)
   advance(p)
   for (let i = 0; i < 10 && !p.stats.add.mastered; i++) reply(p)
   assert.ok(p.stats.add.mastered)
-  assert.equal(p.pet.coins, 5 * p.stats.add.right + 30)
+  assert.equal(p.pet.coins, p.stats.add.right + 5)
   const { pet, ...legacy } = p
   assert.deepEqual(deserialize(JSON.stringify(legacy)).pet, pet)
   jumpTo(p, 'add')
   reply(p, false)
   for (let i = 0; i < 10 && !p.stats.add.mastered; i++) reply(p)
   assert.ok(p.stats.add.mastered)
-  assert.equal(p.pet.coins, 5 * p.stats.add.right + 30)
+  assert.equal(p.pet.coins, p.stats.add.right + 5)
 })
 
 test('Übungsbonus und alle Preise, Vorräte und Grenzen beim Füttern', () => {
@@ -277,9 +277,9 @@ test('Übungsbonus und alle Preise, Vorräte und Grenzen beim Füttern', () => {
   pet.kind = 'fox'
   pet.name = 'Flocke'
   assert.equal(buy(pet, 'apple'), false)
-  for (let i = 1; i <= 25; i++) {
+  for (let i = 1; i <= 140; i++) {
     rewardPractice(pet)
-    assert.equal(pet.coins, i * 5 + Math.floor(i / 5) * 15)
+    assert.equal(pet.coins, i + Math.floor(i / 5) * 2)
     assert.equal(pet.practiceHits, i % 5)
   }
   assert.equal(p.turns, 0)
@@ -293,9 +293,9 @@ test('Übungsbonus und alle Preise, Vorräte und Grenzen beim Füttern', () => {
     assert.equal(feed(pet, key), true)
     assert.equal(feed(pet, key), false)
   }
-  assert.equal(pet.coins, 10)
+  assert.equal(pet.coins, 6)
   assert.equal(buy(pet, 'star'), false)
-  assert.equal(pet.coins, 10)
+  assert.equal(pet.coins, 6)
 })
 
 test('Ungültige Haustierdaten nicht übernehmen', () => {

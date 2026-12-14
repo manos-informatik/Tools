@@ -5,10 +5,20 @@ import { storageKey } from '../src/config'
 import { materialize, mastered, type Progress } from '../src/learning'
 import { catalog } from '../src/catalog'
 import { display } from '../src/check'
+import { animals, foods, menu as foodKeys, type Animal } from '../src/pet'
 
 const saved = async (page: Page): Promise<Progress> =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey)
 const enter = (page: Page) => page.keyboard.press('Enter')
+async function saveForFood(page: Page, price: number) {
+  for (let i = 0; i < price; i++) {
+    const p = await saved(page)
+    if (p.pet.coins >= price) return
+    await page.locator('#answer').fill(display(materialize(p.current).answer))
+    await enter(page)
+    await enter(page)
+  }
+}
 const errors = new WeakMap<Page, string[]>()
 test.beforeEach(({ page }) => {
   const list: string[] = []
@@ -92,11 +102,7 @@ test('Von der Schule nach Hause und zurück mit zwei getrennten Browserprofilen'
   await page.locator('[data-animal=fox]').click()
   await page.locator('#nickname').fill('Nori')
   await page.locator('#adopt .primary').click()
-  for (let i = 0; i < 4; i++) {
-    await page.locator('#answer').fill(display(materialize((await saved(page)).current).answer))
-    await enter(page)
-    await enter(page)
-  }
+  await saveForFood(page, foods.carrot.price)
   await page.locator('#answer').fill('4')
   await page.locator('#progress').click()
   await page.locator('summary').filter({ hasText: 'Arrays' }).click()
@@ -218,7 +224,7 @@ test('Lernmodus, Auswahl, Lösungen, Kriterien und isolierte Übung', async ({ p
   await page.locator('#end').click()
   await expect(page.locator('#answer')).toHaveValue('17')
   const after = await saved(page)
-  expect(after).toEqual({ ...normal, pet: { ...normal.pet, coins: correct ? 5 : 0, practiceHits: correct ? 1 : 0 } })
+  expect(after).toEqual({ ...normal, pet: { ...normal.pet, coins: correct ? 1 : 0, practiceHits: correct ? 1 : 0 } })
 })
 test('Doppelklick ohne Netzwerk, Touch und kleine Bildschirme', async ({ browser, page }) => {
   const context = await browser.newContext({
@@ -307,7 +313,7 @@ test('Nur Streicheln und Füttern wecken das Tier für 15 Sekunden', async ({ pa
   await expect(menu).toBeFocused()
   await answer.fill(display(materialize((await saved(page)).current).answer))
   await enter(page)
-  await expect(page.locator('#feedback')).toContainText('+5 Münzen')
+  await expect(page.locator('#feedback')).toHaveText('Richtig! · +1 Münze')
   await expect(pet).toHaveAttribute('data-state', 'sleep')
   const start = (await pet.boundingBox())!.x
   await pet.click()
@@ -322,7 +328,12 @@ test('Nur Streicheln und Füttern wecken das Tier für 15 Sekunden', async ({ pa
   await page.clock.fastForward(5_100)
   await expect(pet).toHaveAttribute('data-state', 'sleep')
   await menu.click()
+  await expect(page.locator('#buy-apple')).toBeDisabled()
   await expect(page.locator('#buy-carrot')).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await saveForFood(page, foods.apple.price)
+  const balance = (await saved(page)).pet.coins
+  await menu.click()
   await expect(page.locator('#feed-apple')).toBeDisabled()
   await page.locator('#buy-apple').click()
   await expect(page.locator('#buy-apple')).toBeDisabled()
@@ -332,7 +343,7 @@ test('Nur Streicheln und Füttern wecken das Tier für 15 Sekunden', async ({ pa
   await expect(page.locator('#reaction .pixel-heart')).toHaveCount(1)
   await page.clock.fastForward(14_000)
   await expect(pet).toHaveAttribute('data-state', 'sleep')
-  expect((await saved(page)).pet.coins).toBe(0)
+  expect((await saved(page)).pet.coins).toBe(balance - foods.apple.price)
 })
 
 test('Schlafgesten, Fischtraum und Schnurren der Katze', async ({ page }) => {
@@ -377,6 +388,67 @@ test('Schlafgesten, Fischtraum und Schnurren der Katze', async ({ page }) => {
   await expect(pet.locator('.dream')).toHaveCSS('opacity', '0')
 })
 
+test('Jedes Tier zeigt für jedes Futter eine andere Bewegung', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  const p = await saved(page)
+  for (const kind of Object.keys(animals) as Animal[]) {
+    p.pet.kind = kind
+    p.pet.name = animals[kind]
+    for (const food of foodKeys) p.pet.inventory[food] = 1
+    await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+    await page.reload()
+    const sequences = new Set<string>()
+    for (const food of foodKeys) {
+      await page.locator('#petMenu').press('Enter')
+      await page.locator('#feed-' + food).press('Enter')
+      await page.clock.runFor(810)
+      await expect(page.locator('#reaction .pixel-heart')).toHaveCount(foods[food].joy)
+      // Only compare the sprite, so different hearts or meal icons cannot count as motion.
+      const frames: string[] = []
+      for (let i = 0; i < 6; i++) {
+        await page.clock.runFor(160)
+        frames.push(await page.locator('#companion canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL()))
+      }
+      expect(new Set(frames).size, kind + ' / ' + food).toBeGreaterThan(1)
+      sequences.add(frames.join())
+      expect((await saved(page)).pet.inventory[food]).toBe(0)
+    }
+    expect(sequences.size, kind).toBe(foodKeys.length)
+  }
+})
+
+test('Das Tier gähnt, legt sich hin und lässt sich dabei erneut streicheln', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  await page.locator('#petMenu').press('Enter')
+  await page.locator('#adopt .primary').press('Enter')
+  const pet = page.locator('#companion')
+  const sprite = () => pet.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const resting = await sprite()
+  await pet.press('Enter')
+  await page.clock.fastForward(13_800)
+  await expect(pet).toHaveAttribute('data-state', 'settling')
+  const yawn = await sprite()
+  const position = await pet.boundingBox()
+  await page.clock.runFor(620)
+  expect(await sprite()).not.toBe(yawn)
+  expect(await pet.boundingBox()).toEqual(position)
+  await expect(pet.locator('.snores')).toHaveCount(0)
+  await pet.press('Enter')
+  await page.clock.runFor(900)
+  await expect(pet).toHaveAttribute('data-state', 'awake')
+  await page.clock.fastForward(13_000)
+  await expect(pet).toHaveAttribute('data-state', 'settling')
+  await page.clock.runFor(1100)
+  await expect(pet).toHaveAttribute('data-state', 'sleep')
+  expect(await sprite()).toBe(resting)
+})
+
 test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page }) => {
   await page.goto('./')
   const menu = page.locator('#petMenu')
@@ -401,15 +473,15 @@ test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page })
   const before = await saved(page)
   await page.locator('#teacher').click()
   await page.locator('.jump[data-id=add]').click()
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 72; i++) {
     const [a, b] = (await page.locator('#exercise code').innerText()).split('+').map(Number)
     await page.locator('#answer').fill(String(a + b))
     await enter(page)
-    await expect(page.locator('#feedback')).toContainText(i % 5 === 4 ? '+20 Münzen' : '+5 Münzen')
+    await expect(page.locator('#feedback')).toContainText(i % 5 === 4 ? '+3 Münzen' : '+1 Münze')
     await enter(page)
   }
   await page.locator('#end').click()
-  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 120 } })
+  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 100, practiceHits: 2 } })
   await menu.click()
   await page.locator('#buy-star').click()
   await page.locator('#feed-star').click()
@@ -419,5 +491,5 @@ test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page })
   expect(await pet.boundingBox()).toEqual(position)
   await page.reload()
   await expect(pet).toHaveAttribute('data-state', 'sleep')
-  expect((await saved(page)).pet.coins).toBe(20)
+  expect((await saved(page)).pet.coins).toBe(0)
 })

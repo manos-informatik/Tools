@@ -18,7 +18,11 @@ export const foods = {
 export type Food = keyof typeof foods
 export const menu = Object.keys(foods) as Food[]
 export const roundSize = 5
-export const reward = { correct: 5, topic: 30, practice: 15 }
+export const reward = { correct: 1, topic: 5, practice: 2 }
+
+export function coinUnit(count: number) {
+  return count === 1 ? 'Münze' : 'Münzen'
+}
 
 export function newPet() {
   return {

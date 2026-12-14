@@ -15,9 +15,9 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 Über **Haustier wählen** am unteren Rand kannst du eine Katze, einen Hund, ein Kaninchen, einen Fuchs, einen Pinguin oder einen Drachen auswählen und dem Tier einen Namen geben. Die Auswahl ist freiwillig.
 
 - Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. Beim Streicheln schnurrt die Katze lautlos und knetet mit den Vorderpfoten. Der Hund wedelt und das Kaninchen hoppelt.
-- 15 Sekunden nach dem letzten Streicheln oder Füttern schläft dein Tier wieder ein. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
-- Jede richtige Antwort bringt 5 Münzen. Für ein erstmals sicheres Thema gibt es 30 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 15 Münzen zusätzlich. Fehler kosten nichts.
-- Im **Futterladen** kaufst du einen Apfel (5), eine Karotte (10), einen Lieblingssnack (25), ein Festmahl (50) oder Sternenfutter (100). Mit **Füttern** gibst du deinem Tier eine Portion aus deinem Vorrat. Die Herzen zeigen, wie sehr sich dein Tier freut.
+- Dein Tier wird langsamer, gähnt und legt den Kopf ab. 15 Sekunden nach dem letzten Streicheln oder Füttern schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
+- Jede richtige Antwort bringt 1 Münze. Für ein erstmals sicheres Thema gibt es 5 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 2 Münzen zusätzlich. Fehler kosten nichts.
+- Im **Futterladen** kaufst du einen Apfel (5), eine Karotte (10), einen Lieblingssnack (25), ein Festmahl (50) oder Sternenfutter (100). Mit **Füttern** gibst du deinem Tier eine Portion aus deinem Vorrat. Jedes Tier freut sich über die fünf Futtersorten auf seine eigene Art. Das Kaninchen macht nach einer Karotte zwei Hüpfer, der Pinguin klatscht nach einem Apfel mit den Flossen.
 - Dein Tier wächst mit den ersten 24 gesicherten Themen. Du musst es nie versorgen. Unter **Futterladen** kannst du es umbenennen, wechseln oder ausblenden. Münzen und Vorräte bleiben dabei erhalten.
 
 ## Themen wechseln und überspringen
@@ -64,7 +64,7 @@ npm run dev
 | `src/main.ts`, `src/panels.ts`, `src/view.ts` | Aufgabenablauf, Dialoge und Syntaxfarben |
 | `src/landscape.ts`, `src/style.css` | Pixelgrafik und responsives Layout |
 | `src/pet.ts`, `src/pet-panel.ts`, `src/pet.css` | Münzen, Vorräte, Haustierwahl und Futterladen |
-| `src/pet-art.ts`, `src/companion.ts` | Tiergrafiken und Bewegung |
+| `src/pet-art.ts`, `src/pet-motion.ts`, `src/companion.ts` | Tiergrafiken, Futterreaktionen und Bewegung |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
 
@@ -85,7 +85,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 22 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, Haustieranimationen und Futterladen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 26 Tests in Chromium und Firefox prüfen unter anderem alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen und das Einschlafen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

@@ -7,7 +7,7 @@
   align-items: end;
   gap: 12px;
   margin: 0 clamp(16px, 4vw, 82px);
-  height: 74px;
+  min-height: 74px;
   flex: none;
 }
 #petBar canvas,
@@ -57,9 +57,12 @@
 #trail {
   flex: 1;
   min-width: 0;
+  /* Let the tallest reaction clear the save/load buttons, even for a grown pet. */
+  padding-top: 26px;
 }
 #companion {
   width: min(var(--pet-size), 100%);
+  aspect-ratio: 32 / 26;
   position: relative;
   padding: 0;
   touch-action: manipulation;
@@ -72,6 +75,10 @@
   filter: brightness(1.12);
 }
 #companion canvas {
+  /* The extra eight rows give the ears room to jump without moving the button. */
+  position: absolute;
+  bottom: 0;
+  left: 0;
   width: 100%;
   pointer-events: none;
 }
@@ -103,6 +110,7 @@
   justify-content: center;
   font: bold 14px/1 var(--mono);
   color: #c2daf3;
+  animation: fall-asleep 0.8s ease-out;
 }
 [data-state="sleep"] #reaction.left {
   right: auto;
@@ -113,6 +121,9 @@
   gap: 5px;
   transform: rotate(-12deg);
   transition: opacity 0.6s ease;
+}
+@keyframes fall-asleep {
+  from { opacity: 0; }
 }
 .snores span {
   animation: drift 4.8s ease-in-out infinite;

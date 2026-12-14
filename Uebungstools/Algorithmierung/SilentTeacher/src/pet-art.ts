@@ -1,4 +1,5 @@
 import type { Animal } from './pet'
+import type { Motion } from './pet-motion'
 
 // Every sprite shares the same pixel grid, including the small shop icons.
 const ink = '#151627'
@@ -104,18 +105,7 @@ const flippers = [
   ['....hhh', '..hhhff', '.fffffs', '.ffsss.'],
 ]
 
-// Raise the hips as the front paws slide forward, then lift the head.
-export const stretchFrames = [
-  { back: 17, head: 14, reach: 0 },
-  { back: 15, head: 14, reach: 1 },
-  { back: 13, head: 13, reach: 2 },
-  { back: 11, head: 13, reach: 3 },
-  { back: 11, head: 13, reach: 3 },
-  { back: 13, head: 11, reach: 2 },
-  { back: 14, head: 10, reach: 1 },
-]
-
-export type Pose = 'sleep' | 'stretch' | 'walk' | 'happy' | 'idle' | 'eat'
+export type Pose = 'sleep' | 'walk' | 'happy' | 'idle' | 'eat' | Motion
 
 export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, frame = 0) {
   const g = canvas.getContext('2d')!
@@ -138,40 +128,48 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
     }))
   }
   const sleep = pose === 'sleep'
-  const stretch = pose === 'stretch' ? stretchFrames[frame] : undefined
+  const move = typeof pose === 'object' ? pose : undefined
+  const face = move?.face
   const walk = pose === 'walk'
   const happy = pose === 'happy'
   const penguin = kind === 'penguin'
-  const step = walk ? [0, 1, 0, -1][frame % 4] : 0
+  const step = walk ? [0, 1, 0, -1][frame % 4] : move?.step ?? 0
   const bounce = !walk ? 0 : kind === 'rabbit' ? [0, 1, 2, 1][frame % 4] : frame % 2
-  const reach = stretch?.reach ?? 0
-  const sway = sleep ? frame : stretch ? Math.min(2, reach)
+  const reach = move?.reach ?? 0
+  const sway = sleep ? frame : move ? move.sway ?? Math.min(2, reach)
     : walk || happy ? [0, 1, 2, 1, 0, -1, -2, -1][frame % 8] : 0
   const lift = Math.abs(sway)
   const knead = happy && kind === 'cat' ? [0, 1, 0, -1][Math.floor(frame / 2) % 4] : 0
-  const headX = penguin ? 9 + step : 14 + Number(reach > 1 && kind !== 'dog')
-  const headY = stretch?.head ?? (sleep ? 14 : pose === 'eat' ? 11 : 9 - bounce)
-  box(6, 24, 21, 2, '#040a1c88')
+  const headX = penguin ? 9 + (move?.look ?? step) : 14 + (move?.look ?? Number(reach > 1 && kind !== 'dog'))
+  const headY = move?.head ?? (sleep ? 14 : pose === 'eat' ? 11 : 9 - bounce)
+  const back = move?.back ?? (sleep ? 17 : 14 - bounce)
+  const tucked = back >= 17
+  const rise = move?.rise ?? 0
+  g.save()
+  g.translate(0, canvas.height - 26)
+  box(6 + rise, 24, 21 - rise * 2, 2, '#040a1c88')
+  g.translate(0, -rise)
   if (penguin) {
-    const belly = sleep ? 17 : 13 - bounce
-    for (const i of [-1, 1]) {
-      g.save()
-      g.translate(16, belly + 3 - lift)
-      g.scale(i, 1)
-      stamp(5, 0, flippers[lift])
-      g.restore()
+    const belly = tucked ? 17 : back - 1
+    if (!move?.clap) {
+      for (const i of [-1, 1]) {
+        g.save()
+        g.translate(16, belly + 3 - lift)
+        g.scale(i, 1)
+        stamp(5, 0, flippers[lift])
+        g.restore()
+      }
     }
     stamp(9, belly, [
       '..fffffffff..', '.ffwwwwwwwff.', 'ffwwwwwwwwwff', 'ffwwwwwwwwwff',
       'fswwwwwwwwwsf', 'sswwwwwwwwwss', '.sawwwwwwwas.',
-      ...(sleep ? [] : ['..awwwwwwwa..', '...aaaaaaa...']),
+      ...(tucked ? [] : ['..awwwwwwwa..', '...aaaaaaa...']),
     ])
-    for (const i of [-1, 1]) stamp(14 + i * 5, 22 - Number(i === step), ['.oyyo', 'ooooo'])
+    for (const i of [-1, 1]) stamp(14 + i * (rise ? 6 : 5), 22 - Number(i === step), ['.oyyo', 'ooooo'])
   } else {
     const tail = tails[kind]
-    const back = stretch?.back ?? (sleep ? 17 : 14 - bounce)
     const wag = kind === 'dog' && (happy || walk) ? [0, 2, 0, -2][frame % 4] : sway
-    stamp(10 - tail[0].length, back + (sleep ? 6 : 7) - tail.length, tail, true, kind === 'rabbit' ? 0 : wag)
+    stamp(10 - tail[0].length, back + (tucked ? 6 : 7) - tail.length, tail, true, kind === 'rabbit' ? 0 : wag)
     stamp(7, back, [
       '..hhhhhhfffff...', '.hfffffffffffss.', 'hfffffffffwwwwfs', 'ffffffffffwwwwfs',
       'sffffffffwwwwwfs', '.sssfffwwwwwwws.', '...ssssaaaaass..',
@@ -180,19 +178,26 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
     if (kind === 'dragon') stamp(6 - lift, back - 4 - lift, wings[lift])
     const paw = kind === 'fox' ? 'sss' : 'www'
     for (const [x, phase] of [[8, 1], [12, -1], [20, -1], [24, 1]]) {
+      if (move?.paw && x === 20) continue
       const front = x > 15
-      const stride = (front ? step + knead : step) * phase
-      const px = x + stride + (front ? reach : 0)
-      const py = 22 - (kind === 'rabbit' && walk ? bounce : Number(stride === 1))
-      const top = sleep ? py : front ? py - 5 : Math.min(py, back + 6)
+      const stride = (front ? step + knead : walk ? step : 0) * phase
+      const px = x + stride + (front ? reach : 0) + (rise ? (front ? 1 : -1) : 0)
+      const tuck = rise ? Math.min(2, Math.floor(rise / 2)) : 0
+      const py = 22 - tuck - (kind === 'rabbit' && walk ? bounce : Number(stride === 1))
+      const top = tucked ? py : front ? py - 5 : Math.min(py, back + 6)
       stamp(px, top, [...Array(py - top + 1).fill('ff.'), paw], true, front ? -reach : 0)
     }
   }
 
+  if (move?.sparkle) {
+    const star = ['..l..', '..y..', 'lyuyl', '..y..', '..l..']
+    stamp(4, 3 - lift, star, false)
+    stamp(25, -5 + lift, star, false)
+  }
   g.save()
   g.translate(headX, headY)
   if (kind !== 'dog' && !penguin) {
-    const tilt = kind === 'rabbit' ? -lift : kind === 'fox' && !walk && lift === 2 ? -1 : 0
+    const tilt = kind === 'rabbit' ? -sway : kind === 'fox' && !walk && lift === 2 ? -1 : 0
     stamp(kind === 'rabbit' ? 2 : 0, 2 - ears[kind].length, ears[kind], true, tilt)
   }
   stamp(0, 0, [
@@ -217,12 +222,20 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   if (kind === 'dragon') stamp(4, 6, ['.hhhhhh.', 'ffkffkff', '.hhhhhh.'], false)
   else if (penguin) stamp(6, 5, ['.yy.', 'oyyo', '.oo.'], false)
   else stamp(5, 6 - Number(kind === 'rabbit' && lift === 2), ['wwkkww', 'wwwwww', '.wwww.'], false)
-  if (kind === 'dog' && happy) stamp(7, 7, ['rr', 'pp'], false)
+  if ((kind === 'dog' && happy) || face === 'lick') stamp(7, 7, ['rr', 'pp'], false)
+  if (face === 'yawn') stamp(6, 6, ['.kk.', 'kkkk', 'kppk', '.kk.'], false)
+  const closed = sleep || face === 'closed' || face === 'yawn' || (walk && frame % 37 === 0)
   for (const x of [3, 11]) {
-    const eye = sleep || (walk && frame % 37 === 0) ? ['....', '.kkk'] : happy || stretch || pose === 'eat'
-      ? ['.kk.', 'k..k'] : ['.uk.', '.kk.', '.kk.']
+    let eye = ['.kk.', 'k..k']
+    if (closed) eye = ['....', '.kkk']
+    else if (face === 'drowsy') eye = ['....', '.kkk', '..k.']
+    else if (face === 'bright') eye = ['.kk.', 'kuyk', 'kylk', '.kk.']
+    else if (walk || pose === 'idle' || (face === 'wink' && x === 3)) eye = ['.uk.', '.kk.', '.kk.']
     stamp(x - 1, 3, eye, false)
     stamp(x === 3 ? 1 : 13, 6, ['pp'], false)
   }
+  if (move?.paw) stamp(-1, 10 - 2 * move.paw, ['.w.w.', 'wwwww', 'wwpww', 'wpppw', '.fff.'])
+  if (move?.clap) stamp(1, 9, ['hhfff...fffhh', 'ffhhff.ffhhff', '.ffhhfffhhff.', '..sssssssss..'])
+  g.restore()
   g.restore()
 }
