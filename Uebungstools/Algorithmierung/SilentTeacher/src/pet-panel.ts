@@ -90,7 +90,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
         </div>
         <label for="nickname">Name deines Haustiers</label>
         <input id="nickname" autocomplete="off" maxlength="20" value="${escape(pet.name)}" />
-        <p>Tippe dein Tier an, um es zu streicheln. Nach 15 Sekunden ohne Kontakt schläft es wieder ein.</p>
+        <p>Tippe dein Haustier an, um es zu streicheln. Nach 15 Sekunden ohne Kontakt schläft es wieder ein.</p>
         <div class="actions">
           <button type="button" id="later">${pet.kind ? 'Zurück' : 'Ohne Tier'}</button>
           <button class="primary">${pet.kind ? 'Übernehmen' : 'Auswählen'}</button>
