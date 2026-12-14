@@ -49,9 +49,9 @@ test('Musik startet nur auf Wunsch und lässt sich wieder ausschalten', async ({
   await expect(music).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('Nur eine falsch beantwortete Aufgabe bietet ein PNG für die Lernhilfe an', async ({ page }) => {
+test('Nur eine falsch beantwortete Aufgabe bietet einen fertigen fobizz-Prompt an', async ({ page }) => {
   await page.goto('./')
-  const actions = page.locator('#imageActions')
+  const actions = page.locator('#promptActions')
   await expect(actions).toBeHidden()
   await page.locator('#answer').fill('abc')
   await enter(page)
@@ -61,22 +61,41 @@ test('Nur eine falsch beantwortete Aufgabe bietet ein PNG für die Lernhilfe an'
   await page.reload()
   await expect(actions).toBeVisible()
   const before = await saved(page)
-  const pending = page.waitForEvent('download')
-  await page.locator('#saveImage').click()
-  const file = await pending
-  expect(file.suggestedFilename()).toBe('Java-Aufgabe.png')
-  const stream = await file.createReadStream()
-  const chunks = []
-  for await (const chunk of stream) chunks.push(chunk)
-  const bytes = Buffer.concat(chunks)
-  expect(bytes.toString('ascii', 1, 4)).toBe('PNG')
-  expect(bytes.readUInt32BE(16)).toBeGreaterThanOrEqual(1920)
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    configurable: true, value: { async writeText(value: string) { document.body.dataset.copied = value } },
+  }))
+  await page.locator('#copyPrompt').click()
+  await expect(page.locator('#promptStatus')).toContainText('Kopiert')
+  await page.locator('#togglePrompt').click()
+  const text = await page.locator('#taskPrompt').inputValue()
+  expect(text).toContain(materialize(before.current).query)
+  expect(text).toContain('Mein Versuch „999“')
+  expect(text).toContain('Verrate mir die Lösung nicht')
+  expect(await page.locator('body').getAttribute('data-copied')).toBe(text)
   expect(await saved(page)).toEqual(before)
   await page.locator('#submit').click()
   await expect(actions).toBeHidden()
   await page.locator('#answer').fill(display(materialize((await saved(page)).current).answer))
   await enter(page)
   await expect(actions).toBeHidden()
+})
+
+test('Der fobizz-Prompt enthält den Java-Code und lässt sich ohne Zwischenablage markieren', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#teacher').click()
+  await page.locator('summary').filter({ hasText: 'Schleifen' }).click()
+  await page.locator('.jump[data-id=for]').click()
+  await page.locator('#answer').fill('999')
+  await enter(page)
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await page.locator('#copyPrompt').click()
+  const field = page.locator('#taskPrompt')
+  await expect(field).toBeFocused()
+  const text = await field.inputValue()
+  expect(text).toContain('for-Schleife')
+  expect(text).toContain('for (int i =')
+  expect(text).toContain('Welchen Wert hat')
+  expect(await field.evaluate((e: HTMLTextAreaElement) => [e.selectionStart, e.selectionEnd])).toEqual([0, text.length])
 })
 
 test('Tastatur, Korrektur, Neuladen und Aufstieg', async ({ page }) => {

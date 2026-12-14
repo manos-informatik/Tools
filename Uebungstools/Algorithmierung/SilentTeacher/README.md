@@ -7,7 +7,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - Nach der Veröffentlichung [GitHub Pages](https://manos-informatik.github.io/Tools/Uebungstools/Algorithmierung/SilentTeacher/) oder die lokale `index.html` öffnen. Die erste Aufgabe erscheint direkt.
 - Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Wahrheitswerten mit den Pfeiltasten auswählen und mit Enter bestätigen. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
-- Nach einem Fehler kannst du mit **Bild speichern** die Aufgabe als PNG herunterladen. Wenn der Browser die Zwischenablage unterstützt, kannst du auch **Bild kopieren** wählen und das Bild in eine Lernhilfe einfügen. Es enthält den vollständigen Aufgabentext, deine Eingabe und eine Bitte um einen Hinweis. Prüfe deine Eingabe vor dem Teilen. Die Seite verschickt das Bild nicht.
+- Nach einem Fehler wählst du **Prompt für fobizz kopieren**. Füge den Text in den fobizz-Chat ein und sende ihn ab. Er enthält das Thema, die Aufgabe mit dem vollständigen Java-Code, deine Eingabe und die Bitte um einen Hinweis. Eine zusätzliche Frage brauchst du nicht. Mit **Anzeigen** kannst du den Text prüfen oder selbst kopieren. Die Seite verschickt nichts.
 - Der Lautsprecher schaltet **Am stillen See** ein und aus. Das Instrumentalstück mit 62 Schlägen pro Minute läuft in einer Schleife. Der Browser erzeugt die Musik lokal. Beim Öffnen der Seite bleibt sie aus.
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
@@ -107,7 +107,7 @@ npm run dev
 | `src/pet-panel.ts`, `src/pet-store.ts`, `src/pet.css` | Haustierwahl, Kauf, Einrichtung und Erfolge |
 | `src/pet-art.ts`, `src/pet-sprites.ts`, `src/pet-motion.ts` | Pixelgrafiken und Bewegungsabläufe |
 | `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und interaktive Landschaft |
-| `src/music.ts`, `src/task-image.ts` | Musik mit Web Audio und lokaler PNG-Export |
+| `src/music.ts`, `src/task-prompt.ts` | Musik mit Web Audio und Textprompt für fobizz |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
 
@@ -128,7 +128,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
 - `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 58 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Bildexport, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. 60 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, fobizz-Prompts, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, das Einschlafen, 18 Beschäftigungen, alle elf Tricks, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

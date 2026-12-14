@@ -457,7 +457,7 @@ input::placeholder {
   color: #fecdd3;
   border-color: var(--danger);
 }
-#imageActions {
+#promptActions {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -465,14 +465,26 @@ input::placeholder {
   font-size: clamp(.74rem, 3.6vw, .88rem);
   color: var(--ice);
 }
-#imageActions button {
-  flex: 1;
+#promptActions button {
   background: #243a56;
   padding: 0 4px;
   gap: 6px;
 }
-#imageActions svg { width: 17px; }
-#imageStatus:not(:empty) { width: 100%; padding: 6px 0; }
+#copyPrompt { flex: 1; color: #96f2ff; }
+#togglePrompt { min-width: 6.6em; }
+#promptActions svg { width: 17px; }
+#taskPrompt {
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px solid #456080;
+  border-radius: 10px;
+  background: #101d31;
+  color: var(--text);
+  font: .9rem/1.5 var(--mono);
+  resize: vertical;
+}
+#promptStatus:not(:empty) { width: 100%; padding: 6px 0; }
 .steps {
   display: block;
   font-size: 0.97rem;

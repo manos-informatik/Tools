@@ -2,7 +2,7 @@ import { catalog, concept } from './catalog'
 import { check, display } from './check'
 import { landscape } from './landscape'
 import { musicButton } from './music'
-import { offerImage } from './task-image'
+import { offerPrompt } from './task-prompt'
 import {
   advance,
   freshRound,
@@ -104,12 +104,12 @@ function render(focus = true, earned = 0) {
   choose(state().draft)
   for (const opt of options) opt.disabled = checked
   button.innerHTML = checked ? 'Weiter' + icon('next') : 'Prüfen' + icon('enter')
-  el('imageActions').hidden = true
+  el('promptActions').hidden = true
   feedback.replaceChildren()
   feedback.className = ''
   if (checked) {
     const ok = check(t, state().draft).correct
-    if (!ok) offerImage(t, c.title, state().draft)
+    if (!ok) offerPrompt(t, c.title, state().draft)
     feedback.className = ok ? 'success' : 'error'
     const remaining = catalog.length - mastered(p).length
     let success = 'Richtig!'

@@ -74,10 +74,11 @@
               <button type="submit" class="primary" id="submit"></button>
             </div>
             <div id="feedback" aria-live="polite"></div>
-            <div id="imageActions" hidden>
-              <button type="button" id="copyImage" data-icon="copy">Bild kopieren</button>
-              <button type="button" id="saveImage" data-icon="down">Bild speichern</button>
-              <span id="imageStatus" role="status"></span>
+            <div id="promptActions" hidden>
+              <button type="button" id="copyPrompt" data-icon="copy">Prompt für fobizz kopieren</button>
+              <button type="button" id="togglePrompt" aria-controls="taskPrompt" aria-expanded="false">Anzeigen</button>
+              <textarea id="taskPrompt" aria-label="Prompt für fobizz" rows="8" readonly hidden></textarea>
+              <span id="promptStatus" role="status"></span>
             </div>
           </form>
           <div class="card-foot">
