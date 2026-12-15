@@ -9,11 +9,8 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -22,11 +19,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
+      course_sha256: ${{ steps.site.outputs.course_sha256 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,24 +38,68 @@ jobs:
           npm test
           npm run build
       - name: Prepare static site
+        id: site
         run: |
           course=Uebungstools/Algorithmierung/SilentTeacher
           mkdir -p "$RUNNER_TEMP/site/$course"
           git archive HEAD -- . ":(exclude)$course" | tar -x -C "$RUNNER_TEMP/site"
           cp "$course/dist/index.html" "$RUNNER_TEMP/site/$course/"
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+          echo "course_sha256=$(sha256sum "$course/dist/index.html" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Upload artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Wait for this build's Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          # Upload can finish before the artifact appears in the run's listing.
+          test -n "$ARTIFACT_ID"
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages"
+          for delay in 0 1 2 4 8 15 30; do
+            sleep "$delay"
+            if id=$(gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id') && [[ "$id" == "$ARTIFACT_ID" ]]; then
+              exit 0
+            fi
+          done
+          echo "::error::Pages artifact $ARTIFACT_ID is missing or ambiguous in run $GITHUB_RUN_ID"
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Verify published exercises
         working-directory: Uebungstools/Algorithmierung/SilentTeacher
         env:
-          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          PAGES_URL: ${{ needs.deploy.outputs.page_url }}
+          COURSE_SHA256: ${{ needs.build.outputs.course_sha256 }}
         run: |
+          npm ci
           npx playwright install --with-deps chromium
-          node scripts/live.mjs "$PAGES_URL"
+          node --import tsx scripts/live.mjs "$PAGES_URL"
