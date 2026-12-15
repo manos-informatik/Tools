@@ -1,5 +1,5 @@
 import { catalog, concept } from './catalog'
-import { check, display } from './check'
+import { check, answerText } from './check'
 import { landscape } from './landscape'
 import { musicButton } from './music'
 import { offerPrompt } from './task-prompt'
@@ -36,7 +36,7 @@ const state = () => practice ?? p
 const item = () => materialize(state().current)
 const input = el<HTMLInputElement>('answer')
 const binary = el('binary')
-const options = [...binary.querySelectorAll('button')]
+let options: HTMLButtonElement[] = []
 const feedback = el('feedback')
 const button = el<HTMLButtonElement>('submit')
 const exercise = el('exercise')
@@ -55,21 +55,33 @@ function write(raw: string) {
   feedback.className = ''
 }
 function choose(v: string) {
-  for (const opt of options) opt.setAttribute('aria-pressed', String(opt.textContent === v))
+  for (const opt of options) opt.setAttribute('aria-pressed', String(opt.value === v))
 }
-for (const opt of options)
-  opt.onclick = () => {
-    write(opt.textContent!)
-    choose(opt.textContent!)
-    button.focus()
-  }
+function setOptions(labels: string[], truth: boolean) {
+  binary.setAttribute('aria-label', labels[0] === 'true' ? 'Wahrheitswert' : 'Antwort auswählen')
+  binary.classList.toggle('symbols', labels.length > 2)
+  options = labels.map((label, index) => {
+    const opt = document.createElement('button')
+    opt.type = 'button'
+    opt.textContent = label
+    opt.value = truth ? String(index === 0) : label
+    opt.onclick = () => {
+      write(opt.value)
+      choose(opt.value)
+      button.focus()
+    }
+    return opt
+  })
+  binary.replaceChildren(...options)
+}
 binary.onkeydown = (e) => {
   if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     e.preventDefault()
-    const opt = options[Number(e.key === 'ArrowRight' || e.key === 'ArrowDown')]
+    const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1
+    const opt = options[(options.indexOf(e.target as HTMLButtonElement) + delta + options.length) % options.length]
     opt.focus()
-    write(opt.textContent!)
-    choose(opt.textContent!)
+    write(opt.value)
+    choose(opt.value)
   }
 }
 input.oninput = () => write(input.value)
@@ -90,8 +102,10 @@ function render(focus = true, earned = 0) {
   el('transfer').hidden = !!practice
   el('transferStatus').textContent = ''
   exercise.innerHTML = problem(t)
-  input.hidden = truth
-  input.value = truth ? '' : state().draft
+  const choices = t.flow?.choices ?? (truth ? ['true', 'false'] : [])
+  setOptions(choices, truth)
+  input.hidden = choices.length > 0
+  input.value = input.hidden ? '' : state().draft
   input.inputMode =
     typeof t.answer === 'string'
       ? 'text'
@@ -100,7 +114,7 @@ function render(focus = true, earned = 0) {
         : 'numeric'
   input.placeholder = typeof t.answer === 'string' ? 'Dein Text' : 'Deine Antwort'
   input.readOnly = checked
-  binary.hidden = !truth
+  binary.hidden = !input.hidden
   choose(state().draft)
   for (const opt of options) opt.disabled = checked
   button.innerHTML = checked ? 'Weiter' + icon('next') : 'Prüfen' + icon('enter')
@@ -109,7 +123,8 @@ function render(focus = true, earned = 0) {
   feedback.className = ''
   if (checked) {
     const ok = check(t, state().draft).correct
-    if (!ok) offerPrompt(t, c.title, state().draft)
+    const attempt = t.flow ? answerText(t, state().draft) : state().draft
+    if (!ok) offerPrompt(t, c.title, attempt)
     feedback.className = ok ? 'success' : 'error'
     const remaining = catalog.length - mastered(p).length
     let success = 'Richtig!'
@@ -120,7 +135,7 @@ function render(focus = true, earned = 0) {
     if (earned && p.pet.kind && !p.pet.hidden) success += ` · +${earned} ${coinUnit(earned)}`
     feedback.innerHTML = ok
       ? icon('check') + success
-      : `<div><span class="correction"><span class="sr-only">Deine Antwort </span><s>${escape(state().draft)}</s> → <span class="sr-only">Richtig ist </span><b>${escape(display(t.answer))}</b></span>${steps(t)}</div>`
+      : `<div><span class="correction"><span class="sr-only">Deine Antwort </span><s>${escape(attempt)}</s> → <span class="sr-only">Richtig ist </span><b>${escape(answerText(t))}</b></span>${steps(t)}</div>`
   }
   const { distinct } = requirements(p.policy, t, stats, c.id)
   const n = stats.mastered ? distinct : Math.min(stats.evidence.length, distinct)
@@ -135,7 +150,7 @@ function render(focus = true, earned = 0) {
     icon('bulb') + (stats.misses >= 3 && !practice ? 'Gelöstes Beispiel' : 'Beispiel anzeigen')
   if (focus) {
     if (checked) button.focus()
-    else if (truth) (options.find((b) => b.textContent === state().draft) ?? options[0]).focus()
+    else if (input.hidden) (options.find((b) => b.value === state().draft) ?? options[0]).focus()
     else input.focus()
   }
 }

@@ -12,6 +12,7 @@ export const sections = {
   loops: 'Schleifen',
   functions: 'Funktionen',
   arrays: 'Arrays',
+  flow: 'Flussdiagramme',
 }
 export type Award = keyof typeof sections
 export const awards = (Object.keys(sections) as Award[]).map(key => ({

@@ -52,6 +52,7 @@ export const extras = {
   branches: medal('o', 'd', ['w...w', 'w...w', '.w.w.', '..w..', '..w..']),
   loops: medal('c', 't', ['.www.', 'w...w', 'w.w..', 'w..ww', '.www.']),
   functions: medal('p', 'm', ['..www', '.w...', 'wwww.', '.w...', '.w...']),
+  flow: medal('c', 'v', ['..w..', '.w.w.', 'w...w', '.w.w.', '..w..']),
   arrays: medal('y', 't', ['ww.ww', 'w...w', 'w...w', 'w...w', 'ww.ww']),
   bow: ['rr......rr','rprr..rrpr','rpprddrppr','drrrpprrrd','drrddddrrd','dd......dd'],
   shades: ['kkkkkkkkkkkkkkk','.kuuuuk.kuuuuk.','.kuvvvk.kvvvuk.','..kmmk...kmmk..','...kk.....kk...'],

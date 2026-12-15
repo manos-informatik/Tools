@@ -2,13 +2,13 @@
 
 ## Was die Lernenden sehen
 
-Eine Aufgabe stellt eine Frage nach einem Wert. Am Anfang steht eine kleine Addition. Sobald sie sicher gelingt, erhält ein Summand einen Namen. Es folgen das Lesen, Kombinieren und Verändern von Variablen. Rechenoperationen kehren mit bekannten Variablen wieder. Erst später kommen Ganzzahldivision, Vorzeichen bei Resten, Typen, Bedingungen und Kontrollstrukturen hinzu. Vertraute Namen, kurze Ausdrücke und kleine Zahlen halten die Aufmerksamkeit bei der neuen Regel.
+Die ersten Aufgaben fragen nach einem Wert. Am Anfang steht eine kleine Addition. Sobald sie sicher gelingt, erhält ein Summand einen Namen. Es folgen das Lesen, Kombinieren und Verändern von Variablen. Rechenoperationen kehren mit bekannten Variablen wieder. Erst später kommen Ganzzahldivision, Vorzeichen bei Resten, Typen, Bedingungen und Kontrollstrukturen hinzu. Vertraute Namen, kurze Ausdrücke und kleine Zahlen halten die Aufmerksamkeit bei der neuen Regel.
 
 Der eingerückte Block enthält Java-Anweisungen oder Methoden. Darunter steht der auszuwertende Ausdruck. Pfeil, Fragezeichen und das abgesetzte Gleichheitszeichen gehören zur Frage. Bei einer falschen Antwort stehen Eingabe, Lösung und Zwischenschritt zusammen. Erst „Weiter“ wechselt die Aufgabe. Die Glühbirne zeigt eine andere gelöste Variante, möglichst mit demselben Fall. Es gibt keine Uhr und kein Ausscheiden.
 
 ## Modell und Progression
 
-[Der Katalog](src/catalog.ts) gruppiert 72 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Im automatischen Ablauf müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
+[Der Katalog](src/catalog.ts) gruppiert 77 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Im automatischen Ablauf müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
 
 | Bereich | Anzahl | Entwicklung |
 | --- | ---: | --- |
@@ -21,6 +21,9 @@ Der eingerückte Block enthält Java-Anweisungen oder Methoden. Darunter steht d
 | Schleifen | 9 | while, Schritte, Zähler, for, Rückwärtslauf, Summe, Filter und Verschachtelung |
 | Funktionen | 9 | Aufruf, Parameter, Rückgabe, lokale und globale Namen, void und Verkettung |
 | Arrays | 7 | Initialisierung, Index, Länge, Änderung, Standardwert, Durchlaufen und Auswählen |
+| Flussdiagramme | 5 | Symbole erkennen, Bedeutung zuordnen und Ausgaben von Sequenzen, Verzweigungen und Schleifen vergleichen |
+
+Die beiden Symbolthemen verlangen jeweils alle sechs Fälle. Dazu zählen Start und Ende als gemeinsames Symbol, die Anweisung, die Entscheidung, die Ein- und Ausgabe sowie Richtungspfeil und Rückpfeil. Bei den drei Vergleichsthemen zählt die Ausgabefolge für die konkreten Startwerte. Daraus lässt sich keine Gleichheit für beliebige Eingaben ableiten. Die Ja/Nein-Fragen haben dieselben Aufstiegskriterien wie Wahrheitswerte.
 
 ## Wenn Lernende selbst ein Thema wählen
 
@@ -81,11 +84,11 @@ Das freiwillige Haustier hat keinen Einfluss auf Aufgabenwahl oder Aufstieg im K
 
 **Erfahrung.** Jedes erstmals gesicherte Thema bringt dem Haustier 10 XP. Beim Füttern kommen je nach Sorte 3 bis 10 XP hinzu. Diese Punkte bleiben nach dem Ende der Verwandlung erhalten. Die fünf Aufstiege vom Baby bis zur legendären Form sind bei 50, 150, 300, 500 und 720 XP möglich. So können Lernende alle Stufen allein durch den Kurs erreichen. Füttern beschleunigt das Wachstum des Haustiers.
 
-**Erfolge sichtbar machen.** Jeder der neun Themenbereiche hat ein festes Abzeichen. Es wird automatisch vergeben, sobald alle Kompetenzen dieses Bereichs mindestens einmal sicher waren. Die Reihenfolge spielt keine Rolle. Übersprungene Themen müssen nachgeholt werden. Auch ohne Haustier können Lernende unter „Fortschritt → Erfolge“ den Stand jedes Abschnitts sehen und selbst auswählen, welche Abzeichen sie ausstellen. Freies Üben und das Testguthaben verändern diese Ziele nicht.
+**Erfolge sichtbar machen.** Jeder der zehn Themenbereiche hat ein festes Abzeichen. Es wird automatisch vergeben, sobald alle Kompetenzen dieses Bereichs mindestens einmal sicher waren. Die Reihenfolge spielt keine Rolle. Übersprungene Themen müssen nachgeholt werden. Auch ohne Haustier können Lernende unter „Fortschritt → Erfolge“ den Stand jedes Abschnitts sehen und selbst auswählen, welche Abzeichen sie ausstellen. Freies Üben und das Testguthaben verändern diese Ziele nicht.
 
 **Wiederholen.** Im Lernfortschritt zählt der aktuelle Stand. Bei den Abzeichen zählt, was schon einmal erreicht wurde. Ein späterer Fehler lässt die Kompetenz wieder offen, das Abzeichen bleibt erhalten. Für die erneute Sicherung gibt es ein goldenes Herz.
 
-**Lernziele.** Zwei besondere Kleidungsstücke und elf Tricks richten sich nach den Kompetenzen, die mindestens einmal sicher waren. Dafür zählt ein positives Wiederholungsintervall. So kann eine Kompetenz wieder zum Üben offen sein und der zugehörige Trick bleibt erhalten. Freies Üben, Überspringen, Zauberfutter und das Testguthaben schalten keine Kompetenzen frei. Die Themen spiegeln sich in den Bewegungen wider. Bei Schleifen wiederholt das Tier einen Sprung dreimal, bei Arrays sammelt es Sterne der Reihe nach ein.
+**Lernziele.** Zwei besondere Kleidungsstücke und zwölf Tricks richten sich nach den Kompetenzen, die mindestens einmal sicher waren. Dafür zählt ein positives Wiederholungsintervall. So kann eine Kompetenz wieder zum Üben offen sein und der zugehörige Trick bleibt erhalten. Freies Üben, Überspringen, Zauberfutter und das Testguthaben schalten keine Kompetenzen frei. Die Themen spiegeln sich in den Bewegungen wider. Bei Schleifen wiederholt das Tier einen Sprung dreimal, bei Arrays sammelt es Sterne der Reihe nach ein.
 
 **Ruhe beim Arbeiten.** Große Spielszenen und gezielt abrufbare Tricks bleiben im Haustierfenster. Während der Aufgaben erscheinen kurze, lautlose Reaktionen. Sie verändern weder die Eingabe noch die Schlafenszeit. Das Tier lässt sich ausblenden und braucht auch nach einer längeren Pause keine Versorgung. Die Anwendung berücksichtigt die Systemeinstellung für reduzierte Bewegung.
 

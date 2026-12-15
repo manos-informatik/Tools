@@ -1,6 +1,6 @@
 # Java – Silent Learning
 
-Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabengeneratoren und neun Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
+Eine deutschsprachige Lernanwendung ab Klasse 8 mit 77 Kompetenzen, 77 Aufgabengeneratoren und zehn Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
 
 ## Unterricht
 
@@ -12,6 +12,12 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
+
+## Flussdiagramme
+
+Unter **Lernmodus → Flussdiagramme** kannst du fünf Themen einzeln oder als Serie üben. Zuerst ordnest du den Formen und Pfeilen ihre Namen und Bedeutungen zu. Danach vergleichst du Anweisungen, Verzweigungen und Schleifen mit Java-Code. Wähle **Ja**, wenn bei den gezeigten Startwerten alle Ausgaben in derselben Reihenfolge übereinstimmen. Achte auf die Schleifengrenze und darauf, wann ein Wert ausgegeben wird.
+
+Nach einer falschen Antwort siehst du die beiden Ausgabefolgen und den entscheidenden Schritt. Der Hilfsprompt beschreibt das Diagramm in Worten. Das exportierte Bild enthält die Grafik und die Antwortmöglichkeiten.
 
 ## Dein Haustier
 
@@ -28,7 +34,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
 - **Zubehör** enthält unter anderem Rennkappe, Gaming-Headset, Neonvisier, Schleife, Krone und Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
 - **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe in der Neonstadt auf den Rennwagen oder den Spielautomaten, um mit deinem Tier zu spielen. Auf dem Platz des Rennwagens kann auch der Spielball stehen, auf dem des Automaten die Waldhütte. Zubehör und Einrichtung kaufst du nur einmal.
-- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
+- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Für alle fünf gesicherten Flussdiagramm-Themen lernt es „Wegweiser“ und folgt an einer Raute dem Weg zum Stern. Insgesamt gibt es zwölf Tricks. Das „Große Finale“ bleibt an die ursprünglichen 72 Java-Themen gebunden. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
 Du musst dein Tier nie versorgen. Unter **Haustier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Erfahrungspunkte, Abzeichen und Tricks bleiben erhalten.
@@ -55,9 +61,9 @@ Beim Laden älterer Spielstände erhältst du für noch vorhandene Portionen des
 
 ## Abzeichen ausstellen
 
-Für jeden der neun Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
+Für jeden der zehn Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
 
-Öffne **Fortschritt → Erfolge** oder **Haustier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle neun gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
+Öffne **Fortschritt → Erfolge** oder **Haustier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle zehn gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
 
 ## Themen wechseln und überspringen
 
@@ -127,8 +133,8 @@ npm run verify
 Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 unter Linux.
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
-- `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 66 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle elf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:java` prüft standardmäßig 36 Beispiele je Java-Generator mit kompiliertem Java. Bei den drei Diagrammvergleichen prüft der Test die tatsächliche Ausgabefolge gegen die des Diagramms. Die beiden Symbolübungen kommen ohne Code aus.
+- `npm run test:browser` verwendet den letzten Build. 68 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 77 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle zwölf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die zehn Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

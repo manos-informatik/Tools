@@ -7,7 +7,9 @@ export function taskPrompt(t: Task, title: string, answer: string) {
   return [
     `Ich übe mit „Java – Silent Learning“ das Thema „${title}“.`,
     code && '```java\n' + code + '\n```',
-    `Welchen Wert hat \`${t.query}\`${code ? ' nach Ausführung des Codes' : ' in Java'}?`,
+    t.flow && 'Flussdiagramm: ' + t.flow.alt,
+    t.flow ? t.query + '\nAuswahl: ' + t.flow.choices.join(' · ')
+      : `Welchen Wert hat \`${t.query}\`${code ? ' nach Ausführung des Codes' : ' in Java'}?`,
     `Mein Versuch „${answer}“ wurde als falsch markiert.`,
   ].filter(Boolean).join('\n\n')
 }

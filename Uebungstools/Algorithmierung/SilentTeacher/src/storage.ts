@@ -66,7 +66,10 @@ export function deserialize(raw: string, now = Date.now()): Progress {
     insist(p.policy[k] >= min)
   }
   let sum = 0
+  // Version 1 saves created before the flowchart section have no entries for it.
+  const legacy = catalog.every(c => c.group !== 'Flussdiagramme' || !(c.id in data.stats))
   for (const c of catalog) {
+    if (legacy && c.group === 'Flussdiagramme') continue
     const s = stats(data.stats[c.id])
     p.stats[c.id] = s
     sum += s.right + s.wrong

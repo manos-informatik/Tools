@@ -138,6 +138,7 @@ export const performances: Record<Trick, Motion[]> = {
   jump: sequence('leap', 'leap', 'leap'),
   collect: sequence('hop', 'hop', 'hop', 'glow'),
   dance: sequence('left', 'hop', 'right', 'knead', 'wave', 'wink'),
+  route: sequence('left', 'right', 'nod', 'tiptoe', 'leap', 'wave'),
   finale: sequence('bow', 'hover', 'glow', 'left', 'right', 'leap', 'glow', 'wave'),
 }
 

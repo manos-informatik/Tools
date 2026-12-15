@@ -3,6 +3,7 @@ import { types, variables } from './generators/values'
 import { branches, comparisons, operators } from './generators/logic'
 import { arrays, functions } from './generators/structures'
 import { loops } from './generators/loops'
+import { flowcharts } from './generators/flowcharts'
 import type { Concept } from './model'
 
 export const catalog = [
@@ -15,6 +16,7 @@ export const catalog = [
   ...loops,
   ...functions,
   ...arrays,
+  ...flowcharts,
 ]
 export const groups = [...new Set(catalog.map((c) => c.group))]
 export const byId = new Map(catalog.map((c) => [c.id, c]))

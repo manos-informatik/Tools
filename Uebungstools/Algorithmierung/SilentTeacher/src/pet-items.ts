@@ -72,7 +72,9 @@ export const tricks = {
   jump: { name: 'Drei Sprünge', topic: 'Schleifen', ids: group('Schleifen') },
   collect: { name: 'Sterne sammeln', topic: 'Arrays', ids: group('Arrays') },
   dance: { name: 'Sternentanz', topic: 'Methoden & Funktionen', ids: group('Funktionen') },
-  finale: { name: 'Großes Finale', topic: 'Alle Kompetenzen', ids: catalog.map(c => c.id) },
+  route: { name: 'Wegweiser', topic: 'Flussdiagramme', ids: group('Flussdiagramme') },
+  // Keep the original finale available to graduates of the Java course.
+  finale: { name: 'Großes Finale', topic: 'Java-Grundkurs', ids: catalog.filter(c => c.group !== 'Flussdiagramme').map(c => c.id) },
 }
 export type Trick = keyof typeof tricks
 export const trickKeys = Object.keys(tricks) as Trick[]

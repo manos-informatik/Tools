@@ -433,7 +433,8 @@ test('Ohne Futter bleiben die bisherigen Entwicklungsstufen und Tricks erhalten'
     assert.equal(learned, n)
     assert.equal(stage, [5, 15, 30, 50, 72].filter(at => n >= at).length)
     assert.ok(stages[stage])
-    assert.equal(known.includes('finale'), n === 72)
+    assert.equal(known.includes('finale'), n >= 72)
+    assert.equal(known.includes('route'), n === catalog.length)
     if (n === 5) assert.equal(useItem(p.pet, 'scarf', learned), true)
   }
   assert.deepEqual(petProgress(p).known, trickKeys)
@@ -441,10 +442,22 @@ test('Ohne Futter bleiben die bisherigen Entwicklungsstufen und Tricks erhalten'
   assert.deepEqual(deserialize(JSON.stringify(p)).pet, p.pet)
 })
 
+test('Lernstände vor den Flussdiagrammen behalten das Finale und erhalten leere neue Themen', () => {
+  const p = start()
+  for (const c of catalog) {
+    if (c.group === 'Flussdiagramme') delete p.stats[c.id]
+    else p.stats[c.id].interval = 1
+  }
+  const loaded = deserialize(JSON.stringify(p))
+  assert.equal(loaded.stats.flowSymbols.interval, 0)
+  assert.ok(petProgress(loaded).known.includes('finale'))
+  assert.ok(!petProgress(loaded).known.includes('route'))
+})
+
 test('Pro abgeschlossenem Abschnitt gibt es genau ein dauerhaftes Abzeichen', () => {
   const p = start()
   assert.deepEqual(awards.map(a => a.section), groups)
-  assert.equal(awards.length, 9)
+  assert.equal(awards.length, 10)
   p.pet.coins = 1_000_000
   for (let i = 0; i < 120; i++) rewardPractice(p.pet)
   assert.ok(achievements(p).every(a => !a.earned))
