@@ -1,17 +1,17 @@
 import { section, task, type Diagram, type Params, type Task } from '../model'
 
 const flow = section('Flussdiagramme')
-const names = ['Start / Ende', 'Anweisung', 'Entscheidung', 'Ein- / Ausgabe', 'Richtung', 'Wiederholung']
-const roles = ['Beginn oder Abschluss', 'Wert verändern', 'Bedingung prüfen', 'Daten lesen oder zeigen', 'Nächster Schritt', 'Zurück zur Prüfung']
+const names = ['Start / Ende', 'Anweisung', 'Entscheidung', 'Ein-/Ausgabe', 'Ablaufpfeil']
+const roles = ['Start oder Ende angeben', 'Variablenwert verändern', 'Bedingung prüfen', 'Daten ein- oder ausgeben', 'Ablaufrichtung anzeigen']
 const explanations = [
-  'Die abgerundete Form kennzeichnet den Anfang oder das Ende.',
-  'Im Rechteck führt das Programm eine Anweisung aus, etwa eine Zuweisung.',
-  'Die Raute prüft eine Bedingung. Folge je nach Ergebnis dem Ja- oder Nein-Pfad.',
+  'Das abgerundete Rechteck markiert den Beginn oder das Ende des Algorithmus.',
+  'Das Rechteck steht für eine Anweisung. Eine Zuweisung kann zum Beispiel einen Variablenwert verändern.',
+  'An der Raute wird eine Bedingung geprüft. Das Ergebnis bestimmt, ob der Ablauf dem Ja- oder dem Nein-Pfad folgt.',
   'Das Parallelogramm steht für die Eingabe oder Ausgabe von Daten.',
-  'Die Pfeilspitze zeigt, welcher Schritt als Nächstes folgt.',
-  'Der Rückpfeil führt wieder zur Bedingung. Der Startwert wird nicht erneut gesetzt.',
+  'Die Pfeilspitze zeigt die Ablaufrichtung an. Sie weist auf den nächsten Schritt.',
 ]
-const colors = ['#9cdf93', '#9dc7c8', '#ffc350', '#ff96b5', '#cfdded', '#ffa54f']
+const colors = ['#9cdf93', '#9dc7c8', '#ffc350', '#ff96b5', '#cfdded']
+const returnColor = '#ffa54f'
 const label = (x: number, y: number, text: string, color: string) =>
   `<text x="${x}" y="${y+5}" fill="${color}" font-family="monospace" font-size="15" font-weight="600" text-anchor="middle">${text.replaceAll('<', '&lt;')}</text>`
 
@@ -27,22 +27,26 @@ function node(kind: number, x: number, y: number, text: string) {
 }
 
 function arrow(path: string, color = colors[4]) {
-  return `<path d="${path}" fill="none" stroke="${color}" stroke-width="1.6" marker-end="url(#tip)"/>`
+  return `<path d="${path}" fill="none" stroke="${color}" stroke-width="1.6" marker-end="url(#${color === returnColor ? 'back' : 'tip'})"/>`
 }
 const down = (x: number, a: number, b: number, color?: string) => arrow(`M${x} ${a}V${b}`, color)
 function picture(w: number, h: number, body: string, alt: string, choices: string[], output?: number[]): Diagram {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-    <defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#cfdded"/></marker></defs>
+    <defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#cfdded"/></marker>
+    <marker id="back" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="${returnColor}"/></marker></defs>
     ${body}</svg>`
   return { svg, width:w, height:h, alt, choices, output }
 }
 
 function symbol(p: Params, meaning: boolean): Task {
-  const k = p.int(0,5), x = p.pick('x','i','n'), n = p.int()
-  const shapes = ['abgerundetes Rechteck','Rechteck','Raute','Parallelogramm','gerader Pfeil','nach oben zurückführender Pfeil']
+  // Keep the five existing symbols stable for saved seeds. Redistribute the retired sixth slot.
+  const slot = p.int(0,5)
+  const k = slot < names.length ? slot : p.int(0,names.length-1)
+  const x = p.pick('x','i','n'), n = p.int()
+  const shapes = ['abgerundetes Rechteck','Rechteck','Raute','Parallelogramm','gerader Pfeil']
   const content = [p.flip ? 'Start' : 'Ende', p.level === 2 ? x+'++' : x+' = '+n, x+' < '+n+'?', p.flip ? 'println('+x+')' : 'lies '+x]
   const text = p.level === 0 || k >= 4 ? '' : content[k]
-  const body = k < 4 ? node(k, 100, 46, text) : k === 4 ? arrow('M42 46H158') : arrow('M144 74H54V18H144',colors[5])
+  const body = k < 4 ? node(k, 100, 46, text) : arrow('M42 46H158')
   const choices = meaning ? roles : names
   const query = meaning ? 'Welche Aufgabe hat dieses Element?' : 'Welches Element siehst du?'
   const alt = shapes[k] + (text ? ' mit „'+text+'“' : '')
@@ -52,11 +56,12 @@ function symbol(p: Params, meaning: boolean): Task {
 const start = (x: number, init: string) => node(0,x,21,'Start') + down(x,36,55) + node(1,x,70,init)
 const end = (x: number, y: number) => node(0,x,y,'Ende')
 const print = (expr: string) => 'System.out.println('+expr+');'
-function compare(code: string, diagram: string, alt: string, h: number, output: number[], actual: number[], why: string): Task {
+function compare(code: string, diagram: string, alt: string, h: number, output: number[], actual: number[], why: string, control?: string): Task {
   const a = output.join(', '), b = actual.join(', ')
   const t = task('Geben beide hier dieselben Werte in derselben Reihenfolge aus?', a === b, code,
     why+'\nDiagramm → '+a+'\nJava → '+b)
-  return { ...t, flow: picture(304,h,diagram,'Start → '+alt+' → Ende',['Ja','Nein'],output) }
+  const flow = picture(304,h,diagram,'Start → '+alt+' → Ende',['Ja','Nein'],output)
+  return { ...t, flow: { ...flow, control } }
 }
 
 function sequence(p: Params) {
@@ -97,11 +102,13 @@ function branch(p: Params) {
     +label(50,158,'Ja',colors[0])+label(259,158,'Nein',colors[3])
     +node(3,74,209,'println('+positive+')')+node(3,230,209,'println('+negative+')')
     +'<path d="M74 225V244H230V225" stroke="#cfdded" stroke-width="1.6" fill="none"/>'
+    +'<circle cx="152" cy="244" r="3.5" fill="#cfdded"/>'
     +down(152,244,262)+end(152,277)
   const javaYes = same ? yes : !yes
-  return compare(code,diagram,init+' → '+test+'? Ja → Ausgabe '+positive+', Nein → Ausgabe '+negative,299,
+  return compare(code,diagram,init+' → '+test+'? Ja → Ausgabe '+positive+', Nein → Ausgabe '+negative+'. Beide Pfade treffen sich wieder',299,
     [yes ? positive : negative],[javaYes ? positive : negative],
-    'Für x = '+n+' gilt im Diagramm „'+test+'“ → '+(yes?'Ja':'Nein')+'. Java prüft „'+condition+'“ → '+javaYes+'.')
+    'Für x = '+n+' gilt im Diagramm „'+test+'“ → '+(yes?'Ja':'Nein')+'. Java prüft „'+condition+'“ → '+javaYes+'.',
+    'Die Verzweigung führt genau einen Zweig aus. Danach treffen die Pfade zusammen. Es gibt keinen Rücksprung zur Bedingung.')
 }
 
 function loop(p: Params) {
@@ -115,12 +122,13 @@ function loop(p: Params) {
   const diagram = start(124,init)+down(124,85,105)+node(2,124,136,test+'?')
     +arrow('M189 136H251V189')+label(226,123,'Nein',colors[3])+end(251,204)
     +down(124,167,188)+label(146,178,'Ja',colors[0])+node(3,124,204,'println(i)')
-    +down(124,220,241)+node(1,124,256,update)+arrow('M67 256H19V136H59',colors[5])
+    +down(124,220,241)+node(1,124,256,update)+arrow('M67 256H19V136H59',returnColor)
   const output = [], actual = []
   for (let i=from; i<limit; i+=step) output.push(i)
   for (let i=from; inclusive ? i<=bound : i<bound; i+=step) actual.push(i)
-  return compare(code,diagram,init+' → '+test+'? Ja → Ausgabe i → '+update+' → zurück zur Prüfung. Nein',282,
-    output,actual,'Nach jeder Ausgabe steigt i um '+step+'. Prüfe bei i = '+limit+' die Grenzen „'+test+'“ und „'+condition+'“.')
+  return compare(code,diagram,init+' → '+test+'? Ja → Ausgabe i → '+update+' → zurück zur Prüfung der Schleifenbedingung. Nein',282,
+    output,actual,'Nach jeder Ausgabe steigt i um '+step+'. Prüfe bei i = '+limit+' die Grenzen „'+test+'“ und „'+condition+'“.',
+    'Nach der Zähleränderung führt der orange Pfeil zurück zur Schleifenbedingung. Sie wird erneut geprüft. Bei „Nein“ endet die Schleife.')
 }
 
 export const flowcharts = [

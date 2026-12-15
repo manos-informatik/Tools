@@ -779,6 +779,17 @@ label {
 }
 .flow-grid img { display: block; max-width: 100%; margin: 7px auto; }
 .flow-grid.compare img { width: min(100%, 315px); }
+.flow-grid.compare section:last-child { display: flex; flex-direction: column; }
+.flow-control {
+  margin: auto 0 0;
+  padding: 12px 15px;
+  border-top: 1px solid #30415b;
+  background: #112239;
+  text-align: left;
+  color: #c4d9ee;
+  font-size: .91rem;
+  line-height: 1.45;
+}
 .flow-grid.compare pre {
   border: none;
   background: transparent;
@@ -791,12 +802,15 @@ label {
 .flow-answer { display: block; color: #6ee7b7; margin: 12px; }
 .answer-row:has(.symbols) { flex-wrap: wrap; }
 #binary.symbols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(158px, 45%), 1fr));
+  flex-wrap: wrap;
   flex-basis: 100%;
   height: auto;
 }
 #binary.symbols button {
+  flex: 1 1 min(178px, 45%);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  height: auto;
   font: inherit;
   font-size: .94rem;
   min-height: 46px;

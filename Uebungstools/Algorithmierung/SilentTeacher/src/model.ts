@@ -1,6 +1,6 @@
 export type Level = 0 | 1 | 2
 export type Value = string | number | boolean
-export type Diagram = { svg: string, alt: string, width: number, height: number, choices: string[], output?: number[] }
+export type Diagram = { svg: string, alt: string, width: number, height: number, choices: string[], output?: number[], control?: string }
 export type Task = {
   flow?: Diagram
   code: string

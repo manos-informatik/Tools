@@ -23,7 +23,7 @@ Der eingerückte Block enthält Java-Anweisungen oder Methoden. Darunter steht d
 | Arrays | 7 | Initialisierung, Index, Länge, Änderung, Standardwert, Durchlaufen und Auswählen |
 | Flussdiagramme | 5 | Symbole erkennen, Bedeutung zuordnen und Ausgaben von Sequenzen, Verzweigungen und Schleifen vergleichen |
 
-Die beiden Symbolthemen verlangen jeweils alle sechs Fälle. Dazu zählen Start und Ende als gemeinsames Symbol, die Anweisung, die Entscheidung, die Ein- und Ausgabe sowie Richtungspfeil und Rückpfeil. Bei den drei Vergleichsthemen zählt die Ausgabefolge für die konkreten Startwerte. Daraus lässt sich keine Gleichheit für beliebige Eingaben ableiten. Die Ja/Nein-Fragen haben dieselben Aufstiegskriterien wie Wahrheitswerte.
+Die beiden Symbolthemen verlangen jeweils fünf Fälle. Dazu zählen Start und Ende als gemeinsames Symbol, die Anweisung, die Entscheidung, die Ein- und Ausgabe sowie der Ablaufpfeil. Bei einer Verzweigung führen die dargestellten Zweige wieder zusammen. Bei einer Schleife führt ein Ablaufpfeil zurück zur Schleifenbedingung. Bei den drei Vergleichsthemen zählt die Ausgabefolge für die konkreten Startwerte. Daraus lässt sich keine Gleichheit für beliebige Eingaben ableiten. Die Ja/Nein-Fragen haben dieselben Aufstiegskriterien wie Wahrheitswerte.
 
 ## Wenn Lernende selbst ein Thema wählen
 

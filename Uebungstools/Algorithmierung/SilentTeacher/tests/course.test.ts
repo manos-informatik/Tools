@@ -442,6 +442,42 @@ test('Ohne Futter bleiben die bisherigen Entwicklungsstufen und Tricks erhalten'
   assert.deepEqual(deserialize(JSON.stringify(p)).pet, p.pet)
 })
 
+test('Symbolaufgaben verlangen fünf Elemente und übernehmen ältere Antworten', () => {
+  for (const id of ['flowSymbols', 'flowRoles']) {
+    const c = concept(id)
+    assert.equal(c.cases.length, 5)
+    const rng = random(579)
+    const seen = new Set<string>()
+    for (let i = 0; i < 200; i++) {
+      const t = c.generate(new Params((i % 3) as Level, rng))
+      assert.equal(t.flow?.choices.length, 5)
+      assert.ok(t.flow?.choices.includes(String(t.answer)))
+      assert.ok(!t.flow?.alt.includes('zurückführender Pfeil'))
+      seen.add(t.variant)
+    }
+    assert.deepEqual(seen, new Set(c.cases))
+  }
+  const p = start()
+  p.current = { ...p.current, id: 'flowRoles', seed: 0 }
+  submit(p, 'Variablenwert verändern')
+  assert.equal(p.stats.flowRoles.streak, 1)
+  p.draft = 'Wert verändern'
+  p.stats.flowRoles.evidence[0].result = p.draft
+  const restored = deserialize(JSON.stringify(p))
+  assert.equal(restored.draft, 'Variablenwert verändern')
+  assert.equal(restored.stats.flowRoles.evidence[0].result, restored.draft)
+
+  p.draft = 'Zurück zur Prüfung'
+  const s = p.stats.flowRoles
+  s.recent[0] = '\n\nWelche Aufgabe hat dieses Element?\nnach oben zurückführender Pfeil'
+  Object.assign(s.evidence[0], { variant: 'Wiederholung', result: p.draft, key: s.recent[0] })
+  const next = deserialize(JSON.stringify(p))
+  assert.equal(next.checked, false)
+  assert.equal(next.stats.flowRoles.right, 1)
+  assert.equal(next.stats.flowRoles.evidence.length, 0)
+  assert.deepEqual(next.pet, p.pet)
+})
+
 test('Lernstände vor den Flussdiagrammen behalten das Finale und erhalten leere neue Themen', () => {
   const p = start()
   for (const c of catalog) {

@@ -69,8 +69,9 @@ export function problem(item: Task, solution = false) {
       .join('')}</code></pre>`
   const listing = [item.members, item.code].filter(Boolean).join('\n\n')
   if (item.flow) {
-    const { svg, alt } = item.flow
-    const code = listing ? `<section><b>Java-Code</b>${block(listing)}</section>` : ''
+    const { svg, alt, control } = item.flow
+    const note = control ? `<p class="flow-control">${escape(control)}</p>` : ''
+    const code = listing ? `<section><b>Java-Code</b>${block(listing)}${note}</section>` : ''
     return `<div class="flow-question">${escape(item.query)}</div>
       <div class="flow-grid ${listing ? 'compare' : ''}">
         <section>${listing ? '<b>Flussdiagramm</b>' : ''}

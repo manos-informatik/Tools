@@ -1,6 +1,6 @@
 import { byId, catalog, concept } from './catalog'
 import { limits, storageKey, type Policy } from './config'
-import { materialize, start, type Progress, type Stats } from './learning'
+import { advance, materialize, start, type Progress, type Stats } from './learning'
 import { check } from './check'
 import { animals, durationMinutes, menu, minute, reward, roundSize } from './pet'
 import { items, petProgress, slot, unlocked, type Item } from './pet-items'
@@ -52,6 +52,31 @@ function stats(s: Stats): Stats {
       level: number(e.level, 2) as 0 | 1 | 2,
     })),
     recent: s.recent.map((v) => str(v)),
+  }
+}
+
+// Earlier files store the displayed option labels in drafts and mastery evidence.
+const renamed = new Map([
+  ['Ein- / Ausgabe', 'Ein-/Ausgabe'], ['Richtung', 'Ablaufpfeil'],
+  ['Beginn oder Abschluss', 'Start oder Ende angeben'], ['Wert verändern', 'Variablenwert verändern'],
+  ['Daten lesen oder zeigen', 'Daten ein- oder ausgeben'], ['Nächster Schritt', 'Ablaufrichtung anzeigen'],
+  ['Wiederholung', ''], ['Zurück zur Prüfung', ''],
+])
+function updateSymbols(p: Progress, now: number) {
+  for (const id of ['flowSymbols', 'flowRoles']) {
+    const s = p.stats[id]
+    s.evidence = s.evidence.filter(e => e.variant !== 'Wiederholung')
+    for (const e of s.evidence) {
+      e.variant = renamed.get(e.variant) ?? e.variant
+      e.result = renamed.get(e.result) ?? e.result
+    }
+    const paused = p.paused[id]
+    if (paused) paused.draft = renamed.get(paused.draft) ?? paused.draft
+    if (p.current.id !== id) continue
+    const replacement = renamed.get(p.draft)
+    p.draft = replacement ?? p.draft
+    // Keep an already graded result, even if the question or chosen option was retired.
+    if (p.checked && (replacement === '' || s.recent[0]?.endsWith('nach oben zurückführender Pfeil'))) advance(p, now)
   }
 }
 
@@ -171,6 +196,7 @@ export function deserialize(raw: string, now = Date.now()): Progress {
       p.paused[key] = { level: task.level, seed: number(task.seed, 4294967295), draft: str(task.draft, 80) }
     }
   }
+  updateSymbols(p, now)
   if (p.checked) {
     const result = check(materialize(p.current), p.draft)
     insist(result.valid && result.correct === p.stats[id].streak > 0)
