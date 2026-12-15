@@ -195,7 +195,8 @@ el('form').onsubmit = (e) => {
     const stats = p.stats[round.id]
     const misses = practice ? practiceMisses.get(round.id) ?? 0 : stats.misses
     const wasMastered = stats.mastered
-    const securedBefore = stats.interval > 0
+    const section = concept(round.id).group
+    const earnedBefore = achievements(p).some(a => a.section === section && a.earned)
     const gold = p.pet.life.gold
     const previous = petProgress(p)
     if (practice) {
@@ -205,8 +206,8 @@ el('form').onsubmit = (e) => {
     } else submit(p, raw)
     if (!practice || result.correct) persist()
     render(true, p.pet.coins - before)
-    const award = !securedBefore && stats.interval > 0
-      ? achievements(p).find(a => a.earned && a.section === concept(round.id).group)
+    const award = !earnedBefore && stats.interval > 0
+      ? achievements(p).find(a => a.earned && a.section === section)
       : undefined
     if (award) feedback.append(' · Abzeichen für „' + award.section + '“')
     if (!p.pet.kind || p.pet.hidden) return

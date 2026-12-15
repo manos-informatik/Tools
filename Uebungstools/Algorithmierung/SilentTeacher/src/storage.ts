@@ -1,5 +1,5 @@
 import { byId, catalog, concept } from './catalog'
-import { limits, storageKey, type Policy } from './config'
+import { defaults, limits, storageKey, type Policy } from './config'
 import { advance, materialize, resumeCourse, start, type Progress, type Stats } from './learning'
 import { check } from './check'
 import { animals, durationMinutes, menu, minute, reward, roundSize } from './pet'
@@ -95,8 +95,13 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   }
   // Version 1 saves created before the flowchart section have no entries for it.
   const legacy = catalog.every(c => c.group !== 'Flussdiagramme' || !(c.id in data.stats))
+  const oldNumbers = !Object.hasOwn(data.stats, 'randomBounds')
+  if (oldNumbers && p.policy.required === 3 && p.policy.streak === 2 && p.policy.reviewGap === 6) {
+    p.policy.required = defaults.required
+  }
   for (const c of catalog) {
     if (legacy && c.group === 'Flussdiagramme') continue
+    if (oldNumbers && c.id === 'randomBounds') continue
     const s = stats(data.stats[c.id])
     p.stats[c.id] = s
   }
@@ -104,6 +109,10 @@ export function deserialize(raw: string, now = Date.now()): Progress {
     if (Object.hasOwn(data.stats, id)) p.stats[id] = stats(data.stats[id])
   }
   const sum = Object.values(p.stats).reduce((total, s) => total + s.right + s.wrong, 0)
+  if ((oldNumbers || data.legacyNumbersAward === true) &&
+      ['add', 'mul', 'divide', 'mod'].every(key => p.stats[key].interval > 0)) {
+    p.legacyNumbersAward = true
+  }
   if (data.displayed !== undefined) {
     const earned = achievements(p).filter(a => a.earned).map(a => a.key)
     insist(Array.isArray(data.displayed) && data.displayed.every(key => earned.includes(key)))
@@ -205,6 +214,21 @@ export function deserialize(raw: string, now = Date.now()): Progress {
     }
   }
   updateSymbols(p, now)
+  if (oldNumbers) {
+    // Only the new exact divisions and int/int comparisons change a saved answer.
+    const changed = (key: string, round: Pick<Progress['current'], 'seed' | 'level'>) => {
+      if (key !== 'mod' && key !== 'fraction') return false
+      const { variant } = materialize({ ...p.current, ...round, id: key })
+      return variant === 'exact' || variant === 'integer'
+    }
+    for (const [key, round] of Object.entries(p.paused)) {
+      if (changed(key, round)) round.draft = ''
+    }
+    if (changed(id, p.current)) {
+      if (p.checked) advance(p, now)
+      else p.draft = ''
+    }
+  }
   if (obsolete) resumeCourse(p, now)
   if (p.checked) {
     const result = check(materialize(p.current), p.draft)

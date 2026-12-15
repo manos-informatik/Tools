@@ -208,7 +208,7 @@ export function teacherPanel(
           return `<label>${label}<input id="${key}" type="number" value="${p.policy[key]}" min="${limits[key][0]}" max="${limits[key][1]}" required></label>`
         })
         .join('')}
-      <p>Bei true/false und Ja/Nein zählen mindestens vier Treffer in Folge. Beide Antworten müssen vorkommen. Bereits sichere Kompetenzen bleiben erhalten.</p>
+      <p>Standardmäßig reichen zwei richtige Aufgaben in Folge mit verschiedenen Ergebnissen, davon eine mindestens auf Stufe Mittel. Alle Pflichtfälle müssen vorkommen. Bei true/false und Ja/Nein zählen mindestens vier Treffer in Folge mit beiden Antworten.</p>
       <div class="actions"><button class="secondary">Übernehmen</button><button type="button" id="default">Standardwerte</button><span role="status" id="saved"></span></div>
       </form>
     </details>

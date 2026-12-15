@@ -3,6 +3,7 @@ export type Value = string | number | boolean
 export type Diagram = { svg: string, alt: string, width: number, height: number, choices: string[], output?: number[], control?: string }
 export type Task = {
   flow?: Diagram
+  randomBound?: 'min' | 'max'
   code: string
   query: string
   answer: Value

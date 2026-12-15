@@ -25,7 +25,7 @@ import { random } from './random'
 
 test('Kurzer Rechenteil und Flussdiagramme zwischen Schleifen und Funktionen', () => {
   const arithmetic = catalog.filter(c => c.group === 'Zahlen & Rechnen')
-  assert.deepEqual(arithmetic.map(c => c.id), ['add', 'mul', 'divide', 'mod'])
+  assert.deepEqual(arithmetic.map(c => c.id), ['add', 'mul', 'divide', 'fraction', 'mod', 'randomBounds'])
   for (const c of arithmetic.slice(1)) assert.match(c.generate(new Params(0, random(80))).code, /int /)
   const first = course.findIndex(c => c.id === 'flowSymbols')
   assert.equal(course[first - 1].group, 'Schleifen')
@@ -113,6 +113,90 @@ function reply(p: Progress, yes = true, time = 1000 + p.turns) {
   assert.equal(result.correct, yes)
   advance(p, time)
 }
+test('Zwei verschiedene Treffer genügen für ++ und --, dazwischen kommen andere Themen', () => {
+  const p = start()
+  const path: string[] = []
+  while (!p.stats.dec.mastered && p.turns < 80) {
+    if (p.current.mode === 'learn') path.push(p.current.id)
+    reply(p)
+  }
+  for (const id of ['inc', 'dec']) {
+    const s = p.stats[id]
+    assert.ok(s.mastered)
+    assert.equal(s.right, 2)
+    assert.equal(new Set(s.evidence.map(e => e.result)).size, 2)
+    assert.deepEqual(s.evidence.map(e => e.level), [1, 0])
+  }
+  assert.ok(path.indexOf('dec') > path.lastIndexOf('inc') + 1)
+  const custom = start()
+  custom.policy.required = 3
+  reply(custom)
+  reply(custom)
+  assert.equal(deserialize(JSON.stringify(custom)).policy.required, 3)
+  assert.ok(!custom.stats.add.mastered)
+})
+
+test('Division, Modulo und random() verlangen jeweils beide Fälle', () => {
+  for (const id of ['fraction', 'mod', 'randomBounds']) {
+    for (let i = 0; i < 40; i++) {
+      const p = start()
+      jumpTo(p, id)
+      reply(p)
+      assert.equal(p.current.id, id)
+      reply(p)
+      const s = p.stats[id]
+      assert.ok(s.mastered, id)
+      assert.deepEqual(new Set(s.evidence.map(e => e.variant)), new Set(concept(id).cases))
+      const answers = s.evidence.map(e => Number(e.result))
+      if (id === 'fraction') assert.deepEqual(answers.map(Number.isInteger), [true, false])
+      if (id === 'mod') assert.ok(answers[0] === 0 && answers[1] > 0)
+    }
+  }
+})
+
+test('Processing fragt nach erreichbaren Grenzen für einen oder zwei Parameter', () => {
+  const rng = random(13)
+  for (const level of [0, 1, 2] as const) {
+    const bounds = new Set()
+    for (let i = 0; i < 100; i++) {
+      const t = concept('randomBounds').generate(new Params(level, rng))
+      const args = t.code.match(/random\(([^)]+)\)/)![1].split(',').map(Number)
+      assert.equal(args.length, level ? 2 : 1)
+      const high = args.pop()!
+      const low = args.pop() ?? 0
+      bounds.add(t.randomBound)
+      assert.ok(low < high)
+      assert.match(t.query, t.randomBound === 'min' ? /kleinste/ : /größte/)
+      assert.equal(t.answer, t.randomBound === 'min' ? low : high - 1)
+      assert.ok(!check(t, String(high)).correct)
+    }
+    assert.deepEqual(bounds, new Set(['min', 'max']))
+  }
+})
+
+test('Alte Lernstände behalten das Rechenabzeichen und eigene Lernkriterien', () => {
+  const p = start()
+  delete p.stats.randomBounds
+  p.policy.required = 3
+  for (const id of ['add', 'mul', 'divide', 'mod']) p.stats[id].interval = 1
+  p.displayed = ['numbers']
+  p.current = freshRound('mod', 1, [], 'learn', '', t => t.answer === 0)
+  p.draft = '1'
+  const next = deserialize(JSON.stringify(p))
+  assert.equal(next.policy.required, 2)
+  assert.equal(next.draft, '')
+  assert.ok(!next.stats.randomBounds.mastered)
+  assert.deepEqual(next.displayed, ['numbers'])
+  assert.deepEqual(deserialize(JSON.stringify(next)), next)
+  p.policy.required = 5
+  p.checked = true
+  p.stats.mod.right = p.stats.mod.streak = p.turns = 1
+  const graded = deserialize(JSON.stringify(p))
+  assert.equal(graded.policy.required, 5)
+  assert.equal(graded.turns, 1)
+  assert.ok(!graded.checked)
+})
+
 function run(errors: number) {
   const p = start()
   const rng = random()

@@ -36,6 +36,7 @@ export type Progress = {
   policy: Policy
   pet: Pet
   displayed: Award[]
+  legacyNumbersAward?: boolean
   stats: Record<string, Stats>
   current: Round
   draft: string
@@ -243,7 +244,7 @@ function setRound(p: Progress, id: string, now: number, mode: Round['mode'] = 'l
   // Sample from missing cases before accepting another example of a known case.
   const gaps = missing(id, target)
   const singleResult =
-    target.evidence.length >= 2 && new Set(target.evidence.map((e) => e.result)).size === 1
+    target.evidence.length >= 1 && new Set(target.evidence.map((e) => e.result)).size === 1
   const prefer =
     mode === 'foundation' || target.mastered
       ? undefined

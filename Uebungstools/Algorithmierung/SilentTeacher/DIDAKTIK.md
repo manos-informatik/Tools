@@ -2,19 +2,21 @@
 
 ## Was die Lernenden sehen
 
-Die ersten Aufgaben fragen nach einem Wert. Am Anfang steht eine kleine Addition. Sobald sie sicher gelingt, erhält ein Summand einen Namen. Es folgen das Lesen, Kombinieren und Verändern von Variablen. Rechenoperationen kehren mit bekannten Variablen wieder. Die Multiplikation, die ganzzahlige Division und der Modulo-Operator werden an Java-Ausdrücken mit Variablen geübt. Auf die Schleifen folgen die Flussdiagramme, danach Funktionen und Arrays. Vertraute Namen, kurze Ausdrücke und kleine Zahlen halten die Aufmerksamkeit bei der neuen Regel.
+Die ersten Aufgaben fragen nach einem Wert. Am Anfang steht eine kleine Addition. Sobald sie sicher gelingt, erhält ein Summand einen Namen. Es folgen das Lesen, Kombinieren und Verändern von Variablen. Rechenoperationen kehren mit bekannten Variablen wieder. Zwischen Inkrement und Dekrement liegen das Kopieren und Tauschen von Variablenwerten. Auf die Schleifen folgen die Flussdiagramme, danach Funktionen und Arrays. Vertraute Namen, kurze Ausdrücke und kleine Zahlen halten die Aufmerksamkeit bei der neuen Regel.
+
+Bei der Division vergleichen die Lernenden zwei Ausdrücke mit denselben Zahlen. `float x = 7 / 2;` speichert `3.0`, weil bereits die ganzzahlige Division die Nachkommastellen abschneidet. `float y = 7 / 2.0f;` speichert `3.5`. Bei Modulo gehört auch eine Division mit Rest null zu den Pflichtfällen. Die Aufgaben zu [`random()` in Processing](https://processing.org/reference/random_) fragen nach der kleinsten und größten möglichen ganzen Zahl. Zum Beispiel kann `(int) random(1, 7)` die Werte 1 bis 6 liefern. Die Untergrenze ist eingeschlossen, die Obergrenze ausgeschlossen.
 
 Der eingerückte Block enthält Java-Anweisungen oder Methoden. Darunter steht der auszuwertende Ausdruck. Pfeil, Fragezeichen und das abgesetzte Gleichheitszeichen gehören zur Frage. Bei einer falschen Antwort stehen Eingabe, Lösung und Zwischenschritt zusammen. Erst „Weiter“ wechselt die Aufgabe. Die Glühbirne zeigt eine andere gelöste Variante, möglichst mit demselben Fall. Es gibt keine Uhr und kein Ausscheiden.
 
 ## Modell und Progression
 
-[Der Katalog](src/catalog.ts) gruppiert 70 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Im automatischen Ablauf müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
+[Der Katalog](src/catalog.ts) gruppiert 71 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Im automatischen Ablauf müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
 
 | Bereich | Anzahl | Entwicklung |
 | --- | ---: | --- |
-| Zahlen & Rechnen | 4 | Addition als Einstieg, Multiplikation, ganzzahlige Division und Modulo mit Variablen |
+| Zahlen & Rechnen | 6 | Addition, Multiplikation, Ganzzahldivision, Vergleich mit float, Modulo und Grenzen von random() |
 | Variablen | 13 | int, getrennte Deklaration, zweite Variable, Überschreiben, Kopie, Tausch, Selbstbezug und Kurzformen |
-| Datentypen | 8 | float, Division, Cast, String, Verkettung und boolean |
+| Datentypen | 7 | float, Cast, String, Verkettung und boolean |
 | Vergleiche | 6 | Gleichheit, Ungleichheit und vier Ordnungsvergleiche |
 | Logik | 5 | Negation, Und, Oder, Bereich und kombinierte Bedingung |
 | Verzweigungen | 4 | if, else, Fallkette, Verschachtelung |
@@ -44,13 +46,13 @@ Beim manuellen Wechsel merkt sich die Anwendung je Kompetenz die bisherige ungep
 
 Im normalen Einstieg müssen **alle** Bedingungen gleichzeitig erfüllt sein.
 
-- Mindestens drei unterschiedliche Aufgaben wurden richtig beantwortet, darunter mindestens eine auf mittlerer oder höherer Stufe.
+- Mindestens zwei unterschiedliche Aufgaben wurden richtig beantwortet, darunter mindestens eine auf mittlerer oder höherer Stufe.
 - Mindestens zwei Antworten derselben Kompetenz waren zuletzt in Folge richtig. Eingeschobene Grundlagen werden separat gezählt.
 - Mindestens zwei unterschiedliche Ergebniswerte kommen in den gespeicherten Treffern vor.
 - Bei Wahrheitswerten sind mindestens vier Treffer in Folge erforderlich. Beide Wahrheitswerte müssen vorkommen.
 - Alle definierten Pflichtfälle müssen richtig gelöst worden sein. Das umfasst bei den vier Ordnungsvergleichen kleiner, gleich und größer, bei Und und Oder die vier Kombinationen, bei Verzweigungen die möglichen Wege, beim Cast beide Vorzeichen, bei gemischten Summen Text und Zahl am Anfang und beim neuen Array gesetzte und voreingestellte Elemente.
 
-Über „Lernmodus → Lernkriterien“ lassen sich die Anzahl verschiedener Treffer von 3 bis 7, die Trefferfolge von 2 bis 6 und der früheste Abstand für Wiederholungen von 3 bis 20 Aufgaben ändern. Die effektive Mindestzahl unterschiedlicher Beispiele ist das Maximum aus Sollzahl, Serienlänge und Zahl der Pflichtfälle. Die Balken zeigen gesammelte unterschiedliche Treffer. Für den Aufstieg gelten zusätzlich die anderen Bedingungen. Änderungen werden bei den folgenden Wertungen wirksam. Vorher gesicherte Kompetenzen bleiben erhalten.
+Über „Lernmodus → Lernkriterien“ lassen sich die Anzahl verschiedener Treffer von 2 bis 7, die Trefferfolge von 2 bis 6 und der früheste Abstand für Wiederholungen von 3 bis 20 Aufgaben ändern. Die effektive Mindestzahl unterschiedlicher Beispiele ist das Maximum aus Sollzahl, Serienlänge und Zahl der Pflichtfälle. Die Balken zeigen gesammelte unterschiedliche Treffer. Für den Aufstieg gelten zusätzlich die anderen Bedingungen. Änderungen werden bei den folgenden Wertungen wirksam. Vorher gesicherte Kompetenzen bleiben erhalten.
 
 ## Auswahl der nächsten Aufgabe
 
@@ -62,7 +64,7 @@ Im normalen Einstieg müssen **alle** Bedingungen gleichzeitig erfüllt sein.
 4. **Weiter festigen.** Fehlt noch ein Nachweis, bleibt die Kompetenz aktiv. Die erste Aufgabe ist leicht, nach einem Treffer folgt die mittlere Stufe. Ab zwei Treffern in Folge und mindestens dreimal so vielen richtigen wie falschen Antworten wird die höhere Stufe genutzt. Je nach Konzept ändern sich Wertebereiche, Anzahl von Schritten, Anzahl verwendeter Namen oder Kombinationen. Bei einfachen Konzepten bleiben die drei Stufen bewusst ähnlich.
 5. **Wiederholen oder aufsteigen.** Erst nach Sicherung wird eine fällige Wiederholung eingeschoben oder die erste offene, nicht ausgelassene Kompetenz aus der Lernreihenfolge mit sicheren oder manuell übersprungenen Voraussetzungen gewählt. Es gibt keine zufällige Freischaltung. Sind alle Kompetenzen sicher, bleibt freies Weiterlernen über fällige oder am längsten nicht gesehene Kompetenzen möglich.
 
-Der Generator bevorzugt noch fehlende Pflichtfälle. Sind bereits mehrere Beispiele mit nur einem Ergebnis gelöst, sucht er nach einem anderen Ergebnis. Er versucht bis zu 256 Startwerte und meidet die letzten Aufgaben und bisherigen Nachweise. Bei kleinen Aufgabenräumen darf ein älteres Beispiel zurückkehren. Die direkte Vorgängeraufgabe desselben Konzepts ist ausgeschlossen. Ein Anfangswert von 32 Bit, Kompetenz und Stufe reproduzieren das aktuelle Beispiel nach dem Laden.
+Der Generator bevorzugt noch fehlende Pflichtfälle. Sind alle Pflichtfälle abgedeckt, sucht er bereits nach dem ersten Treffer nach einem anderen Ergebnis. Er versucht bis zu 256 Startwerte und meidet die letzten Aufgaben und bisherigen Nachweise. Bei kleinen Aufgabenräumen darf ein älteres Beispiel zurückkehren. Die direkte Vorgängeraufgabe desselben Konzepts ist ausgeschlossen. Ein Anfangswert von 32 Bit, Kompetenz und Stufe reproduzieren das aktuelle Beispiel nach dem Laden.
 
 ## Wiederholung und Pausen
 
@@ -82,7 +84,7 @@ Das freiwillige Haustier hat keinen Einfluss auf Aufgabenwahl oder Aufstieg im K
 
 **Lernhilfe.** Nach einer falschen Antwort erstellt die Seite einen Textprompt mit Thema, Aufgabe und eigenem Versuch. Der Megaprompt in fobizz legt fest, dass die Lernhilfe höchstens einen kurzen Hinweis gibt, eine Frage zum nächsten Schritt stellt und die Lösung offenlässt. Die Lernenden entscheiden selbst, ob und wo sie den Text einfügen.
 
-**Erfahrung.** Jedes erstmals gesicherte Thema bringt dem Haustier 10 XP. Beim Füttern kommen je nach Sorte 3 bis 10 XP hinzu. Diese Punkte bleiben nach dem Ende der Verwandlung erhalten. Die fünf Aufstiege vom Baby bis zur legendären Form sind bei 50, 150, 300, 500 und 700 XP möglich. Die letzte Schwelle entspricht zehn XP pro Kursthema. So können Lernende alle Stufen allein durch den Kurs erreichen. Füttern beschleunigt das Wachstum des Haustiers.
+**Erfahrung.** Jedes erstmals gesicherte Thema bringt dem Haustier 10 XP. Beim Füttern kommen je nach Sorte 3 bis 10 XP hinzu. Diese Punkte bleiben nach dem Ende der Verwandlung erhalten. Die fünf Aufstiege vom Baby bis zur legendären Form sind bei 50, 150, 300, 500 und 700 XP möglich. So können Lernende alle Stufen allein durch den Kurs erreichen. Füttern beschleunigt das Wachstum des Haustiers.
 
 **Erfolge sichtbar machen.** Jeder der zehn Themenbereiche hat ein festes Abzeichen. Es wird automatisch vergeben, sobald alle Kompetenzen dieses Bereichs mindestens einmal sicher waren. Die Reihenfolge spielt keine Rolle. Übersprungene Themen müssen nachgeholt werden. Auch ohne Haustier können Lernende unter „Fortschritt → Erfolge“ den Stand jedes Abschnitts sehen und selbst auswählen, welche Abzeichen sie ausstellen. Freies Üben und das Testguthaben verändern diese Ziele nicht.
 

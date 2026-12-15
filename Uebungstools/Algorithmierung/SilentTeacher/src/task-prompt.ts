@@ -9,6 +9,7 @@ export function taskPrompt(t: Task, title: string, answer: string) {
     code && '```java\n' + code + '\n```',
     t.flow && 'Flussdiagramm: ' + t.flow.alt,
     t.flow ? t.query + '\nAuswahl: ' + t.flow.choices.join(' · ')
+      : t.randomBound ? t.query
       : `Welchen Wert hat \`${t.query}\`${code ? ' nach Ausführung des Codes' : ' in Java'}?`,
     `Mein Versuch „${answer}“ wurde als falsch markiert.`,
   ].filter(Boolean).join('\n\n')

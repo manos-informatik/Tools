@@ -25,16 +25,21 @@ try {
           ? `var out = new java.util.ArrayList<Integer>();
              ${t.code.replaceAll('System.out.println(', 'out.add(')}
              System.out.println(out.toString().equals("[${t.flow.output!.join(', ')}]"));`
-          : `${t.code}\nSystem.out.println(${t.query});`
+          : `${t.code}\nSystem.out.println(${t.randomBound ? 'x' : t.query});`
         const name = 'Case' + expected.length
         source.push(`static class ${name} {
+          ${t.randomBound ? `
+            float random(int high) { return random(0, high); }
+            float random(int low, int high) {
+              return ${t.randomBound === 'min' ? 'low' : 'Math.nextDown((float) high)'};
+            }` : ''}
           ${t.members}
           void run() {
             ${run}
           }
         }`)
         calls.push(`new ${name}().run();`)
-        expected.push(String(t.answer))
+        expected.push(c.id === 'fraction' && Number.isInteger(t.answer) ? t.answer + '.0' : String(t.answer))
       }
     }
     writeFileSync(

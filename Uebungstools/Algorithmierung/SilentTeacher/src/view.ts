@@ -68,6 +68,10 @@ export function problem(item: Task, solution = false) {
       )
       .join('')}</code></pre>`
   const listing = [item.members, item.code].filter(Boolean).join('\n\n')
+  if (item.randomBound) {
+    return block(listing) + `<div class="flow-question">${escape(item.query)}</div>` +
+      (solution ? `<strong class="flow-answer">${escape(answerText(item))}</strong>` : '')
+  }
   if (item.flow) {
     const { svg, alt, control } = item.flow
     const note = control ? `<p class="flow-control">${escape(control)}</p>` : ''

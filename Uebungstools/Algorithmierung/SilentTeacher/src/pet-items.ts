@@ -9,7 +9,7 @@ export const stages = [
   { at: 150, name: 'Heranwachsend' },
   { at: 300, name: 'Erwachsen' },
   { at: 500, name: 'Zauberform' },
-  { at: catalog.length * topicXp, name: 'Legendär' },
+  { at: 700, name: 'Legendär' },
 ]
 
 export const items = {
@@ -74,7 +74,7 @@ export const tricks = {
   dance: { name: 'Sternentanz', topic: 'Methoden & Funktionen', ids: group('Funktionen') },
   collect: { name: 'Sterne sammeln', topic: 'Arrays', ids: group('Arrays') },
   // Keep the original finale available to graduates of the Java course.
-  finale: { name: 'Großes Finale', topic: 'Java-Grundkurs', ids: catalog.filter(c => c.group !== 'Flussdiagramme').map(c => c.id) },
+  finale: { name: 'Großes Finale', topic: 'Java-Grundkurs', ids: catalog.filter(c => c.group !== 'Flussdiagramme' && c.id !== 'randomBounds').map(c => c.id) },
 }
 export type Trick = keyof typeof tricks
 export const trickKeys = Object.keys(tricks) as Trick[]

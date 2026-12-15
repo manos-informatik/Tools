@@ -100,13 +100,6 @@ export const types = [
       a = p.int() + (p.level ? p.pick(0.25, 0.5, 0.75) : 0.5)
     return task(x, a, `float ${x} = ${a}f;`, `${x} → ${a}`)
   }),
-  t('fraction', 'Division mit float', 'float divide', (p) => {
-    const b = p.level ? p.pick(2, 4) : 2,
-      a = p.int() * b + p.pick(1, b - 1)
-    return task(`${a}.0f / ${b}`, a / b, '', `${a} ÷ ${b} = ${a / b}`, {
-      Ganzzahldivision: Math.trunc(a / b),
-    })
-  }),
   t(
     'cast',
     'Umwandlung in int',
@@ -118,7 +111,7 @@ export const types = [
         `(int) ${x}`,
         Math.trunc(a),
         `float ${x} = ${a}f;`,
-        `${a} → ${Math.trunc(a)}`,
+        `(int) schneidet die Nachkommastellen ab, auch bei negativen Zahlen.\n${a} → ${Math.trunc(a)}`,
         { Runden: Math.round(a), Kommazahl: a },
         '',
         a < 0 ? 'negative' : 'positive',

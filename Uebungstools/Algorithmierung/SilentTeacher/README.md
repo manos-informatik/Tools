@@ -1,6 +1,6 @@
 # Java – Silent Learning
 
-Eine deutschsprachige Lernanwendung ab Klasse 8 mit 70 Kompetenzen, 70 Aufgabengeneratoren und zehn Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
+Eine deutschsprachige Lernanwendung ab Klasse 8 mit 71 Kompetenzen, 71 Aufgabengeneratoren und zehn Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
 
 ## Unterricht
 
@@ -13,7 +13,9 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 70 Kompetenzen, 70 Aufgabeng
 - In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
 
-Nach der Addition als kurzem Einstieg arbeitest du direkt mit Variablen. Multiplikation (`*`), ganzzahlige Division (`/`) und Modulo (`%`) übst du an kurzen Java-Programmen. Im regulären Kurs folgen auf die Schleifen die Flussdiagramme, danach Funktionen und Arrays.
+Nach der Addition als kurzem Einstieg arbeitest du direkt mit Variablen. Nach einer kurzen Übung zur Multiplikation vergleichst du `int`- und `float`-Division und bestimmst mit `%` den Rest. Bei [`random()` in Processing](https://processing.org/reference/random_) bestimmst du die kleinste und größte mögliche ganze Zahl nach der Umwandlung mit `(int)`.
+
+Bei einfachen Themen reichen in der Standardeinstellung zwei verschiedene Aufgaben mit unterschiedlichen Ergebnissen, die du direkt hintereinander richtig löst. Eine davon muss mindestens mittelschwer sein. Zwischen `++` und `--` übst du das Kopieren und Tauschen von Variablenwerten. Im regulären Kurs folgen auf die Schleifen die Flussdiagramme, danach Funktionen und Arrays.
 
 ## Flussdiagramme
 
@@ -83,7 +85,7 @@ Für jeden der zehn Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jede
 3. Klicke auf **Fortschritt laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten und Münzen. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks.
+Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten und Münzen. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks. Ältere Lernstände mit den bisherigen Standardkriterien wechseln automatisch von drei auf zwei verschiedene Treffer. Individuell abweichende Kriterien bleiben erhalten.
 
 ## Offline weitergeben
 
@@ -135,8 +137,8 @@ npm run verify
 Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 unter Linux.
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
-- `npm run test:java` prüft standardmäßig 36 Beispiele je Java-Generator mit kompiliertem Java. Bei den drei Diagrammvergleichen prüft der Test die tatsächliche Ausgabefolge gegen die des Diagramms. Die beiden Symbolübungen kommen ohne Code aus.
-- `npm run test:browser` verwendet den letzten Build. 68 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 70 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle zwölf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die zehn Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:java` prüft standardmäßig 36 Beispiele je Java-Generator mit kompiliertem Java. Bei den drei Diagrammvergleichen prüft der Test die tatsächliche Ausgabefolge gegen die des Diagramms. Die beiden Symbolübungen kommen ohne Code aus. Für Processing simuliert der Test die Untergrenze und den letzten darstellbaren `float` vor der Obergrenze.
+- `npm run test:browser` verwendet den letzten Build. 68 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 71 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle zwölf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die zehn Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

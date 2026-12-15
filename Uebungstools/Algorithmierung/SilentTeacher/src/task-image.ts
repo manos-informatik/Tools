@@ -5,7 +5,7 @@ export async function saveTaskImage(t: Task, title: string, answer: string) {
   const canvas = document.createElement('canvas')
   const g = canvas.getContext('2d')!
   const code = [t.members, t.code].filter(Boolean).join('\n\n')
-  const question = t.flow ? t.query : t.query + (code || typeof t.answer !== 'number' ? '  →  ?' : '  =  ?')
+  const question = t.flow || t.randomBound ? t.query : t.query + (code || typeof t.answer !== 'number' ? '  →  ?' : '  =  ?')
   const mono = '26px Consolas, "Liberation Mono", monospace'
   const sans = ' "Segoe UI", sans-serif'
   g.font = mono
