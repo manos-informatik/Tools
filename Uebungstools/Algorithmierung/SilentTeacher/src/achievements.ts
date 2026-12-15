@@ -10,9 +10,9 @@ export const sections = {
   logic: 'Logik',
   branches: 'Verzweigungen',
   loops: 'Schleifen',
+  flow: 'Flussdiagramme',
   functions: 'Funktionen',
   arrays: 'Arrays',
-  flow: 'Flussdiagramme',
 }
 export type Award = keyof typeof sections
 export const awards = (Object.keys(sections) as Award[]).map(key => ({

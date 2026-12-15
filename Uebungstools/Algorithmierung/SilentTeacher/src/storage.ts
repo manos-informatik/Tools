@@ -1,6 +1,6 @@
 import { byId, catalog, concept } from './catalog'
 import { limits, storageKey, type Policy } from './config'
-import { advance, materialize, start, type Progress, type Stats } from './learning'
+import { advance, materialize, resumeCourse, start, type Progress, type Stats } from './learning'
 import { check } from './check'
 import { animals, durationMinutes, menu, minute, reward, roundSize } from './pet'
 import { items, petProgress, slot, unlocked, type Item } from './pet-items'
@@ -80,6 +80,9 @@ function updateSymbols(p: Progress, now: number) {
   }
 }
 
+// Preserve previous answers and earned XP without scheduling these topics again.
+const retired = ['sub', 'order', 'brackets', 'negative', 'exact', 'signed', 'signedMod']
+
 export function deserialize(raw: string, now = Date.now()): Progress {
   insist(raw.length < 2_000_000)
   const data = JSON.parse(raw) as Progress
@@ -90,15 +93,17 @@ export function deserialize(raw: string, now = Date.now()): Progress {
     p.policy[k] = number(data.policy[k], max)
     insist(p.policy[k] >= min)
   }
-  let sum = 0
   // Version 1 saves created before the flowchart section have no entries for it.
   const legacy = catalog.every(c => c.group !== 'Flussdiagramme' || !(c.id in data.stats))
   for (const c of catalog) {
     if (legacy && c.group === 'Flussdiagramme') continue
     const s = stats(data.stats[c.id])
     p.stats[c.id] = s
-    sum += s.right + s.wrong
   }
+  for (const id of retired) {
+    if (Object.hasOwn(data.stats, id)) p.stats[id] = stats(data.stats[id])
+  }
+  const sum = Object.values(p.stats).reduce((total, s) => total + s.right + s.wrong, 0)
   if (data.displayed !== undefined) {
     const earned = achievements(p).filter(a => a.earned).map(a => a.key)
     insist(Array.isArray(data.displayed) && data.displayed.every(key => earned.includes(key)))
@@ -178,25 +183,29 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   p.checked = flag(data.checked)
   p.draft = str(data.draft, 80)
   const { id, level, seed, mode, resume } = data.current
-  insist(byId.has(id) && ['learn', 'review', 'foundation'].includes(mode))
-  insist(mode === 'foundation' ? byId.has(resume) && concept(resume).requires.includes(id) : resume === '')
+  const known = (key: string) => typeof key === 'string' && Object.hasOwn(p.stats, key)
+  const obsolete = retired.includes(id) || retired.includes(resume)
+  insist(known(id) && ['learn', 'review', 'foundation'].includes(mode))
+  insist(mode === 'foundation' ? known(resume) && (obsolete || concept(resume).requires.includes(id)) : resume === '')
   number(level, 2)
   p.current = { id, level, seed: number(seed, 4294967295), mode, resume }
   // Earlier version 1 files have no manually skipped or paused topics.
   if (data.skipped !== undefined) {
-    insist(Array.isArray(data.skipped) && data.skipped.length <= catalog.length)
-    insist(data.skipped.every((key) => byId.has(key) && !p.stats[key].mastered && key !== id && key !== resume))
-    p.skipped = [...new Set(data.skipped)]
+    insist(Array.isArray(data.skipped) && data.skipped.length <= Object.keys(p.stats).length)
+    insist(data.skipped.every((key) => known(key) && !p.stats[key].mastered && key !== id && key !== resume))
+    p.skipped = [...new Set(data.skipped.filter(key => byId.has(key)))]
   }
   if (data.paused !== undefined) {
     insist(data.paused && typeof data.paused === 'object' && !Array.isArray(data.paused))
     for (const [key, task] of Object.entries(data.paused)) {
+      if (retired.includes(key)) continue
       insist(byId.has(key) && (key !== id || mode === 'foundation'))
       number(task.level, 2)
       p.paused[key] = { level: task.level, seed: number(task.seed, 4294967295), draft: str(task.draft, 80) }
     }
   }
   updateSymbols(p, now)
+  if (obsolete) resumeCourse(p, now)
   if (p.checked) {
     const result = check(materialize(p.current), p.draft)
     insist(result.valid && result.correct === p.stats[id].streak > 0)

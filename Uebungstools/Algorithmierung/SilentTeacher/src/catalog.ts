@@ -14,9 +14,9 @@ export const catalog = [
   ...operators,
   ...branches,
   ...loops,
+  ...flowcharts,
   ...functions,
   ...arrays,
-  ...flowcharts,
 ]
 export const groups = [...new Set(catalog.map((c) => c.group))]
 export const byId = new Map(catalog.map((c) => [c.id, c]))
@@ -26,7 +26,7 @@ export function concept(id: string): Concept {
   return item
 }
 
-// Introduce Java early, before the more demanding integer arithmetic.
+// Introduce variables after one short warm-up, then use them with Java operators.
 const opening = [
   'add',
   'init',
@@ -35,17 +35,13 @@ const opening = [
   'assign',
   'overwrite',
   'self',
-  'sub',
   'inc',
   'dec',
   'copy',
   'swap',
   'mul',
-  'order',
-  'brackets',
   'plusEq',
   'mulEq',
-  'negative',
   'minusEq',
 ]
 export const course = [...opening.map(concept), ...catalog.filter((c) => !opening.includes(c.id))]

@@ -23,6 +23,48 @@ import { buy, feed, menu, foods, minutesLeft, rewardPractice } from '../src/pet'
 import { useItem, petProgress, stages, trickKeys, tricks } from '../src/pet-items'
 import { random } from './random'
 
+test('Kurzer Rechenteil und Flussdiagramme zwischen Schleifen und Funktionen', () => {
+  const arithmetic = catalog.filter(c => c.group === 'Zahlen & Rechnen')
+  assert.deepEqual(arithmetic.map(c => c.id), ['add', 'mul', 'divide', 'mod'])
+  for (const c of arithmetic.slice(1)) assert.match(c.generate(new Params(0, random(80))).code, /int /)
+  const first = course.findIndex(c => c.id === 'flowSymbols')
+  assert.equal(course[first - 1].group, 'Schleifen')
+  assert.deepEqual(course.slice(first, first + 6).map(c => c.id),
+    ['flowSymbols', 'flowRoles', 'flowSequence', 'flowBranch', 'flowLoop', 'call'])
+  assert.deepEqual(groups.slice(-4), ['Schleifen', 'Flussdiagramme', 'Funktionen', 'Arrays'])
+})
+
+test('Entfallene Rechenaufgaben behalten im alten Lernstand ihre Treffer, XP und Freischaltungen', () => {
+  const p = start()
+  for (const id of ['sub', 'exact', 'brackets', 'signed', 'order', 'negative', 'signedMod']) {
+    p.stats[id] = structuredClone(p.stats.add)
+  }
+  for (const id of ['add', 'sub', 'mul', 'exact', 'order']) {
+    Object.assign(p.stats[id], { interval: 1, right: 3, mastered: true })
+    p.turns += 3
+  }
+  p.pet.kind = 'cat'
+  p.pet.name = 'Momo'
+  p.pet.coins = 40
+  p.pet.life.active = ['scarf']
+  p.skipped = ['brackets']
+  p.paused.brackets = { level: 0, seed: 1, draft: '4' }
+  p.current.id = 'negative'
+  p.draft = '-2'
+  const resumed = deserialize(JSON.stringify(p))
+  assert.equal(resumed.current.id, 'init')
+  assert.equal(resumed.turns, 15)
+  assert.equal(resumed.draft, '')
+  assert.deepEqual(resumed.skipped, [])
+  assert.deepEqual(resumed.paused, {})
+  assert.deepEqual(resumed.pet, p.pet)
+  assert.equal(petProgress(resumed).xp, 50)
+  assert.ok(petProgress(resumed).known.includes('paw'))
+  assert.deepEqual(deserialize(JSON.stringify(resumed)), resumed)
+  p.current = { ...p.current, mode: 'foundation', id: 'sub', resume: 'dec' }
+  assert.equal(deserialize(JSON.stringify(p)).current.id, 'dec')
+})
+
 test('Abhängigkeiten und 1.000 Varianten pro Generator', () => {
   const rng = random(9145),
     seen = new Set<string>()
@@ -431,10 +473,10 @@ test('Ohne Futter bleiben die bisherigen Entwicklungsstufen und Tricks erhalten'
     if (n) p.stats[catalog[n - 1].id].interval = 1
     const { learned, stage, known } = petProgress(p)
     assert.equal(learned, n)
-    assert.equal(stage, [5, 15, 30, 50, 72].filter(at => n >= at).length)
+    assert.equal(stage, [5, 15, 30, 50, 70].filter(at => n >= at).length)
     assert.ok(stages[stage])
-    assert.equal(known.includes('finale'), n >= 72)
-    assert.equal(known.includes('route'), n === catalog.length)
+    assert.equal(known.includes('finale'), n === catalog.length)
+    assert.equal(known.includes('route'), n > catalog.findIndex(c => c.id === 'flowLoop'))
     if (n === 5) assert.equal(useItem(p.pet, 'scarf', learned), true)
   }
   assert.deepEqual(petProgress(p).known, trickKeys)

@@ -109,7 +109,7 @@ function render(focus = true, earned = 0) {
   input.inputMode =
     typeof t.answer === 'string'
       ? 'text'
-      : ['negative', 'signed', 'signedMod', 'minusEq', 'float', 'fraction', 'cast', 'params'].includes(c.id)
+      : ['minusEq', 'float', 'fraction', 'cast', 'params'].includes(c.id)
         ? 'text'
         : 'numeric'
   input.placeholder = typeof t.answer === 'string' ? 'Dein Text' : 'Deine Antwort'

@@ -208,10 +208,9 @@ function foundation(p: Progress, id: string): string | undefined {
     Schritt: 'step',
     Anzahl: 'count',
     Startwert: 'overwrite',
-    Vorzeichen: 'negative',
-    Reihenfolge: 'order',
     Index: 'index',
     Addition: 'add',
+    Quotient: 'divide',
     Ganzzahldivision: 'divide',
   }
   if (needs.includes(preferred[s.pattern])) return preferred[s.pattern]
@@ -292,6 +291,14 @@ export function resumeSkipped(p: Progress) {
   p.skipped = []
   const first = eligible(p)[0]
   if (first) moveTo(p, first.id)
+}
+
+// Resume a saved course when the active topic or its foundation was retired.
+export function resumeCourse(p: Progress, now: number) {
+  const resume = p.current.resume
+  const target = course.find(c => c.id === resume) ?? eligible(p)[0] ?? mastered(p)[0] ?? course[0]
+  p.skipped = p.skipped.filter(id => id !== target.id)
+  setRound(p, target.id, now, p.stats[target.id].mastered ? 'review' : 'learn')
 }
 
 export function advance(p: Progress, now = Date.now()) {

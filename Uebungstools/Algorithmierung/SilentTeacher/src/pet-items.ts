@@ -9,7 +9,7 @@ export const stages = [
   { at: 150, name: 'Heranwachsend' },
   { at: 300, name: 'Erwachsen' },
   { at: 500, name: 'Zauberform' },
-  { at: 720, name: 'Legendär' },
+  { at: catalog.length * topicXp, name: 'Legendär' },
 ]
 
 export const items = {
@@ -63,16 +63,16 @@ export function newLife() {
 const group = (name: string) => catalog.filter(c => c.group === name).map(c => c.id)
 export const tricks = {
   hello: { name: 'Winken', topic: 'Addition', ids: ['add'] },
-  paw: { name: 'Pfötchen geben', topic: 'Grundrechenarten', ids: ['add', 'sub', 'mul', 'exact'] },
+  paw: { name: 'Pfötchen geben', topic: 'Addition und Multiplikation', ids: ['add', 'mul'] },
   hide: { name: 'Verstecken & finden', topic: 'Variablen', ids: group('Variablen') },
   transform: { name: 'Zauberwechsel', topic: 'Datentypen', ids: group('Datentypen') },
   compare: { name: 'Der größere Ball', topic: 'Vergleiche', ids: group('Vergleiche') },
   switch: { name: 'Licht an, Licht aus', topic: 'Logik', ids: group('Logik') },
   choose: { name: 'Apfel oder Ball?', topic: 'Bedingungen', ids: group('Verzweigungen') },
   jump: { name: 'Drei Sprünge', topic: 'Schleifen', ids: group('Schleifen') },
-  collect: { name: 'Sterne sammeln', topic: 'Arrays', ids: group('Arrays') },
-  dance: { name: 'Sternentanz', topic: 'Methoden & Funktionen', ids: group('Funktionen') },
   route: { name: 'Wegweiser', topic: 'Flussdiagramme', ids: group('Flussdiagramme') },
+  dance: { name: 'Sternentanz', topic: 'Methoden & Funktionen', ids: group('Funktionen') },
+  collect: { name: 'Sterne sammeln', topic: 'Arrays', ids: group('Arrays') },
   // Keep the original finale available to graduates of the Java course.
   finale: { name: 'Großes Finale', topic: 'Java-Grundkurs', ids: catalog.filter(c => c.group !== 'Flussdiagramme').map(c => c.id) },
 }
@@ -82,7 +82,8 @@ export const trickKeys = Object.keys(tricks) as Trick[]
 // An interval survives a missed review, so earned appearances and tricks stay available.
 export function petProgress(p: Progress) {
   const secured = (id: string) => p.stats[id].interval > 0
-  const learned = catalog.filter(c => secured(c.id)).length
+  // Previously secured arithmetic topics still count for XP and clothing.
+  const learned = Object.values(p.stats).filter(s => s.interval > 0).length
   const xp = learned * topicXp + p.pet.life.foodXp
   const stage = stages.filter(s => s.at <= xp).length - 1
   const hits = Object.values(p.stats).reduce((sum, s) => sum + s.right, p.pet.life.practice)

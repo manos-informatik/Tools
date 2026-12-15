@@ -81,9 +81,9 @@ export const variables = [
     )
   }),
   v('inc', 'Inkrement', 'self', (p) => change(p, 1, true)),
-  v('dec', 'Dekrement', 'inc sub', (p) => change(p, -1, true)),
+  v('dec', 'Dekrement', 'inc', (p) => change(p, -1, true)),
   v('plusEq', 'Addieren mit +=', 'self', (p) => change(p, 1, false)),
-  v('minusEq', 'Subtrahieren mit -=', 'plusEq negative', (p) => change(p, -1, false)),
+  v('minusEq', 'Subtrahieren mit -=', 'plusEq dec', (p) => change(p, -1, false)),
   v('mulEq', 'Multiplizieren mit *=', 'plusEq mul', (p) => {
     const x = p.name,
       a = p.int(2),
@@ -110,7 +110,7 @@ export const types = [
   t(
     'cast',
     'Umwandlung in int',
-    'fraction signed',
+    'fraction',
     (p) => {
       const x = p.name,
         a = (p.level && p.flip ? -1 : 1) * (p.int() + p.pick(0.25, 0.5, 0.75))
@@ -150,7 +150,7 @@ export const types = [
   t(
     'mixed',
     'Zahl und Text',
-    'digits brackets',
+    'digits',
     (p) => {
       const a = p.int(),
         b = p.int(1, 6),
