@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Bechinie">
+<title>Processing – Interactive Reference</title>
+<style>
+:root{
+ --bg:#282828;--deep:#1d2021;--panel:#32302f;--high:#3c3836;--line:#504945;
+ --fg:#ebdbb2;--muted:#a89984;--dim:#928374;--red:#fb4934;--green:#b8bb26;--yellow:#fabd2f;
+ --blue:#83a598;--violet:#d3869b;--aqua:#8ec07c;--orange:#fe8019;
+ --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Open Sans",Arial,sans-serif;
+ --rail:clamp(258px,20vw,298px);--pad:clamp(26px,3.2vw,66px);
+ --figure:clamp(348px,43vh,474px);--radius:7px;--head:3.38rem;
+ font-size:clamp(15px,1.08vw,18px);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);background:var(--bg);font:1rem/1.5 var(--sans)}
+h1,h2,h3,p,pre,figure,dl,dd{margin:0}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select,input[type=number]{background:var(--high);border:1px solid var(--line);border-radius:5px}
+button,select{cursor:pointer;min-height:2.35rem}
+button,a,select{touch-action:manipulation}
+button,.flex{display:inline-flex;align-items:center;justify-content:center;gap:.55rem}
+button{padding:.37rem .84rem;font-size:.92rem;font-weight:600;white-space:nowrap}
+button:hover:not(:disabled),select:hover{border-color:var(--muted);background-color:var(--line)}
+button:disabled{opacity:.42;cursor:default}
+button.plain{background:none;border-color:transparent;padding:.34rem;color:var(--muted)}
+button.plain:hover:not(:disabled){color:var(--fg);background:var(--high);border-color:transparent}
+button.start,button.start:hover{color:var(--deep);border-color:var(--yellow);background:var(--yellow);font-weight:700;min-width:8.1rem}
+button.start:hover:not(:disabled){background:var(--fg);border-color:var(--fg)}
+button[aria-pressed=true]:not(.start){color:var(--yellow);border-color:var(--yellow);background:#fabd2f10}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+svg{display:block;max-width:100%}
+.ico{width:1.24em;height:1.24em;flex:none;vertical-align:middle}
+code,pre,kbd,.mono,output,.num,.value{font-family:var(--mono)}
+code{color:var(--fg);font-size:.98em}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.yellow{color:var(--yellow)}
+.blue,.var{color:var(--blue)}.green{color:var(--green)}.red{color:var(--red)}
+.aqua,.str{color:var(--aqua)}.orange,.op{color:var(--orange)}.violet,.fn{color:var(--violet)}
+.kw{color:var(--red)}.type{color:var(--yellow)}.lit{color:var(--violet)}.return{color:var(--aqua)}
+small,.small{font-size:.86rem}
+aside{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--deep);border-right:1px solid #504945aa;
+ display:flex;flex-direction:column;z-index:5;overflow:auto;overscroll-behavior:contain}
+.brand{display:flex;align-items:center;gap:.9rem;min-height:7.35rem;padding:1.4rem 1.65rem;border-bottom:1px solid #50494599}
+.brand svg{width:2.67rem;height:2.85rem;flex:none}
+h1{font-size:1.38rem;line-height:1.22;letter-spacing:-.04em}
+h1 span{display:block;color:var(--muted);font-size:.88rem;font-weight:500;letter-spacing:0;margin-top:.14rem}
+.sub{font-size:.85rem;font-weight:550;color:var(--muted);padding:1.65rem 1.6rem 1.08rem}
+nav{display:grid;gap:.28rem;padding:0 .81rem 2rem}
+nav a{font-size:.945rem;display:flex;align-items:center;gap:.85rem;min-height:3.02rem;position:relative;
+ border-radius:5px;padding:.52rem .82rem;color:var(--fg);font-weight:500;letter-spacing:-.018em}
+nav a .num{color:var(--dim);font-size:.91rem}
+nav a:hover{background:var(--bg)}
+nav a[aria-current]{background:#fabd2f18;color:var(--yellow);font-weight:650}
+nav a[aria-current] .num{color:inherit}
+nav a[aria-current]:before{content:"";position:absolute;left:0;top:.42rem;bottom:.42rem;width:3px;background:var(--yellow);border-radius:2px}
+nav a .ico{margin-left:auto;display:none;width:1em}
+nav a[aria-current] .ico{display:block}
+.school{padding:1.35rem 1.6rem 1.6rem;margin-top:auto;border-top:1px solid #50494599;line-height:1.55;font-size:.845rem;color:var(--muted)}
+.school .ico{margin-bottom:.65rem;display:block;font-size:1.12rem}
+.school p{margin-top:.42rem;color:var(--dim)}
+.mobile,.close,.veil,.exit{display:none}
+main{margin-left:var(--rail);padding:0 var(--pad)}
+section{padding:2.12rem 0 2.85rem;max-width:1360px;margin:auto;scroll-margin-top:0}
+section+section{border-top:1px solid var(--line)}
+.top,.bar,.paneTitle,.row,.keys{display:flex;align-items:center;justify-content:space-between;gap:.72rem}
+h2{display:flex;align-items:center;gap:.8rem;font-size:2rem;line-height:1.22;letter-spacing:-.04em}
+h2 .num{color:var(--yellow);font-weight:500;font-size:.84em;letter-spacing:-.04em}
+h2 .slash{color:var(--dim);opacity:.6;font-weight:400;font-size:.81em}
+.intro{color:var(--muted);margin:.53rem 0 1.05rem;font-size:1.03rem}
+.mode{background:transparent;color:var(--fg);font-weight:500;font-size:.875rem;gap:.65rem}
+.tabs{display:flex;gap:1.8rem;border-bottom:1px solid var(--line);margin-bottom:1.2rem;flex-wrap:wrap}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);background:none;
+ padding:.62rem .12rem .77rem;font-size:.98rem;gap:.56rem;margin-bottom:-1px}
+.tabs button:hover:not(:disabled){background:transparent;color:var(--fg);border-color:var(--dim)}
+.tabs button[aria-selected=true]{color:var(--yellow);border-color:var(--yellow)}
+.tabs button[aria-selected=true]:hover{color:var(--yellow);border-color:var(--yellow)}
+.tabs .ico{width:1.21em;height:1.21em}
+.board{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.split{display:grid;grid-template-columns:1.12fr 1fr;min-width:0}
+.split>*{min-width:0}
+.visual,.detail{display:flex;flex-direction:column}
+.visual{border-right:1px solid var(--line)}
+.paneTitle{min-height:var(--head);border-bottom:1px solid var(--line);padding:.49rem 1.2rem;flex-wrap:wrap;row-gap:.5rem}
+h3,.label{display:flex;align-items:center;gap:.57rem;font-weight:600;font-size:.955rem;letter-spacing:-.01em}
+.paneTitle h3 .ico,.label .ico{color:var(--muted)}
+.paneTitle .plain{min-height:0}
+.copyGroup{display:flex;align-items:center;gap:.69rem;color:var(--muted);font: .84rem var(--mono)}
+.copyGroup .plain{font-size:.98rem}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;background:var(--bg);padding:1rem;gap:1rem;min-width:0}
+.stage>*{max-width:100%}
+.stage.tech{position:relative;isolation:isolate;background:var(--deep)}
+.dots{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.diagram{width:100%;overflow:visible}
+.flow .stage{padding:.85rem 1rem}
+.flow .diagram{height:var(--figure)}
+.diagram text{font:15px var(--mono);fill:currentColor}
+.diagram text.note{font:600 14px var(--sans)}
+.diagram .edge{stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.diagram .shape{stroke-width:1.65;stroke:currentColor;fill:var(--bg)}
+.diagram .current .shape{stroke:var(--yellow);stroke-width:2.4;fill:#fabd2f1f}
+.diagram .current text{fill:var(--yellow);font-weight:bold}
+.diagram .ignore{opacity:.56}
+.source{display:flex;flex-direction:column;flex:1;background:var(--deep);justify-content:flex-start;min-height:6.5rem}
+pre{overflow:auto;tab-size:2;padding:1rem 0;font:1rem/1.71 var(--mono);font-variant-ligatures:none}
+.listing{min-width:100%;display:table;width:max-content}
+.line{display:block;position:relative;padding:0 1.05rem 0 0;border-left:3px solid transparent;min-height:1.71em}
+.line:before{display:inline-block;text-align:right;content:attr(data-n);color:var(--dim);width:2.25em;margin-right:1.28em;user-select:none;font-size:.87em}
+.line.now{border-color:var(--yellow);background:#fabd2f14}
+.line.now:before{color:var(--yellow)}
+.line.now:after{position:absolute;left:.42em;top:.58em;width:0;height:0;border:.29em solid transparent;border-left:.38em solid var(--yellow);content:""}
+.line.skip{opacity:.44}
+.line.err{border-color:var(--red);background:#fb493415}
+.mark{background:#fabd2f26;border-bottom:2px solid var(--yellow)}
+.missing{display:inline-block;height:1.1em;width:.6em;border-bottom:2px dashed var(--red);background:#fb493435;vertical-align:middle}
+.state,.terminal{padding:1rem 1.22rem 1.12rem;border-top:1px solid var(--line)}
+.state{background:var(--bg)}
+.label{font-size:.89rem;font-weight:600;margin-bottom:.75rem}
+.terminal{background:var(--deep)}
+.terminal .label{margin-bottom:.5rem}
+.console{display:flex;align-items:flex-start;gap:.8rem;min-height:1.5rem;color:var(--aqua);font:1rem/1.48 var(--mono)}
+.log{white-space:pre-wrap;max-height:7.4em;overflow:auto;flex:1;overflow-wrap:anywhere;scrollbar-color:var(--dim) transparent}
+.values{display:flex;flex-wrap:wrap;gap:.65rem 1.65rem;align-items:center}
+.pair{display:inline-flex;align-items:center;gap:.55rem;font:1.02rem/1.4 var(--mono);flex-wrap:wrap}
+.pair .eq{color:var(--muted)}
+.pair b{font-weight:600}
+.pair+.pair{position:relative}
+.truth{font:bold .92em var(--mono);display:inline-flex;align-items:center;gap:.27em;padding:.23em .48em;border-radius:4px}
+.truth.green{background:#b8bb261b}.truth.red{background:#fb493419}
+.truth .ico{width:1em;height:1em}
+.bar{border-top:1px solid var(--line);padding:.91rem 1.2rem;min-height:4.45rem;font-size:.9rem;flex-wrap:wrap}
+.controls,.params,.param,.actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.controls{gap:.52rem}
+.bar .controls button{min-height:2.5rem}
+.bar .status{color:var(--muted);display:flex;align-items:center;gap:.8rem;margin-left:auto}
+.status .num{color:var(--fg)}
+.speed{display:inline-flex;align-items:center;gap:.48rem;color:var(--muted);margin-left:auto}
+.speed select{font: .95rem var(--mono);padding:.3rem .46rem;height:2.28rem;color:var(--fg);min-height:0}
+.param{gap:.7rem;font-size:.91rem;font-weight:550;flex-wrap:nowrap}
+.param .name{color:var(--blue);font:600 1.06rem var(--mono)}
+input[type=range]{appearance:none;display:block;background:transparent;cursor:pointer;margin:0;height:1.8rem;width:clamp(90px,9vw,162px);accent-color:var(--yellow)}
+input[type=range]::-webkit-slider-runnable-track{background:var(--line);height:4px;border-radius:3px}
+input[type=range]::-moz-range-track{background:var(--line);height:4px;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{appearance:none;display:block;background:var(--yellow);width:.94rem;height:.94rem;border-radius:50%;margin-top:calc(2px - .47rem)}
+input[type=range]::-moz-range-thumb{background:var(--yellow);width:.94rem;height:.94rem;border:none;border-radius:50%}
+input[type=number]{text-align:center;appearance:textfield;-moz-appearance:textfield;background:var(--deep);color:var(--blue);width:3.25rem;font:600 1rem var(--mono);height:2.05rem}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+input[type=number]:invalid{border-color:var(--red)}
+.params{padding:.86rem 1.2rem;border-bottom:1px solid var(--line);gap:.8rem 1.6rem}
+.params .param{flex:auto;justify-content:space-between}
+.params input[type=range]{flex:1;width:5.25rem;max-width:none}
+select{padding:.35rem .62rem;font-size:.92rem}
+.params select{font:1rem var(--mono)}
+.legend{display:flex;align-items:center;gap:.85rem 1.32rem;flex-wrap:wrap;padding:1.18rem 0 0;color:var(--muted);font-size:.88rem}
+.legend .item{display:flex;align-items:center;gap:.46rem}
+.legend svg{width:1.78rem;height:1.25rem;flex:none}
+.hint{margin-top:.95rem;display:flex;align-items:baseline;gap:.58rem;color:var(--muted);font-size:.945rem;line-height:1.6}
+.hint .ico{color:var(--blue);align-self:flex-start;margin-top:.18rem}
+.hint strong{font-weight:600;color:var(--fg)}
+
+
+/* Spezialansichten für Speicher, Auswertung und Zeichenflächen */
+.stack{display:grid;gap:.92rem;width:100%;padding:.4rem .65rem}
+.stack>*{min-width:0}
+.center{text-align:center}.wrap{flex-wrap:wrap}
+.stage .row{flex-wrap:wrap}
+.formula{font:1.32rem/1.6 var(--mono);letter-spacing:-.03em}
+.box,.cell,.zone{border:1px solid var(--line);border-radius:5px;padding:.9rem 1rem;background:var(--deep)}
+.box.selected,.zone.live,.cell.live{border-color:var(--yellow);background:#fabd2f0a}
+.cells{display:flex;gap:.45rem;align-items:stretch;justify-content:center;flex-wrap:wrap}
+.cell{flex:1;min-width:5.5em;padding:.6rem;font:1rem var(--mono);display:grid;justify-items:center;gap:.6rem;line-height:1.5}
+.cell b{font-size:1.45rem;color:var(--blue)}
+.cell.live b{color:var(--yellow)}
+.address{font:.9rem var(--mono);color:var(--muted)}
+.memory{margin-inline:auto;width:min(100%,21rem);border:1.5px solid var(--blue);border-radius:6px;overflow:hidden;background:var(--deep)}
+.memory .row{padding:.75rem 1.15rem;border-bottom:1px solid var(--line);font-size:1.08rem}
+.memory .value{padding:1rem;text-align:center;color:var(--blue);font-size:2.5rem}
+table{width:100%;border-collapse:collapse;font:1rem/1.55 var(--mono);text-align:center}
+th,td{padding:.47rem .33rem;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--fg)}
+tr:last-child td{border-bottom:0}
+tr.active{background:#fabd2f12;box-shadow:inset 3px 0 var(--yellow)}
+.segmented{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.segmented button{font:1rem var(--mono);min-width:2.5rem}
+.segmented .name{margin-right:.45rem}
+.switch{display:inline-flex;align-items:center;gap:.64rem;cursor:pointer;font-size:.94rem}
+.switch input{accent-color:var(--yellow);width:1.17rem;height:1.17rem;margin:0}
+.scale{height:.85rem;background:var(--high);position:relative;border-radius:2px}
+.scale:before{content:"";position:absolute;left:50%;height:160%;top:-30%;border-left:1px solid var(--fg)}
+.scale i{position:absolute;height:100%;background:currentColor}
+.parts,.timeline{display:flex;gap:.36rem;align-items:stretch;flex-wrap:wrap}
+.part{display:grid;text-align:center;gap:.35rem;flex:1;padding:.48rem;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:.84rem}
+.part.active{color:var(--yellow);border-color:var(--yellow);background:#fabd2f0c}
+.part code{font-size:.95rem;white-space:nowrap}
+.timeline{align-items:center;gap:.52rem;justify-content:center}
+.timeline .box{padding:.38rem .64rem;font-family:var(--mono)}
+.timeline .here{color:var(--yellow);border-color:var(--yellow)}
+.timeline .ico{color:var(--dim);width:1.1em}
+.zone{display:grid;gap:.6rem}
+.zone .row{font-family:var(--mono)}
+.stage canvas{display:block;width:100%;height:auto;max-width:400px;background:var(--deep);touch-action:none;cursor:crosshair;outline-offset:3px}
+.stage .surface{width:min(100%,400px);display:grid;gap:.6rem;justify-items:center}
+.canvasNote{color:var(--muted);font-size:.88rem;text-align:center}
+.focusBox{border:1px dashed var(--dim);width:100%;min-height:6rem;text-align:center;padding:1rem;cursor:pointer;display:grid;gap:.7rem;align-content:center;border-radius:5px}
+.focusBox:focus,canvas:focus{outline:2px solid var(--yellow);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(3,3rem);grid-template-rows:repeat(2,2.4rem);gap:.32rem}
+.pad button{touch-action:none}
+.pad button:first-child{grid-column:2}
+.pad button:nth-child(2){grid-column:1}
+.pad button.down,.vkey.down{border-color:var(--yellow);color:var(--yellow);background:#fabd2f14}
+.traceGrid{display:grid;gap:4px;width:100%;align-items:center;justify-items:stretch;font:.78rem var(--mono);color:var(--muted)}
+.traceGrid span{text-align:center;border-radius:3px;padding:.12rem 0;background:var(--high)}
+.traceGrid span.done{background:#8ec07c20;color:var(--aqua)}
+.traceGrid span.active{outline:1px solid var(--yellow);color:var(--yellow)}
+.traceGrid b{font-weight:400;white-space:nowrap}
+.more{margin-top:.7rem;font-size:.91rem;color:var(--muted)}
+.more:empty{display:none}
+.eventlog{display:grid;gap:.36rem;max-height:10.3rem;overflow:auto;font:.91rem/1.55 var(--mono);color:var(--muted)}
+.eventlog div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.36rem}
+.eventlog code{color:var(--blue)}
+@media(min-width:1600px){.split{grid-template-columns:1.1fr 1fr}.stage{padding:1.35rem}.flow .stage{padding:1.1rem}.flow .diagram{height:clamp(420px,46vh,510px)}}
+@media(min-width:901px){
+ html.present{--rail:5rem;--pad:2vw;font-size:clamp(18px,1.35vw,23px);--figure:clamp(390px,49vh,540px)}
+ .present .brand{padding:1rem;min-height:4rem;justify-content:center}
+ .present .sub,.present h1,.present nav .topic,.present nav .ico,.present .school{display:none}
+ .present nav{padding:.5rem}
+ .present nav a{justify-content:center;min-height:2.46rem}
+ .present .exit{display:flex;margin:auto .6rem .8rem}
+ .present section{max-width:1600px;padding-top:1.2rem}
+ .present .diagram{max-height:30rem}
+}
+@media(max-width:1230px){
+ :root{--rail:237px;--pad:24px}
+ nav{padding-inline:.6rem}nav a{gap:.65rem;font-size:.91rem;padding-inline:.65rem}
+ .sub{padding-inline:1.24rem}.brand{padding-inline:1.3rem}
+ .split{grid-template-columns:1fr 1fr}
+ .paneTitle,.state,.terminal,.bar,.params{padding-inline:1rem}
+ .params{gap:.75rem 1rem}.bar{gap:.7rem}.tabs{gap:1.1rem}
+ .legend{gap:.66rem 1rem}
+ .bar .status{font-size:.86rem}
+ .flow .stage{padding-inline:.5rem}
+}
+@media(max-width:1080px){
+ .speed .ico{display:none}.paneTitle{gap:.45rem}
+ .stage{padding:.8rem} .tabs{gap:.1rem 1rem}
+ .tabs button{font-size:.91rem}
+ .paneTitle input[type=range]{width:5.1rem}
+ .controls{gap:.4rem}
+ .bar .status{order:3;flex:1 0 100%;justify-content:center}
+ .bar .speed{order:2}
+ .stack{padding:.2rem}
+ .legend{font-size:.84rem}
+}
+@media(max-width:900px){
+ :root{--pad:20px;--rail:260px;--mobile:3.72rem}
+ html.present{font-size:17px}
+ .mobile{display:flex;position:sticky;top:0;align-items:center;z-index:3;gap:.55rem;background:var(--deep);height:var(--mobile);padding:.5rem var(--pad);border-bottom:1px solid var(--line)}
+ .mobile b{letter-spacing:-.02em}
+ .mobile .mode{margin-left:auto;padding:.45rem}.top .mode{display:none}
+ aside{display:none}
+ .open aside{display:flex}
+ .open .veil{display:block;position:fixed;inset:0;background:#1d2021bc;z-index:4}
+ .close{display:flex;position:absolute;right:.3rem;top:.3rem}
+ .brand{min-height:6rem}.brand svg{width:2.25rem}
+ .sub{padding-top:1rem}nav a{min-height:2.67rem}
+ main{margin:0}section{padding:1.42rem 0 2rem;scroll-margin-top:var(--mobile)}
+ h2{font-size:1.78rem}.intro{font-size:.99rem}
+}
+@media(max-width:720px),(max-width:1010px) and (min-width:901px){
+ .split{grid-template-columns:100%}.visual{border-right:none;border-bottom:1px solid var(--line)}
+ .flow .diagram{height:clamp(265px,74vw,366px)}
+ .stage{padding:1rem}.stage>.diagram:not(.flow .diagram){max-width:480px}
+ .legend{display:grid;grid-template-columns:1fr 1fr}
+ .tabs{gap:0 1.1rem}.tabs button{padding-block:.68rem}
+ .paneTitle{min-height:3.05rem}
+ .paneTitle input[type=range]{width:clamp(4.5rem,24vw,10rem)}
+ .params .param{flex-basis:44%}
+ .params input[type=range]{width:4rem}
+ .intro{margin-bottom:.55rem}
+ .bar{padding:.8rem}
+}
+@media(max-width:540px){
+ :root{--pad:12px;font-size:14px}
+ html.present{font-size:16px}
+ .mobile .mode .modeName{display:none}
+ h2{font-size:1.54rem;gap:.55rem}
+ .paneTitle,.state,.terminal,.params,.bar{padding-inline:.8rem}
+ .tabs{gap:0 1rem}.tabs button{gap:.35rem}
+ .param{gap:.55rem}.params .param{flex-basis:100%}.params input[type=range]{max-width:none}
+ .params .actions{width:100%}
+ .bar button{font-size:.89rem;padding:.4rem .65rem}
+ .controls{flex:auto;justify-content:space-between}
+ .bar .speed{order:4}.bar .status{flex:auto;justify-content:start;gap:.55rem}
+ .speed select{font-size:.88rem;padding:.2rem}
+ .stage{padding:.9rem .65rem}.legend{gap:.85rem .48rem}
+ .stage table{font-size:.88rem}
+ .source pre{font-size:.95rem}
+ .paneTitle input[type=range]{width:4.7rem}
+ .flow .stage{padding:.55rem .25rem}
+ .values{gap:.64rem 1rem}
+ .pair{font-size:.97rem}
+ .part{font-size:.8rem}
+ .cell{min-width:4rem}
+ .segmented .name{margin-right:0}
+ .segmented{gap:.35rem}
+}
+/* Beim Weiterschalten bleiben die Bedienelemente an ihrer Position. */
+#rueckweg .log,#schleife .log{height:7.4em}
+#fehlersuche .log{height:4.44em}
+#fehlersuche .drawing .stack>.row{min-height:1.75rem}
+#schleife .more,#bereiche .more,#quadrat .more{min-height:3em}
+#schleife .drawing .box .row{min-height:1.8rem}
+#zweige .state{container-type:inline-size}
+#raster .state{container-type:inline-size}
+#raster .more .row{min-height:1.65rem}
+@container(max-width:28rem){
+ #zweige .values{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem}
+ #zweige .values .pair:last-child{grid-column:1/-1}
+ #raster .values{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem}
+ #raster .values .pair:last-child{grid-column:1/-1}
+}
+#logische-operatoren table{font-size:.94rem}
+#logische-operatoren th,#logische-operatoren td{padding-inline:.25rem}
+#arrays .cells{flex-wrap:nowrap}
+#arrays .cell{min-width:0}
+#arrays .cell:focus-visible{outline-offset:1px}
+#quadrat .diagram{max-height:29rem}
+.present nav a[aria-current] .ico{display:none}
+.present .stage .surface,.present .stage canvas{max-width:500px;width:100%}
+.present .stage .surface{width:min(100%,500px)}
+section:focus{outline:0}
+@media(min-width:1081px){
+ .bar .status{padding-left:1rem;border-left:1px solid var(--line);margin-left:.5rem}
+ .bar .speed{margin-left:auto}
+}
+@media(min-width:901px) and (max-width:1010px){
+ .present .split{grid-template-columns:1fr 1fr}
+ .present .visual{border-right:1px solid var(--line);border-bottom:0}
+}
+@media(max-width:720px),(max-width:1010px) and (min-width:901px){
+ .board:has(.bar){display:flex;flex-direction:column}
+ .board:has(.bar) .bar{order:-2;border-top:none;border-bottom:1px solid var(--line)}
+ .board:has(.bar) .params{order:-3}
+ .bar .status{margin-left:0}
+ .controls{justify-content:start}
+}
+@media(max-width:540px){
+ .bar .status{order:3;flex:0 0 100%;justify-content:center}
+ .bar .speed{order:2}
+ .bar .controls{flex:0 1 auto}
+ .bar button.start{min-width:7.1rem}
+ .bar .speed select{max-width:6.1rem}
+}
+@media(max-width:400px){
+ .bar .speed{order:4}.bar .status{flex:1;justify-content:start}
+ .bar .controls{flex:1 0 100%;justify-content:space-between}
+ #logische-operatoren table{font-size:.85rem}
+}
+#rueckweg .values{gap:.65rem 1rem}
+#rueckweg .state,#bereiche .visual{container-type:inline-size}
+@container(max-width:18rem){
+ #rueckweg .values{display:grid;grid-template-columns:1fr}
+}
+@container(max-width:21rem){
+ #bereiche .zone>.row:not(:first-child){display:grid;gap:.22rem}
+}
+#maus .surface{position:relative}
+#maus .aux{position:absolute;inset:0 auto auto 0;width:100%;height:auto;pointer-events:none}
+#maus .aux text{font:bold 12px var(--mono);fill:var(--line)}
+#maus .aux path{stroke:var(--blue);fill:none}
+#maus .aux .cross{stroke:var(--line);stroke-dasharray:3 4}
+#tasten .log{height:7.4em}
+#tasten .more{min-height:3em}
+#ereignisse .eventlog{min-height:9.3rem}
+#ereignisse .log{height:7.4em}
+#tasten .checks .box{font-size:.92em}
+#pfeile .more{min-height:1.75rem}
+#pfeile .arrowState{min-height:1.7rem}
+#bereiche .zone>.row:first-child{min-height:1.65rem}
+@media(max-width:400px){
+ .bar .controls{gap:.3rem}
+ .bar .controls .plain{font-size:0;gap:0;padding:.3rem}
+ .bar .controls .plain .ico{font-size:1.1rem}
+ .bar .status{min-width:0;min-height:2.5rem}
+ .bar .speed{margin-left:auto}
+ #rueckweg .values{gap:.4rem .8rem}
+ #bereiche .zone>.row:first-child{min-height:3.45rem}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="mobile"></header>
+<div class="veil"></div>
+<aside aria-label="Themennavigation">
+ <div class="brand">
+  <svg viewBox="0 0 45 48" fill="none" stroke="#fabd2f" stroke-linecap="square" stroke-width="4.3" aria-hidden="true">
+   <path d="M5 5H25A15 15 0 0 1 25 35H13M6 43L27 15M8 16L26 42"/>
+  </svg>
+  <h1>Processing<span>Interactive Reference</span></h1>
+ </div>
+ <div class="sub">Informatik / Processing · Java</div>
+ <nav id="topics" aria-label="Themen"></nav>
+ <div class="school">Martin-Andersen-Nexö-<br>Gymnasium Dresden<p>Bechinie · 2026</p></div>
+</aside>
+<main></main>
+<script>
+'use strict';
+/* Kleine Inline-Symbole, ohne Schrift- oder Netzwerkabhängigkeit */
+const paths = {
+ menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M19 5L5 19',right:'M9 5l7 7-7 7',
+ school:'M2 9l10-6 10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+ monitor:'M2 3h20v14H2zM8 21h8M12 17v4',copy:'M9 9h12v12H9zM15 6V3H3v12h3',
+ branch:'M6 3v12a4 4 0 0 0 4 4h7M6 12c0-4 3-6 7-6h5M15 3l3 3-3 3m0 7 3 3-3 3',
+ loop:'M3 10V8a3 3 0 0 1 3-3h14m-4-4 4 4-4 4M21 14v2a3 3 0 0 1-3 3H4m4-4-4 4 4 4',
+ chart:'M8 2h8v6H8zM2 16h7v6H2zM15 16h7v6h-7zM12 8v4M5.5 16v-4h13v4',
+ code:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 4l-4 16',term:'M4 5l7 7-7 7m9 0h8',
+ state:'M4 4h16v16H4zM4 10h16M10 10v10', check:'M4 12l5 5L20 6',
+ play:'M6 4l13 8-13 8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',
+ step:'M5 4l11 8-11 8zM19 4v16',reset:'M3 11a9 9 0 1 1 2.4 7M3 4v7h7',
+ speed:'M3 18a10 10 0 1 1 18 0H3zM12 14l5-6',
+ info:'M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18M12 11v5m0-9v.4',
+ alert:'M12 3L2 21h20L12 3zM12 10v4m0 3v.1', rect:'M2 5h20v14H2zM6 5v4m4-4v3m4-3v4',
+ cells:'M2 6h20v12H2zM9 6v12m6-12v12',divide:'M4 12h16M11 5h2v2h-2zM11 17h2v2h-2z',
+ logo:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
+ compare:'M3 7h18M3 17h18M15 3l4 4-4 4M9 13l-4 4 4 4',logic:'M3 5h6v14H3M9 5c14 0 14 14 0 14m9-7h4',
+ arrow:'M3 12h17M14 6l6 6-6 6',mouse:'M5 10c0-10 14-10 14 0v5c0 10-14 10-14 0zM12 6v4',
+ keys:'M2 5h20v14H2zM6 9h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M7 14h10',
+ event:'M13 2L4 14h7l-1 8 10-13h-8z',move:'M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3m14-6 3 3-3 3M9 19l3 3 3-3',
+ circle:'M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18',scope:'M9 3H3v6M15 3h6v6M3 15v6h6m6 0h6v-6M9 9h6v6H9z'
+};
+const $=(s,root=document)=>root.querySelector(s);
+const $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const ico=n=>`<svg class="ico" viewBox="0 0 24 24" fill="${['play','pause','step'].includes(n)?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]}"/></svg>`;
+const num=n=>String(n).padStart(2,'0');
+const seq=n=>Array.from({length:n},(_,i)=>i);
+const cut=(v,min,max)=>Math.max(min,Math.min(max,v));
+const pair=(n,v,c='blue',eq='=')=>`<span class="pair"><span>${esc(n)}</span><span class="eq">${eq}</span>${typeof v==='boolean'?truth(v):`<b class="${c}">${esc(v??'–')}</b>`}</span>`;
+const truth=b=>`<span class="truth ${b?'green':'red'}">${ico(b?'check':'close')}${b}</span>`;
+const hint=s=>`<div class="hint">${ico('info')}<div>${s}</div></div>`;
+const m=(s,cls='')=>`<span class="mono ${cls}">${esc(s)}</span>`;
+const box=(s,on=false)=>`<div class="box${on?' selected':''}">${s}</div>`;
+const row=(a,b)=>`<div class="row">${a}${b}</div>`;
+const stack=(...rows)=>`<div class="stack">${rows.join('')}</div>`;
+const btn=(a,t,i='',cls='')=>`<button type="button" class="${cls}" data-action="${a}">${i?ico(i):''}${t}</button>`;
+const mode=`<button class="mode" aria-label="Präsentationsmodus" aria-pressed="false">${ico('monitor')}<span class="modeName">Präsentationsmodus</span></button>`;
+const topics=[
+ ['flussdiagramme','Flussdiagramme','Ein Flussdiagramm stellt einen Algorithmus dar. Pfeile zeigen die Reihenfolge der Anweisungen.'],
+ ['fehlerarten','Fehlerarten','Ein Syntaxfehler verhindert die Ausführung. Ein Logikfehler kann trotz gültiger Syntax ein falsches Ergebnis liefern.'],
+ ['variablen','Variablen & Datentypen','Eine Variable speichert einen Wert. Die Deklaration legt Datentyp und Namen fest.'],
+ ['verzweigungen','Verzweigungen','Eine Bedingung entscheidet, welcher Codeblock ausgeführt wird. Ihr Ergebnis ist true oder false.'],
+ ['for-schleifen','for-Schleifen','Eine for-Schleife wiederholt ihren Rumpf, solange die Bedingung vor dem nächsten Durchlauf wahr ist.'],
+ ['geschachtelt','Geschachtelte Schleifen','Für jede Zeile startet die innere Schleife von vorn und durchläuft alle Spalten.'],
+ ['setup-draw','setup() und draw()','setup() läuft einmal beim Start. Danach zeichnet jeder Aufruf von draw() ein weiteres Bild.'],
+ ['funktionen','Funktionen','Eine Funktion fasst Anweisungen unter einem Namen zusammen. Jeder Aufruf führt ihren Code erneut aus.'],
+ ['eingabe','Maus & Tastatur','In draw() wird der Zustand pro Frame abgefragt. Ereignisfunktionen reagieren direkt auf eine Eingabe.']
+];
+$('nav').innerHTML=topics.map(([id,t],i)=>`<a href="#${id}" aria-label="${esc(t)}" title="${esc(t)}"><span class="num">${num(i+1)}</span><span class="topic">${esc(t)}</span>${ico('right')}</a>`).join('');
+$('.school').insertAdjacentHTML('afterbegin',ico('school'));
+$('aside').insertAdjacentHTML('beforeend',`<button class="close plain" aria-label="Menü schließen">${ico('close')}</button><button class="exit" aria-label="Präsentationsmodus beenden" title="Präsentationsmodus beenden">${ico('monitor')}</button>`);
+$('.mobile').innerHTML=`<button class="menu plain" aria-label="Themen öffnen" aria-expanded="false" aria-controls="topics">${ico('menu')}</button><b>Processing</b>${mode}`;
+$('main').innerHTML=topics.map(([id,t,desc],i)=>`<section id="${id}"><div class="top"><h2><span class="num">${num(i+1)}</span><span class="slash">/</span>${esc(t)}</h2>${mode}</div><p class="intro">${desc}</p><div role="tablist" class="tabs" aria-label="${esc(t)}"></div></section>`).join('');
+
+
+/* Die Ansicht besteht aus echtem Processing-Code und einem getrennten Simulationsmodell. */
+function highlight(code){
+ const re=/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\/\/.*|\b\d+(?:\.\d+)?\b|[A-Za-z_]\w*|[+\-*\/<>!=&|]+|.)/g;
+ return (code.match(re)||[]).map((w,i,parts)=>{
+  let c=/^['"]/.test(w)?'str':w.startsWith('//')?'muted':/^\d/.test(w)?'lit':
+    /^(int|float|boolean|void)$/.test(w)?'type':/^(if|else|for)$/.test(w)?'kw':
+    /^(true|false|LEFT|RIGHT|UP|DOWN)$/.test(w)?'lit':w==='return'?'return':
+    /^[a-zA-Z]/.test(w)?(parts[i+1]==='('?'fn':'var'):/^[+\-*\/<>!=&|]/.test(w)?'op':'';
+  return c?`<span class="${c}">${esc(w)}</span>`:esc(w);
+ }).join('');
+}
+function listing({code,line,mark,skip=[],error}){
+ return code.split('\n').map((s,k)=>{
+  const n=k+1, on=[].concat(line).includes(n), a=mark&&on?s.indexOf(mark):-1;
+  let html=a<0?highlight(s):highlight(s.slice(0,a))+`<span class="mark">${highlight(mark)}</span>`+highlight(s.slice(a+mark.length));
+  return `<span class="line${on?' now':''}${skip.includes(n)?' skip':''}${error===n?' err':''}" data-n="${n}">${html}${error===n?'<span class="missing" aria-label="Semikolon fehlt"></span>':''}</span>`;
+ }).join('');
+}
+/* Gemeinsame Parameterfelder. Ein Wert kann sowohl Regler als auch Zahlfeld steuern. */
+function range(id,label,min,max,val,step=1){
+ const attr=`aria-label="${esc(label)}" data-field="${id}" min="${min}" max="${max}" value="${val}" step="${step}"`;
+ return {id,val,html:`<div class="param"><span class="${label.length<3?'name':''}">${esc(label)}</span><input type="range" ${attr}><input type="number" ${attr} style="width:${step<1?'4.5':'3.2'}rem"></div>`};
+}
+function options(id,label,vals,val){
+ return {id,val,html:`<label class="param">${esc(label)}<select aria-label="${esc(label)}" data-field="${id}">${vals.map(v=>`<option ${v===val?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`};
+}
+function segments(id,label,vals,val){
+ return {id,val,html:`<div class="segmented" role="group" aria-label="${esc(label)}"><span class="name">${esc(label)}</span>${vals.map(v=>`<button data-choose="${id}" data-value="${esc(v)}" aria-pressed="${v===val}">${esc(v)}</button>`).join('')}</div>`};
+}
+function check(id,label,val){
+ return {id,val,html:`<label class="switch"><input type="checkbox" data-field="${id}" ${val?'checked':''}>${esc(label)}</label>`};
+}
+const title=(i,t)=>`<h3>${ico(i)}${t}</h3>`;
+const dots=id=>`<svg class="dots" aria-hidden="true"><defs><pattern id="dots-${id}" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#504945" opacity=".58"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots-${id})"/></svg>`;
+const demos=[];
+function demo(section,c){
+ const host=$$('section')[section-1],tabs=$('.tabs',host),id=c.id,first=!tabs.children.length;
+ const fields=c.fields||[],params=fields.map(f=>f.html).join('')+(c.actions?`<div class="actions">${c.actions}</div>`:'');
+ const timed=!!(c.steps||c.tick), inline=c.inline??(fields.length===1&&!c.actions);
+ const speeds=c.speeds||[0.5,1,1.5,2,4];
+ const bar=timed?`<div class="bar"><div class="controls">${btn('play','Abspielen','play','start')}${btn('next',c.next||'Schritt','step')}${btn('reset','Reset','reset','plain')}</div>
+  <div class="status" role="status"></div><label class="speed" title="Geschwindigkeit">${ico('speed')}<select aria-label="Geschwindigkeit">${speeds.map(v=>`<option value="${v}" ${v===(c.speed||1)?'selected':''}>${String(v).replace('.',',')}${c.tick?' fps':'×'}</option>`).join('')}</select></label></div>`:'';
+ tabs.insertAdjacentHTML('beforeend',`<button role="tab" id="tab-${id}" aria-controls="${id}" tabindex="${first?0:-1}" aria-selected="${first}">${ico(c.icon)}${c.name}</button>`);
+ host.insertAdjacentHTML('beforeend',`<div class="demo ${c.cls||''}" role="tabpanel" aria-labelledby="tab-${id}" id="${id}" ${first?'':'hidden'}>
+ <div class="board">
+ ${params&&!inline?`<div class="params">${params}</div>`:''}
+ <div class="split">
+  <div class="visual">
+   <div class="paneTitle">${title(c.figIcon||c.icon,c.title)}${inline?params:''}</div>
+   <div class="stage${c.dots?' tech':''}">${c.dots?dots(id):''}${c.stage||'<div class="drawing" style="width:100%"></div>'}</div>
+  </div>
+  <div class="detail">
+   <div class="paneTitle">${title('code','Processing-Code')}<div class="copyGroup"><span>${c.kind||'Sketch'}</span><button class="plain" data-action="copy" aria-label="Code kopieren" title="Code kopieren">${ico('copy')}</button></div></div>
+   <div class="source"><pre tabindex="0" aria-label="Processing-Code"><code class="listing"></code></pre></div>
+   <div class="state"><div class="label">${ico('state')}${c.stateTitle||'Programmzustand'}</div><div class="values"></div><div class="more"></div></div>
+   ${c.console?`<div class="terminal"><div class="label">${ico('term')}Konsole</div><div class="console"><span aria-hidden="true">›</span><div class="log"></div></div></div>`:''}
+  </div>
+ </div>${bar}
+ </div>${c.footer||''}${c.hint?hint(c.hint):''}</div>`);
+ const root=$('#'+id),q=s=>$(s,root),all=s=>$$(s,root),tab=$('#tab-'+id);
+ if(q('[data-action=reset]'))q('[data-action=reset]').setAttribute('aria-label','Zurücksetzen');
+ const d={id,root,host,q,all,tab,config:c,p:Object.fromEntries(fields.map(f=>[f.id,f.val])),pos:0,run:false,timer:null,frames:[],data:{}};
+ demos.push(d);
+ function sync(except){
+  for(const el of all('[data-field]')){
+   if(el===except)continue;
+   const val=d.p[el.dataset.field];
+   if(el.type==='checkbox')el.checked=val;
+   else if(el.value!==String(val))el.value=val;
+  }
+  for(const el of all('[data-choose]'))el.setAttribute('aria-pressed',el.dataset.value===String(d.p[el.dataset.choose]));
+ }
+ function render(){
+  const f=d.frames[d.pos],v=c.draw(d,f);
+  d.code=v.code;
+  if(v.view!==undefined)q('.drawing').innerHTML=v.view;
+  const codeKey=JSON.stringify([v.code,v.line,v.mark,v.skip,v.error]);
+  if(codeKey!==d.lastCode){
+   q('.listing').innerHTML=listing(v);d.lastCode=codeKey;
+   const pre=q('pre'),mark=q('.mark');
+   if(mark&&!root.hidden)pre.scrollLeft=mark.offsetLeft+mark.offsetWidth>pre.clientWidth?mark.offsetLeft-30:0;
+  }
+  const vars=q('.values'),more=q('.more');
+  vars.innerHTML=v.vars||'';more.innerHTML=v.info||'';
+  if(c.console){
+   const log=q('.log'),out=Array.isArray(v.out)?v.out.join('\n'):String(v.out??'');
+   if(log.dataset.text!==out){
+    log.dataset.text=out;log.innerHTML=out===''?'<span class="dim">–</span>':esc(out);
+    log.scrollTop=log.scrollHeight;
+   }
+  }
+  if(timed){
+   const end=c.steps&&d.pos===d.frames.length-1,button=q('[data-action=play]');
+   button.innerHTML=d.run?ico('pause')+'Pause':ico('play')+(end?'Neustart':'Abspielen');
+   q('[data-action=next]').disabled=!!end;
+   q('.status').innerHTML=(c.steps?m((d.pos+1)+' / '+d.frames.length,'num'):'')+`<span>${esc(v.status||f?.text||'')}</span>`;
+  }
+ }
+ function pause(repaint=true){
+  clearTimeout(d.timer);d.timer=null;
+  if(d.run){d.run=false;if(repaint)render()}
+ }
+ function rebuild(pos=0){
+  pause(false);
+  if(c.steps)d.frames=c.steps(d);
+  d.pos=cut(pos,0,Math.max(0,d.frames.length-1));render();
+ }
+ function advance(){
+  if(c.tick)c.tick(d);
+  else if(d.pos<d.frames.length-1)d.pos++;
+  if(c.steps&&d.pos===d.frames.length-1)pause(false);
+  render();
+ }
+ function schedule(){
+  clearTimeout(d.timer);
+  if(!d.run)return;
+  d.timer=setTimeout(()=>{
+   if(!d.run)return;
+   if(document.hidden||root.hidden||root.getBoundingClientRect().bottom<=0||root.getBoundingClientRect().top>=innerHeight){pause();return}
+   advance();schedule();
+  },(c.tick?1000:1150)/Number(q('.speed select').value));
+ }
+ function change(key,val,el){
+  d.p[key]=val;
+  if(c.change)c.change(d,key);
+  sync(el);
+  if(c.steps)rebuild(c.preview??0);else render();
+ }
+ Object.assign(d,{render,pause,rebuild,sync,stop(){pause();c.stop?.(d)}});
+ root.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.field;
+  if(!k)return;
+  if(el.type==='number'&&!el.validity.valid)return;
+  if(el.type==='number'&&el.value==='')return;
+  const val=el.type==='checkbox'?el.checked:typeof d.p[k]==='number'?Number(el.value):el.value;
+  if(typeof val==='number'&&!Number.isFinite(val))return;
+  change(k,val,el);
+ });
+ root.addEventListener('change',e=>{
+  if(e.target.matches('.speed select'))schedule();
+  if(e.target.type==='number')sync();
+ });
+ root.addEventListener('focusout',e=>{if(e.target.type==='number')sync()});
+ root.addEventListener('click',e=>{
+  const el=e.target.closest('button');
+  if(!el)return;
+  if(el.dataset.choose){
+   const k=el.dataset.choose,v=el.dataset.value;
+   const cell=el.classList.contains('cell');
+   change(k,typeof d.p[k]==='boolean'?v==='true':typeof d.p[k]==='number'?Number(v):v);
+   if(cell)q('.cell.live')?.focus({preventScroll:true});
+   return;
+  }
+  const a=el.dataset.action;
+  if(a==='copy'){copyCode(d,el);return}
+  if(a==='play'){
+   if(d.run)pause();
+   else{
+    if(c.steps&&d.pos===d.frames.length-1)d.pos=0;
+    d.run=true;
+    if(c.tick&&d.data.started===false)c.tick(d);
+    render();schedule();
+   }
+  }else if(a==='reset'){pause(false);c.reset?.(d);sync();rebuild()}
+  else if(a==='next'){pause(false);advance()}
+  else if(a&&c.action){c.action(d,a);sync();render()}
+ });
+ tab.addEventListener('click',()=>selectDemo(d));
+ tab.addEventListener('keydown',e=>{
+  const group=demos.filter(t=>t.host===host),i=group.indexOf(d);
+  const j={ArrowRight:(i+1)%group.length,ArrowLeft:(i+group.length-1)%group.length,Home:0,End:group.length-1}[e.key];
+  if(j!==undefined){e.preventDefault();selectDemo(group[j]);group[j].tab.focus()}
+ });
+ c.init?.(d);sync();rebuild(c.initial||0);
+ return d;
+}
+function selectDemo(d){
+ for(const other of demos.filter(t=>t.host===d.host)){
+  const on=d===other;
+  if(!on&&!other.root.hidden)other.stop();
+  other.tab.tabIndex=on?0:-1;other.tab.setAttribute('aria-selected',on);other.root.hidden=!on;
+ }
+ d.render();
+ const log=d.q('.log');if(log)log.scrollTop=log.scrollHeight;
+}
+async function copyCode(d,el){
+ let ok=false;
+ try{await navigator.clipboard.writeText(d.code);ok=true}
+ catch{
+  const area=document.createElement('textarea');area.value=d.code;area.style.cssText='position:fixed;top:0;left:0;opacity:0';
+  document.body.append(area);area.select();
+  try{ok=document.execCommand('copy')}catch{}
+  area.remove();el.focus({preventScroll:true});
+ }
+ if(!ok){const r=document.createRange();r.selectNodeContents(d.q('.listing'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+ const label=el.previousElementSibling;
+ label.textContent=ok?'Kopiert':'Strg + C';el.innerHTML=ico(ok?'check':'copy');
+ clearTimeout(d.notice);d.notice=setTimeout(()=>{label.textContent=d.config.kind||'Sketch';el.innerHTML=ico('copy')},1900);
+}
+
+
+/* Einfache SVG-Bausteine. Die Pfeilspitzen gehören zum jeweiligen Diagramm. */
+const C={yellow:'#fabd2f',green:'#b8bb26',red:'#fb4934',blue:'#83a598',violet:'#d3869b',aqua:'#8ec07c',orange:'#fe8019',fg:'#ebdbb2',dim:'#928374',muted:'#a89984',line:'#504945',bg:'#282828',deep:'#1d2021'};
+function svg(w,h,body,label){
+ return `<svg class="diagram" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+}
+function txt(x,y,t,col='fg',cls='',anchor='middle',size=0){
+ return `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" dominant-baseline="central" style="color:${C[col]}${size?';font-size:'+size+'px':''}">${esc(t)}</text>`;
+}
+function graph(id){
+ const colors=['yellow','green','dim','red','muted','blue','aqua','fg','orange'];
+ const defs='<defs>'+colors.map(c=>`<marker id="${id}-${c}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="${C[c]}"/></marker>`).join('')+'</defs>';
+ const edge=(path,color='dim',arrow=true)=>`<path d="${path}" class="edge" stroke="${C[color]}" ${arrow?`marker-end="url(#${id}-${color})"`:''}/>`;
+ return {defs,edge};
+}
+function node(x,y,w,h,t,shape,col,on=false,fade=false){
+ const a=w/2,b=h/2,color=on?'yellow':col;
+ const tag=shape==='diamond'?`polygon points="0,-${b} ${a},0 0,${b} -${a},0"`:
+  shape==='io'?`polygon points="${12-a},-${b} ${a},-${b} ${a-12},${b} -${a},${b}"`:
+  `rect x="-${a}" y="-${b}" width="${w}" height="${h}" rx="${shape==='oval'?b:2}"`;
+ return `<g transform="translate(${x} ${y})" class="${on?'current ':''}${fade?'ignore':''}" style="color:${C[color]}">
+ <${tag} class="shape" style="fill:${C.deep}"/><${tag} fill="${C[color]}" fill-opacity="${on?.16:.085}"/>
+ <text text-anchor="middle" dominant-baseline="central" class="${shape==='oval'?'note':''}">${esc(t)}</text></g>`;
+}
+const legend=`<div class="legend" aria-label="Symbole im Flussdiagramm">${[
+ ['M10 3H20A7 7 0 0 1 20 17H10A7 7 0 0 1 10 3Z','aqua','Start / Ende'],
+ ['M3 3H27V17H3Z','blue','Anweisung'],['M15 1L29 10 15 19 1 10Z','yellow','Entscheidung'],
+ ['M6 3H29L24 17H1Z','violet','Ein- / Ausgabe'],['M2 10H27M21 5L27 10 21 15','muted','Richtung'],
+ ['M25 15H9A6 6 0 0 1 9 3H21M17 0L21 3 17 7','orange','Wiederholung']
+ ].map(([p,c,s])=>`<span class="item"><svg viewBox="0 0 30 20" fill="none" stroke="${C[c]}" stroke-width="1.65" stroke-linejoin="round"><path d="${p}"/></svg>${s}</span>`).join('')}</div>`;
+/* 01 · Einmalige und wiederholte Prüfung */
+function choiceChart(x,n){
+ const {defs,edge}=graph('choice'),yes=x>0;
+ const line=n>=2?(yes?'green':'red'):'dim';
+ let s=defs+edge('M220 40V67',n>0?'yellow':'dim')+edge('M220 109V135',n>=2?'yellow':'dim');
+ for(const b of [true,false]){
+  const X=b?97:343,color=b?'green':'red',picked=b===yes,active=picked&&n>=2;
+  s+=edge(`M${b?149:291} 176H${X}V237`,active?color:'dim');
+  s+=txt(X+(b?17:-23),199,b?'Ja':'Nein',color,'note');
+  s+=edge(`M${X} 281V301H220`,active?color:'dim',false);
+  s+=node(X,259,155,42,b?'println(x)':'println(0)','io','violet',picked&&n===3,!picked&&n>=2);
+ }
+ s+=edge('M220 301V319',line)+node(220,22,108,36,'Start','oval','aqua',n===0)
+  +node(220,88,128,40,'x = '+x,'rect','blue',n===1)
+  +node(220,176,144,80,'x > 0?','diamond','yellow',n===2)
+  +node(220,338,108,36,'Ende','oval','aqua',n===4);
+ return svg(440,360,s,'Entscheidung x > 0. '+(n>=2?(yes?'Ja, Ausgabe x':'Nein, Ausgabe 0'):'Noch nicht geprüft'));
+}
+demo(1,{
+ id:'entscheidung',name:'Entscheidungsfluss',title:'Flussdiagramm',icon:'branch',figIcon:'chart',cls:'flow',dots:true,console:true,
+ fields:[range('x','x',-10,10,3)],initial:2,preview:2,footer:legend,
+ steps:()=>['Start','x initialisieren','Bedingung prüfen','Wert ausgeben','Ende'].map(text=>({text})),
+ draw({p:{x},pos:n}){
+  const yes=x>0;
+  return {view:choiceChart(x,n),code:`int x = ${x};\nif (x > 0) {\n    println(x);\n} else {\n    println(0);\n}`,
+   line:[0,1,2,yes?3:5,0][n],skip:n>=2?[yes?5:3]:[],
+   vars:pair('x',n?x:null)+pair('x > 0',n>=2?yes:null,'blue','→'),out:n>=3?[yes?x:0]:[]};
+ }
+});
+function updateExpr(step,v='i'){
+ return v+(Math.abs(step)===1?(step>0?'++':'--'):(step>0?' += ':' -= ')+Math.abs(step));
+}
+function compare(a,op,b){
+ return {'<':a<b,'<=':a<=b,'>':a>b,'>=':a>=b,'==':a===b,'!=':a!==b}[op];
+}
+/* Nur Richtungen, die von der Bedingung wegführen, sind wählbar. */
+function loopTrace(start,op,limit,step){
+ let i=start,log=[];
+ const event=(part,text,cond=null)=>({part,i,text,cond,log:[...log]});
+ const trace=[event(0,'Initialisierung')];
+ for(let k=0;k<64;k++){
+  const yes=compare(i,op,limit);
+  trace.push(event(1,yes?'Bedingung prüfen':'Bedingung falsch',yes));
+  if(!yes)break;
+  log.push(i);trace.push(event(2,'Schleifenrumpf',true));
+  i+=step;trace.push(event(3,'Zähler ändern'));
+ }
+ return trace;
+}
+demo(1,{
+ id:'rueckweg',name:'Wiederholung',title:'Flussdiagramm',icon:'loop',figIcon:'chart',cls:'flow',dots:true,console:true,
+ fields:[range('n','Grenze',1,5,3)],initial:3,preview:2,footer:legend,
+ hint:'Der Rückpfeil führt wieder zur Bedingung. Die Initialisierung wird nur einmal ausgeführt.',
+ steps:({p})=>[{part:-1,text:'Start',log:[]},...loopTrace(0,'<',p.n,1),{part:4,text:'Ende',log:seq(p.n),i:p.n,cond:false}],
+ draw({p,pos},f){
+  const {defs,edge}=graph('back'),k=f.part,end=f.cond===false;
+  const s=defs+edge('M195 39V62',pos?'yellow':'dim')+edge('M195 101V135',pos>=2?'yellow':'dim')
+   +edge('M195 213V249',end?'dim':'green')+txt(212,230,'Ja','green','note')
+   +edge('M267 174H356V250',end?'red':'dim')+txt(312,159,'Nein','red','note')
+   +edge('M195 289V313',k===2||k===3?'yellow':'dim')+edge('M137 333H51V174H123',k===3||pos>4&&!end?'orange':'dim')
+   +node(195,21,106,35,'Start','oval','aqua',k===-1)+node(195,82,116,38,'i = 0','rect','blue',k===0)
+   +node(195,174,142,76,'i < '+p.n+'?','diamond','yellow',k===1)+node(195,269,148,38,'println(i)','io','violet',k===2,end)
+   +node(195,333,116,38,'i++','rect','blue',k===3,end)+node(356,269,104,36,'Ende','oval','aqua',k===4);
+  return {view:svg(430,360,s,'Schleife mit Rückpfeil nach i++'),code:`for (int i = 0; i < ${p.n}; i++) {\n    println(i);\n}`,
+   line:k===2?2:k<0||k===4?0:1,mark:['int i = 0','i < '+p.n,null,'i++'][k],
+   vars:pair(k===4?'letztes i':'i',f.i)+pair('i < '+p.n,f.cond,'blue','→'),out:f.log};
+ }
+});
+
+
+/* 02 · Fehlerarten */
+demo(2,{
+ id:'syntax',name:'Syntaxfehler',icon:'alert',title:'Syntaxprüfung · simuliert',inline:false,
+ fields:[segments('form','Deklaration',['Fehlerhaft','Korrigiert'],'Fehlerhaft')],
+ hint:'Ein Semikolon schließt diese Anweisung ab. Die Meldung ist simuliert. Hier läuft kein Java-Compiler.',
+ draw({p}){
+  const ok=p.form==='Korrigiert';
+  return {code:'int x = 5'+(ok?';':''),line:ok?1:0,error:ok?0:1,
+   view:stack(row('<span class="muted">Zeile 1</span>',m(ok?'Syntax gültig':'Syntaxfehler',ok?'green':'red')),
+   box(`<div class="formula center">${highlight('int x = 5')}${ok?'<span class="green">;</span>':'<span class="missing"></span>'}</div>`),
+   ok?'Die Anweisung wurde ausgeführt. Der Startwert steht jetzt in <code>x</code>.':'<span><b class="red">Simulierte Fehlermeldung</b><br>Nach <code>5</code> fehlt das Semikolon <code>;</code>.</span>'),
+   vars:pair('x',ok?5:null),info:ok?'Ausführung erfolgreich.':'Keine Ausführung möglich.'};
+ }
+});
+demo(2,{
+ id:'logikfehler',name:'Logikfehler',icon:'rect',title:'Flächeninhalt',dots:true,
+ fields:[range('a','a',1,10,4),range('b','b',1,8,3),segments('op','Operator',['+','*'],'+')],
+ hint:'Ein Rechteck mit den Seitenlängen <code>a</code> und <code>b</code> hat den Flächeninhalt <code>a * b</code>. Beide Operatoren sind syntaktisch zulässig.',
+ draw({p:{a,b,op}}){
+  const sum=a+b,product=a*b,ok=op==='*',s=Math.min(308/a,176/b,52),x=222-a*s/2,y=116-b*s/2;
+  let shape='';
+  for(let i=0;i<a;i++)for(let j=0;j<b;j++)shape+=`<rect x="${x+i*s}" y="${y+j*s}" width="${s}" height="${s}" stroke="${C.blue}" fill="${C.blue}" fill-opacity=".15"/>`;
+  shape+=txt(222,y-17,'a = '+a,'blue')+txt(x-10,116,'b = '+b,'blue','','end',13);
+  return {view:stack(svg(400,220,shape,a+' mal '+b+' Einheitsquadrate'),
+   box(row('Addition',m(a+' + '+b+' = '+sum,'red')),!ok),box(row('Flächeninhalt',m(a+' * '+b+' = '+product,'green')),ok)),
+   code:`int a = ${a}, b = ${b};\nint flaeche = a ${op} b;`,line:2,mark:op,
+   vars:pair('flaeche',ok?product:sum,ok?'green':'red'),
+   info:'Syntax gültig · '+(ok?'Produkt berechnet.':sum===product?'Die Summe stimmt hier nur zufällig mit der Fläche überein.':'Die Summe der Seitenlängen ist hier der falsche Wert.')};
+ }
+});
+demo(2,{
+ id:'fehlersuche',name:'Fehlersuche',icon:'term',title:'Zwischenwerte',console:true,
+ fields:[range('a','a',1,10,4),range('b','b',1,10,3),segments('op','Operator',['+','*'],'+')],
+ initial:4,preview:4,hint:'<code>println(...)</code> schreibt einen Wert in die Konsole und beginnt danach eine neue Zeile. So lässt sich die erste unerwartete Zahl finden.',
+ steps:()=>['a und b initialisieren','a ausgeben','b ausgeben','Fläche berechnen','Ergebnis ausgeben'].map(text=>({text})),
+ draw({p:{a,b,op},pos:n}){
+  const r=op==='+'?a+b:a*b;
+  return {code:`int a = ${a}, b = ${b};\nprintln("a = " + a);\nprintln("b = " + b);\nint flaeche = a ${op} b;\nprintln("flaeche = " + flaeche);`,
+   line:n+1,out:['a = '+a,'b = '+b,'flaeche = '+r].slice(0,n>3?3:Math.min(n,2)),
+   view:stack(box(row('Seitenlängen',pair('a',a)+pair('b',b)),n<3),box(row('Berechnung',m(`${a} ${op} ${b} = ${n<3?'?':r}`,'orange')),n===3),
+    row('Erwartete Fläche',m(a*b,'aqua')),row('Multiplikation',n===4?truth(op==='*'):m('–','muted'))),
+   vars:pair('a',a)+pair('b',b)+pair('flaeche',n>=3?r:null)};
+ }
+});
+/* 03 · Wert, Typ und Index */
+demo(3,{
+ id:'speicher',name:'Variablenzustände',icon:'state',title:'Speicherzelle',
+ initial:1,steps:()=>['Start','Initialisierung','Zuweisung','Inkrementierung'].map((text,i)=>({text,value:[null,0,5,6][i]})),
+ hint:'<code>int punkte = 0;</code> verbindet Deklaration und Initialisierung. <code>punkte++;</code> erhöht den gespeicherten Wert um eins.',
+ draw({pos:n},f){
+  return {code:'int punkte = 0;\npunkte = 5;\npunkte++;',line:n,
+   view:`<div class="memory"><div class="row"><div><small class="muted">Datentyp</small><br>${m('int','yellow')}</div><div><small class="muted">Name</small><br>${m('punkte','blue')}</div></div><div class="value">${f.value??'–'}</div></div>`,
+   vars:pair('punkte',f.value),info:['Noch keine Anweisung ausgeführt.','Der erste Wert ist 0.','Die Zuweisung ersetzt 0 durch 5.','5 + 1 ergibt 6.'][n]};
+ }
+});
+const decimal=(v,d=2)=>Number(v).toFixed(d);
+demo(3,{
+ id:'typen',name:'Datentypen',icon:'cells',title:'Typ und Wert',
+ fields:[range('ganz','int',-50,50,42),range('zahl','float',-5,5,3.14,.01),segments('wahr','boolean',[true,false],true)],
+ change:(d,key)=>d.data.line=['ganz','zahl','wahr'].indexOf(key)+1,
+ hint:'In Processing steht im Code ein <strong>Dezimalpunkt</strong>. <code>3.14</code> ist eine Gleitkommazahl. Das Komma trennt zum Beispiel Argumente.',
+ draw({p:{ganz,zahl,wahr},data}){
+  const vals=[ganz,decimal(zahl),wahr],line=data.line||2;
+  return {code:`int anzahl = ${ganz};\nfloat laenge = ${vals[1]};\nboolean aktiv = ${wahr};`,line,
+   view:stack(...['Ganze Zahl','Gleitkommazahl','Wahrheitswert'].map((n,i)=>box(row(`<div>${m(['int','float','boolean'][i],'yellow')}<br><small class="muted">${n}</small></div>`,i===2?truth(wahr):m(vals[i],'blue formula')),i+1===line))),
+   vars:pair('anzahl',ganz)+pair('laenge',vals[1])+pair('aktiv',wahr)};
+ }
+});
+// Kürzeste Dezimalschreibweise, die wieder denselben float-Wert ergibt.
+function floatText(number){
+ const f=Math.fround(number);
+ if(Object.is(f,-0))return '-0.0';
+ if(Number.isInteger(f))return f.toFixed(1);
+ for(let digits=1;digits<=9;digits++){
+  const n=Number(f.toPrecision(digits));if(Math.fround(n)===f)return String(n);
+ }
+ return String(f);
+}
+function lengthBar(t,val,text,color,max){
+ const w=50*Math.abs(val)/max;
+ return `<div>${row(m(t),m(text,color))}<div class="scale ${color}" style="margin:.85rem 0 .4rem"><i style="width:${w}%;left:${val>=0?50:50-w}%"></i></div></div>`;
+}
+demo(3,{
+ id:'division',name:'Ganzzahldivision',icon:'divide',title:'Quotienten',console:true,
+ fields:[range('a','Dividend',-16,16,5),range('b','Divisor',1,9,2)],
+ hint:'Die Ganzzahldivision schneidet Nachkommastellen in Richtung null ab. Bei <code>-5 / 2</code> bleibt <code>-2</code>. Der Divisor ist hier immer positiv.',
+ draw({p:{a,b}}){
+  const q=Math.trunc(a/b)||0,r=Math.fround(a/b),scale=Math.max(1,Math.ceil(Math.abs(r)));
+  return {code:`println(${a} / ${b});\nprintln(${a}.0 / ${b});`,out:[q,floatText(r)],
+   view:stack(lengthBar(a+' / '+b,q,q,'blue',scale),lengthBar(a+'.0 / '+b,r,floatText(r),'aqua',scale),
+    `<div class="row small muted mono"><span>−${scale}</span><span>0</span><span>+${scale}</span></div>`),
+   vars:pair('int',q)+pair('float',floatText(r),'aqua')};
+ }
+});
+demo(3,{
+ id:'arrays',name:'Arrays',icon:'logo',title:'Array zahlen',console:true,
+ fields:[segments('index','Index',[0,1,2],0),range('newVal','Wert',-9,20,5)],
+ actions:btn('read','Lesen')+btn('write','Schreiben')+btn('reset','Reset','reset','plain'),
+ init(d){d.data={values:[3,7,9],ops:[],log:[]}},
+ reset(d){d.config.init(d);d.p.index=0;d.p.newVal=5},
+ change(d){d.data.current=false},
+ action(d,a){
+  const {p:{index:i,newVal:v},data:s}=d;
+  // Ein neuer kurzer Ausschnitt übernimmt den Speicherzustand der letzten Ausführung.
+  if(s.ops.length===5){s.base=s.values.slice();s.ops=[];s.log=[]}
+  if(a==='write'){s.values[i]=v;s.ops.push(`zahlen[${i}] = ${v};`)}
+  else{s.log.push(s.values[i]);s.ops.push(`println(zahlen[${i}]);`)}
+  s.current=true;
+ },
+ hint:'Ein Array speichert Werte desselben Typs. Die Länge bleibt fest. Bei drei Elementen reichen die Indizes von <code>0</code> bis <code>2</code>.',
+ draw({p:{index:i,newVal:v},data:s}){
+  const history=`int[] zahlen = {${(s.base||[3,7,9]).join(', ')}};`;
+  const lines=[history,...s.ops];
+  const view=stack(row(m('int[] zahlen','blue'),pair('zahlen.length',3)),
+   `<div class="cells">${s.values.map((val,k)=>`<button class="cell ${i===k?'live':''}" data-choose="index" data-value="${k}" aria-pressed="${i===k}" aria-label="Index ${k}, Wert ${val}"><span class="address">[${k}]</span><b>${val}</b></button>`).join('')}</div>`,
+   row('Ausgewählt',pair('zahlen['+i+']',s.values[i])),
+   `<div class="small muted">Lesen<br>${highlightBox(`println(zahlen[${i}]);`)}<br>Schreiben<br>${highlightBox(`zahlen[${i}] = ${v};`)}</div>`);
+  return {view,code:lines.join('\n'),line:s.current?lines.length:s.ops.length?0:1,vars:pair('Index',i)+pair('Wert',s.values[i]),out:s.log,
+   info:s.base?'Der Ausschnitt beginnt mit dem zuletzt gespeicherten Array.':''};
+ }
+});
+function highlightBox(code){return `<code>${highlight(code)}</code>`}
+
+
+/* 04 · Entscheidung und boolesche Ausdrücke */
+function tree(x,k,answer){
+ const {defs,edge}=graph('tree');
+ const second=x<=0&&k>=2,chosen=answer!==undefined;
+ let s=defs+edge('M212 76V105H77V151',k&&x>0?'green':'dim')+edge('M339 41H359V83H285V112',k&&x<=0?'red':'dim');
+ s+=txt(126,91,'Ja','green','note')+txt(383,63,'Nein','red','note');
+ s+=edge('M218 149H188V251',second&&x===0?'green':'dim')+edge('M352 149H357V251',second&&x<0?'red':'dim');
+ s+=txt(169,200,'Ja','green','note')+txt(382,200,'Nein','red','note');
+ s+=node(212,41,252,70,'x > 0?','diamond','yellow',k===1)
+  +node(285,149,134,72,'x == 0?','diamond','yellow',second&&!chosen,k>0&&x>0);
+ ['positiv','null','negativ'].forEach((a,i)=>{
+  s+=node([77,188,357][i],i?274:174,136,44,'"'+a+'"','io','violet',answer===a,
+    i===0?k>0&&x<=0:k>0&&x>0||second&&((i===1)!==(x===0)));
+ });
+ return svg(440,308,s,'Entscheidungsbaum. '+(answer||'Ausgabe noch offen'));
+}
+demo(4,{
+ id:'zweige',name:'Mehrfachverzweigung',icon:'branch',title:'Entscheidungsbaum',cls:'flow',dots:true,console:true,
+ fields:[range('x','x',-10,10,3)],initial:9,preview:9,
+ hint:'Die Bedingungen werden von oben nach unten geprüft. Beim ersten Treffer wird genau dieser Block ausgeführt. <code>else</code> fängt den verbleibenden Fall ab.',
+ steps({p:{x}}){
+  const frames=[{text:'x initialisieren',line:1},{text:'Erste Prüfung',line:2}];
+  if(x<=0)frames.push({text:'Zweite Prüfung',line:4});
+  frames.push({text:'Ausgabe',line:x>0?3:x===0?5:7,answer:x>0?'positiv':x===0?'null':'negativ'});
+  return frames;
+ },
+ draw({p:{x},pos:k},f){
+  const skip=k===0?[]:x>0?[4,5,6,7]:k===1?[3]:x===0?[3,6,7]:[3,5];
+  return {view:tree(x,k,f.answer),code:`int x = ${x};\nif (x > 0) {\n    println("positiv");\n} else if (x == 0) {\n    println("null");\n} else {\n    println("negativ");\n}`,line:f.line,skip,
+   vars:pair('x',x)+pair('x > 0',k?x>0:null,'blue','→')+pair('x == 0',k&&x>0?'übersprungen':k>=2?x===0:null,'muted','→'),out:f.answer};
+ }
+});
+const comparisons=['==','!=','<','>','<=','>='];
+demo(4,{
+ id:'vergleich',name:'Vergleiche',icon:'compare',title:'Vergleichsoperatoren',console:true,
+ fields:[range('a','a',-10,10,4),range('b','b',-10,10,3),segments('op','Operator',comparisons,'>')],
+ draw({p:{a,b,op}}){
+  const result=compare(a,op,b);
+  return {code:`int a = ${a}, b = ${b};\nboolean test = a ${op} b;\nprintln(test);`,line:2,mark:'a '+op+' b',
+   view:stack(`<div class="formula center">${m(a,'blue')} ${m(op,'orange')} ${m(b,'blue')} → ${truth(result)}</div>`,
+    `<table aria-label="Bedeutung und Ergebnis der Operatoren"><tbody>${comparisons.map((c,i)=>`<tr class="${op===c?'active':''}"><td class="orange">${esc(c)}</td><td style="text-align:left;font-family:var(--sans)">${['gleich','ungleich','kleiner','größer','kleiner oder gleich','größer oder gleich'][i]}</td><td>${truth(compare(a,c,b))}</td></tr>`).join('')}</tbody></table>`),
+   vars:pair('test',result),out:[result]};
+ }
+});
+demo(4,{
+ id:'logische-operatoren',name:'Logische Operatoren',icon:'logic',title:'Wahrheitstabelle',
+ fields:[segments('a','a',[true,false],true),segments('b','b',[true,false],false)],
+ hint:'<code>&amp;&amp;</code> bedeutet „und“, <code>||</code> bedeutet „oder“. <code>!</code> kehrt den Wahrheitswert um.',
+ draw({p:{a,b}}){
+  const table=`<table aria-label="Wahrheitstabelle für und, oder und nicht"><thead><tr>${['a','b','a && b','a || b','!a'].map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${[[true,true],[true,false],[false,true],[false,false]].map(([x,y])=>`<tr class="${x===a&&y===b?'active':''}">${[x,y,x&&y,x||y,!x].map(v=>`<td class="${v?'green':'red'}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return {code:`boolean a = ${a};\nboolean b = ${b};\nboolean und = a && b;\nboolean oder = a || b;\nboolean nicht = !a;`,
+   view:stack(table,row(m(a+' && '+b),'→ '+truth(a&&b)),row(m(a+' || '+b),'→ '+truth(a||b)),row(m('!'+a),'→ '+truth(!a))),
+   vars:pair('und',a&&b)+pair('oder',a||b)+pair('nicht',!a),
+   info:a?'Bei <code>true || b</code> steht das Ergebnis schon nach dem ersten Operanden fest.':'Bei <code>false &amp;&amp; b</code> wird der zweite Operand nicht mehr geprüft.'};
+ }
+});
+demo(4,{
+ id:'zuweisung',name:'= und ==',icon:'arrow',title:'Wert und Vergleich',console:true,
+ fields:[range('a','Startwert',-9,9,3),range('b','Wert',-9,9,5)],
+ hint:'<code>=</code> speichert den rechten Wert in der linken Variablen. <code>==</code> liefert einen Wahrheitswert und lässt beide Operanden unverändert.',
+ draw({p:{a,b}}){
+  return {code:`int x = ${a};\nprintln(x == ${b});\nx = ${b};\nprintln(x);`,
+   view:stack(box(stack(row('<b>Vergleich</b>',m('x == '+b,'orange')),row(pair('x',a),truth(a===b)),row('Danach',pair('x',a)))),
+    box(stack(row('<b>Zuweisung</b>',m('x = '+b,'orange')),row(pair('x',a),ico('arrow')+pair('x',b))))),
+   vars:pair('x',b),out:[a===b,b]};
+ }
+});
+/* 05 · Schleifenkopf und Zahlenstrahl teilen denselben Ausführungszustand. */
+function numberLine(trace,f,index){
+ const {defs,edge}=graph('numbers');
+ const points=trace.filter(x=>x.part===0||x.part===3).map(x=>x.i);
+ const min=Math.min(...points)-1,max=Math.max(...points)+1;
+ const at=n=>26+(n-min)/(max-min)*418;
+ const visited=new Set(trace.slice(0,index).filter(x=>x.part===2).map(x=>x.i));
+ let s=defs+edge('M8 80H464','muted');
+ const stride=Math.ceil((max-min)/17);
+ for(let i=min;i<=max;i++){
+  const X=at(i),current=i===f.i,past=visited.has(i),target=points.includes(i);
+  const c=current?'yellow':past?'aqua':target?'blue':'dim';
+  s+=`<path d="M${X} 74v12" stroke="${C[c]}" stroke-width="1.5"/>`;
+  if(target)s+=`<circle cx="${X}" cy="80" r="${current?7:4.7}" stroke-width="2" fill="${past||current?C[c]:C.deep}" stroke="${C[c]}"/>`;
+  if((i-min)%stride===0||i===max)s+=txt(X,107,i,c,'','middle',14);
+  if(current){
+   const labelX=cut(X,47,422);
+   s+=txt(labelX,19,'i = '+i,'yellow')+edge(`M${X} 33V65`,'yellow');
+  }
+ }
+ return svg(470,128,s,'Zahlenstrahl von '+min+' bis '+max+'. Aktuell i = '+f.i);
+}
+demo(5,{
+ id:'schleife',name:'Schleifenablauf & Zahlenstrahl',icon:'loop',title:'Schleifenkopf & Zahlenstrahl',console:true,
+ fields:[range('start','Start',-8,8,0),options('op','Vergleich',['<','<=','>','>='],'<'),range('end','Grenze',-8,8,5),options('step','Schrittweite',[1,2,3,4,-1,-2,-3,-4],1)],
+ initial:5,preview:1,
+ change({p},key){
+  const down=p.op.startsWith('>');
+  if(key==='step'&&down!==(p.step<0))p.op=(p.step<0?'>':'<')+(p.op.endsWith('=')?'=':'');
+  if(key==='op')p.step=Math.abs(p.step)*(down?-1:1);
+ },
+ steps:({p})=>loopTrace(p.start,p.op,p.end,p.step),
+ hint:'Die Initialisierung läuft einmal. Nach dem Rumpf folgt die Änderung, dann die nächste Prüfung. Vergleichsrichtung und Vorzeichen der Schrittweite bleiben gekoppelt, damit die Schleife endet.',
+ draw({p,frames,pos},f){
+  const parts=['int i = '+p.start,'i '+p.op+' '+p.end,updateExpr(p.step)];
+  const labels=['Initialisierung','Bedingung','Änderung'];
+  const part=f.part===3?2:f.part===2?-1:f.part;
+  const end=f.cond===false;
+  const view=stack(`<div class="parts">${parts.map((v,k)=>`<div class="part ${k===part?'active':''}">${labels[k]}${highlightBox(v)}</div>`).join('')}</div>`,
+   numberLine(frames,f,pos),`<div class="row small"><span class="aqua">● durchlaufen</span><span class="yellow">● aktuell</span><span class="blue">○ noch offen</span></div>`,
+   box(row(m(f.i+' '+p.op+' '+p.end),f.cond===null?'<span class="muted small">Prüfung steht aus</span>':truth(f.cond)),f.part===1));
+  return {code:`for (${parts.join('; ')}) {\n    println(i);\n}`,line:f.part===2?2:1,mark:parts[part],view,
+   vars:pair(end?'letztes i':'i',f.i)+pair('Durchläufe',f.log.length,'aqua'),
+   info:end?'Ende der Schleife. Der Zähler ist nur darin gültig.':['Der Startwert wird einmal gesetzt.','Die Bedingung ist wahr. Der Rumpf folgt.','println(i) gibt den aktuellen Wert aus.','Der Zähler wurde geändert.'][f.part],out:f.log};
+ }
+});
+
+
+/* 06 · Äußere und innere Schleife. Jede Prüfung ist ein eigener Schritt. */
+function gridTrace({p:{rows,cols,dx,dy}}){
+ let y=20,x=null,r=0,c=null,count=0;
+ const trace=[];
+ function add(part,text,cond=null){trace.push({part,text,cond,x,y,r,c,count})}
+ add(0,'y initialisieren');
+ for(;;){
+  add(1,r<rows?'Zeile prüfen':'Äußere Schleife endet',r<rows);
+  if(r===rows)break;
+  c=0;x=20;add(2,'x initialisieren');
+  for(;;){
+   add(3,c<cols?'Spalte prüfen':'Innere Schleife endet',c<cols);
+   if(c===cols)break;
+   count++;add(4,'Kreis zeichnen');
+   c++;x+=dx;add(5,'x erhöhen');
+  }
+  x=null;c=null;r++;y+=dy;add(6,'y erhöhen');
+ }
+ return trace;
+}
+function gridImage(p,f,point=false){
+ const {defs,edge}=graph(point?'point':'grid');
+ const {rows,cols,dx,dy}=p;
+ const xs=point?seq(5).map(k=>(k+1)*20):seq(cols).map(k=>20+k*dx);
+ const ys=point?seq(4).map(k=>(k+1)*20):seq(rows).map(k=>20+k*dy);
+ const xmax=xs.at(-1)+(point?10:14),ymax=ys.at(-1)+(point?10:14);
+ const scale=Math.min(380/xmax,222/ymax,4.7);
+ const left=(456-xmax*scale)/2+10,X=x=>left+x*scale,Y=y=>29+y*scale;
+ const w=X(xmax),h=Y(ymax);
+ let body=defs;
+ if(!point&&f.r<rows)body+=`<rect x="${left}" y="${Y(f.y)-6*scale}" width="${w-left}" height="${12*scale}" fill="${C.yellow}" fill-opacity=".09"/>`;
+ for(const x of xs)body+=`<path d="M${X(x)} 29V${h}" stroke="${C.line}" stroke-dasharray="3 4"/>`+txt(X(x),13,x,'blue','','middle',13);
+ for(const y of ys)body+=`<path d="M${left} ${Y(y)}H${w}" stroke="${C.line}" stroke-dasharray="3 4"/>`+txt(left-9,Y(y),y,'blue','','end',13);
+ body+=edge(`M${left} 29H${w}`,'blue')+edge(`M${left} 29V${h}`,'blue')+txt(left-9,15,'0','blue')+txt(w+12,29,'x','blue')+txt(left,h+13,'y','blue');
+ function circle(x,y,active,drawn){
+  return `<circle cx="${X(x)}" cy="${Y(y)}" r="${scale*5}" fill="${drawn?active?C.yellow:C.aqua:'none'}" stroke="${active?C.yellow:C.deep}" stroke-width="${drawn?scale*.65:2}" ${drawn?'':'stroke-dasharray="3 2"'}/>`;
+ }
+ if(point){
+  body+=`<path d="M${left} ${Y(p.y)}H${X(p.x)}V29" stroke="${C.yellow}" stroke-dasharray="3 3" fill="none"/>`+circle(p.x,p.y,true,true);
+ }else{
+  for(let k=0;k<f.count;k++)body+=circle(xs[k%cols],ys[Math.floor(k/cols)],k===f.count-1&&f.part===4,true);
+  if(f.c!==null&&f.c<cols&&f.part!==4)body+=circle(f.x,f.y,true,false);
+ }
+ return svg(456,h+27,body,point?`Kreis bei ${p.x}, ${p.y}`:`${f.count} von ${cols*rows} Kreisen gezeichnet. Ursprung links oben.`);
+}
+demo(6,{
+ id:'raster',name:'Koordinatenraster & Reihenfolge',icon:'logo',title:'Koordinatenraster & Reihenfolge',kind:'Ausschnitt',dots:true,
+ fields:[range('rows','Zeilen',1,5,3),range('cols','Spalten',1,6,4),range('dx','Δx',15,30,20,5),range('dy','Δy',15,30,20,5)],
+ steps:gridTrace,initial:23,preview:4,speed:2,
+ hint:'<code>y</code> bestimmt die Zeile, <code>x</code> die Spalte. Die Zahlen unter dem Raster geben die Zeichenreihenfolge an. Der gestrichelte Kreis markiert die nächste Position.',
+ draw({p},f){
+  const {rows,cols,dx,dy}=p,yEnd=20+(rows-1)*dy,xEnd=20+(cols-1)*dx;
+  const outer=['int y = 20','y <= '+yEnd,'y += '+dy],inner=['int x = 20','x <= '+xEnd,'x += '+dx];
+  const mark=[outer[0],outer[1],inner[0],inner[1],null,inner[2],outer[2]][f.part];
+  const position=f.r*cols+f.c;
+  const time=seq(rows).map(r=>`<b class="${f.r===r?'yellow':''}">y = ${20+r*dy}</b>${seq(cols).map(c=>{
+   const i=r*cols+c;
+   return `<span class="${i<f.count?'done':''} ${f.c!==null&&f.c<cols&&position===i?'active':''}">${i+1}</span>`;
+  }).join('')}`).join('');
+  const view=stack(gridImage(p,f),`<div class="traceGrid" style="grid-template-columns:4.7em repeat(${cols},1fr)">${time}</div>`);
+  const vars=pair('y',f.y)+pair('x',f.x)+pair('Kreise',f.count+' / '+(rows*cols),'aqua');
+  const info=`<div class="row"><span>Äußerer Durchlauf</span>${m(f.r<rows?(f.r+1)+' / '+rows:'–','blue')}</div><div class="row"><span>Innerer Durchlauf</span>${m(f.c!==null&&f.c<cols?(f.c+1)+' / '+cols:'–','blue')}</div>
+  <div class="row" style="margin-top:.7rem;min-height:2em">${f.cond===null?m(f.text,'yellow'):pair(mark,f.cond,'blue','→')}</div><div style="margin-top:.45rem">${rows} Zeilen × ${cols} Spalten = ${rows*cols} Kreise</div>`;
+  return {view,code:`for (${outer.join('; ')}) {\n    for (${inner.join('; ')}) {\n        circle(x, y, 10);\n    }\n}`,line:[1,1,2,2,3,2,1][f.part],mark,vars,info};
+ }
+});
+/* 07 · Die Zeichenfläche behält ihren Inhalt zwischen zwei Frames. */
+function surface(w,h,label,extra=''){
+ return `<div class="surface"><canvas tabindex="0" width="${w}" height="${h}" aria-label="${esc(label)}"></canvas>${extra}</div>`;
+}
+function xy(canvas,event){
+ const rect=canvas.getBoundingClientRect();
+ return {x:cut(Math.floor((event.clientX-rect.left)*canvas.width/rect.width),0,canvas.width-1),
+ y:cut(Math.floor((event.clientY-rect.top)*canvas.height/rect.height),0,canvas.height-1)};
+}
+function bg(ctx,fill='#ffffff'){
+ ctx.fillStyle=fill;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+}
+function dot(ctx,x,y,r=10,fill='#ffffff',stroke='#000000'){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+ ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();
+}
+function timeline(list,at){
+ return `<div class="timeline">${list.map((s,i)=>`<span class="box${i===at?' here':''}">${esc(s)}</span>`).join(ico('arrow'))}</div>`;
+}
+demo(7,{
+ id:'frames',name:'Programmablauf & Hintergrund',icon:'play',figIcon:'rect',title:'Zeichenfläche · 400 × 300',
+ fields:[check('clear','background(255)',true)],next:'Einzelframe',speeds:[1,2,5,10,20,30],speed:10,
+ stage:'<div class="life"></div>'+surface(400,300,'Zeichenfläche für draw(), Mausposition per Zeiger oder Pfeiltasten')+'<div class="cursorValues values"></div>',
+ init(d){
+  const canvas=d.q('canvas');
+  d.ctx=canvas.getContext('2d');d.config.reset(d);
+  const move=e=>{Object.assign(d.data,xy(canvas,e));d.render()};
+  canvas.addEventListener('pointermove',move);
+  canvas.addEventListener('pointerdown',e=>{canvas.focus({preventScroll:true});move(e)});
+  canvas.addEventListener('keydown',e=>{
+   const a=directions[e.key];if(!a)return;
+   e.preventDefault();d.data.x=cut(d.data.x+a.dx,0,399);d.data.y=cut(d.data.y+a.dy,0,299);d.render();
+  });
+ },
+ reset(d){d.data={started:false,frame:0,x:0,y:0,last:null};bg(d.ctx,C.deep)},
+ tick(d){
+  const s=d.data;
+  if(!s.started){s.started=true;bg(d.ctx,'#cccccc');return}
+  if(d.p.clear)bg(d.ctx);
+  dot(d.ctx,s.x,s.y);s.frame++;s.last={x:s.x,y:s.y};
+ },
+ hint:'<code>setup()</code> richtet die Zeichenfläche einmal ein. <code>draw()</code> löscht nichts von selbst. Ohne <code>background(255)</code> bleiben die früheren Kreise erhalten. Die Geschwindigkeit gibt die Bilder pro Sekunde an.',
+ draw({q,p,data:s,run}){
+  const fn=s.frame?'draw()':s.started?'setup()':'Start';
+  q('.life').innerHTML=timeline(['Start','setup()','draw()','draw()','…'],s.frame?(s.frame%2?2:3):s.started?1:0);
+  q('.cursorValues').innerHTML=pair('mouseX',s.x)+pair('mouseY',s.y);
+  return {code:`void setup() {\n    size(400, 300);\n}\n\nvoid draw() {\n${p.clear?'    background(255);\n':''}    circle(mouseX, mouseY, 20);\n}`,
+   line:!s.started?0:s.frame?(p.clear?[5,6,7]:[5,6]):[1,2],
+   vars:pair('setup()',s.started?'1×':'0×','violet')+pair('Frame',s.frame),
+   info:s.last?`Letzter Kreis bei ${m('('+s.last.x+', '+s.last.y+')','aqua')} · ${p.clear?'Hintergrund im nächsten Frame neu':'Spuren bleiben erhalten'}`:
+    s.started?'Die Zeichenfläche ist eingerichtet. Als Nächstes folgt draw().':'Beim Start wird einmal setup() ausgeführt.',
+   status:fn+(s.started?(run?' · läuft':' · pausiert'):'')};
+ }
+});
+
+
+/* 08 · Übergabe, Rückkehr und lokale Gültigkeit */
+demo(8,{
+ id:'quadrat',name:'Rückgabewert',icon:'arrow',title:'Datenfluss',dots:true,
+ fields:[range('n','Argument',-12,12,4)],initial:3,preview:3,
+ steps:()=>['Start','Aufruf','Parameter übernehmen','Berechnung','Rückgabe','Zuweisung'].map(text=>({text})),
+ hint:'<code>int</code> vor <code>quadrat</code> bezeichnet den Rückgabetyp. <code>zahl</code> ist der Parameter. Das Argument liefert seinen Wert. <code>return</code> beendet den Aufruf.',
+ draw({p:{n},pos:k}){
+  const code=`void setup() {\n    int ergebnis = quadrat(${n});\n}\n\nint quadrat(int zahl) {\n    return zahl * zahl;\n}`;
+  const r=n*n,{defs,edge}=graph('square');
+  let s=defs;
+  const vals=[String(n),'zahl = '+n,`${n} * ${n} = ${r}`,'return '+r,'ergebnis = '+r];
+  ['Argument','Parameter','Berechnung','Rückgabe','Zuweisung'].forEach((label,i)=>{
+   const y=29+i*68,active=k===i+1,done=k>i;
+   if(i)s+=edge(`M284 ${y-47}V${y-22}`,done?'yellow':'dim');
+   s+=txt(16,y,label,active?'yellow':done?'fg':'muted','note','start')
+    +node(284,y,236,42,done?vals[i]:['quadrat('+n+')','zahl','zahl * zahl','return','ergebnis'][i],'rect',i<2?'violet':i===2?'orange':'aqua',active,!done);
+  });
+  return {code,line:[0,2,5,6,6,2][k],mark:[null,'quadrat('+n+')','int zahl','zahl * zahl','return','int ergebnis'][k],
+   view:svg(425,330,s,'Argument, Parameter, Berechnung, Rückgabe und Zuweisung'),
+   vars:pair('zahl',k===2||k===3?n:null,'violet')+pair('ergebnis',k===5?r:null,'aqua'),
+   info:['Der Aufruf steht in setup().','setup() ruft quadrat mit dem Argument '+n+' auf.','zahl gilt im Funktionskörper von quadrat.','Das Produkt ist '+r+'.','Rückkehr zu setup() mit dem Wert '+r+'.','Der Rückgabewert steht jetzt in ergebnis.'][k]};
+ }
+});
+demo(8,{
+ id:'punkt',name:'void-Funktion',icon:'circle',title:'punkt(x, y)',dots:true,
+ fields:[range('x','x',5,95,20),range('y','y',5,75,40)],
+ hint:'<code>void</code> bedeutet, dass die Funktion keinen Wert zurückgibt. Der Aufruf zeichnet trotzdem einen Kreis. Die Koordinatenachsen dienen der Orientierung.',
+ draw({p}){
+  return {code:`void setup() {\n    size(110, 90);\n    punkt(${p.x}, ${p.y});\n}\n\nvoid punkt(float x, float y) {\n    circle(x, y, 10);\n}`,line:7,
+   view:stack(`<div class="center formula">${highlightBox(`punkt(${p.x}, ${p.y});`)}</div>`,gridImage(p,null,true)),
+   vars:pair('x',decimal(p.x,1),'violet')+pair('y',decimal(p.y,1),'violet'),info:'Rückgabetyp <code>void</code> · Durchmesser 10 Pixel'};
+ }
+});
+demo(8,{
+ id:'bereiche',name:'Gültigkeitsbereiche',icon:'scope',title:'Lokale Namen',
+ fields:[range('n','Argument',-9,9,4)],initial:3,preview:3,
+ steps:()=>['Start','Aufruf','Parameter','Lokale Variable','Rückgabe','Zuweisung','Ende von setup()'].map(text=>({text})),
+ hint:'Eigene Funktionen stehen außerhalb von <code>setup()</code> und <code>draw()</code>. Parameter und lokale Variablen gelten nur in ihrem jeweiligen Bereich. Nach der Rückkehr sind sie im aufrufenden Programmteil nicht verfügbar.',
+ draw({p:{n},pos:k}){
+  const r=n*n,inside=k===2||k===3,back=k===4||k===5,caller=k>0&&k<6;
+  function zone(name,active,note,lines){
+   return `<div class="zone ${active?'live':''}">${row(m(name,'violet'),`<small class="${active?'yellow':'muted'}">${note}</small>`)}${lines}</div>`;
+  }
+  return {code:`void setup() {\n    int ergebnis = quadrat(${n});\n}\n\nint quadrat(int zahl) {\n    int produkt = zahl * zahl;\n    return produkt;\n}`,
+   line:[0,2,5,6,7,2,3][k],
+   view:stack(zone('setup()',caller&&!inside,k===6?'beendet':inside?'wartet':caller?'aktiv':'vor dem Aufruf',
+    row('Lokale Variable',pair('ergebnis',k===5?r:null,'aqua'))),
+    zone('quadrat()',inside,inside?'aktiv':k>=4?'beendet':'vor dem Aufruf',
+     row('Parameter',pair('zahl',inside?n:null,'violet'))+row('Lokale Variable',pair('produkt',k===3?r:null)))),
+   vars:pair('Rückgabewert',back?r:null,'aqua'),
+   info:['Beide Funktionen sind separat definiert.','Der Aufruf in setup() beginnt.','In quadrat() ist der Parameter zahl verfügbar.','produkt ist jetzt initialisiert.','zahl und produkt sind nach der Rückgabe nicht mehr verfügbar.','Nur ergebnis ist in setup() verfügbar.','Mit setup() endet auch der Gültigkeitsbereich von ergebnis.'][k]};
+ }
+});
+
+
+/* 09 · Browserereignisse bleiben auf die jeweils fokussierte Fläche begrenzt. */
+const directions={
+ ArrowLeft:{constant:'LEFT',code:37,dx:-10,dy:0,symbol:'←',name:'Links'},
+ ArrowUp:{constant:'UP',code:38,dx:0,dy:-10,symbol:'↑',name:'Oben'},
+ ArrowRight:{constant:'RIGHT',code:39,dx:10,dy:0,symbol:'→',name:'Rechts'},
+ ArrowDown:{constant:'DOWN',code:40,dx:0,dy:10,symbol:'↓',name:'Unten'}
+};
+function lastPush(arr,item,n=6){arr.push(item);if(arr.length>n)arr.shift()}
+function keyName(key){
+ return directions[key]?'CODED':key===' '?'Leerzeichen':key==='Enter'?'\\n':key==='Escape'?'ESC':key||'–';
+}
+function keyCodeFor(key){return directions[key]?.code??(key.length===1?key.toUpperCase().charCodeAt(0):0)}
+function virtual(keys){
+ return keys.map(k=>`<button class="vkey" data-key="${esc(k)}" aria-label="Taste ${esc(directions[k]?.name||k)}">${esc(directions[k]?.symbol||k)}</button>`).join('');
+}
+function keyboard(d,surface,press,release=()=>{}){
+ // Pro Demonstration ist nur die eigene Fläche mit ihren Bildschirmtasten aktiv.
+ const keys=d.all('[data-key]'),area=d.q(surface);
+ const active=new Map();
+ function down(k,source,code){
+  active.set(source,k);keys.forEach(b=>b.classList.toggle('down',b.dataset.key===k));press(k,code);
+ }
+ function up(source){
+  if(!active.has(source))return;
+  active.delete(source);
+  if(!active.size){keys.forEach(b=>b.classList.remove('down'));release()}
+ }
+ d.releaseKeys=()=>{active.clear();keys.forEach(b=>b.classList.remove('down'));release()};
+ area.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.key==='Tab')return;
+  if(e.key==='Escape'){area.blur();return}
+  if(directions[e.key]||e.key===' '||e.key==='Backspace')e.preventDefault();
+  if(d.id==='pfeile'&&!directions[e.key])return;
+  if(e.repeat&&d.id==='tasten')return;
+  down(e.key,e.code||e.key,e.keyCode||keyCodeFor(e.key));
+ });
+ area.addEventListener('keyup',e=>up(e.code||e.key));
+ area.addEventListener('blur',d.releaseKeys);
+ for(const b of keys){
+  const key=b.dataset.key;
+  b.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   e.preventDefault();area.focus({preventScroll:true});b.setPointerCapture(e.pointerId);
+   down(key,e.pointerId,keyCodeFor(key));
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>up(e.pointerId));
+  b.addEventListener('click',e=>{
+   if(e.detail!==0)return;
+   down(key,'button',keyCodeFor(key));up('button');
+  });
+ }
+}
+demo(9,{
+ id:'maus',name:'Mauszustand',icon:'mouse',title:'Zeichenfläche · 400 × 240',fields:[check('guide','Koordinatenhilfe',true)],
+ stage:surface(400,240,'Mausfläche. Bei gedrückter Taste erscheint ein Kreis. Alternativ Pfeiltasten und Leertaste.','<div class="canvasNote">Maus bewegen · Taste gedrückt halten</div>'),
+ init(d){
+  const el=d.q('canvas');
+  d.ctx=el.getContext('2d');d.data={x:0,y:0,down:false};
+  const ticks=seq(9).map(i=>`<path d="M${i*50} 0v7"/>`+ (i>0&&i<8?`<text x="${i*50}" y="20" text-anchor="middle">${i*50}</text>`:'')).join('')+
+   seq(5).map(i=>`<path d="M0 ${i*50}h7"/><text x="10" y="${i?i*50+4:20}">${i*50}</text>`).join('');
+  el.insertAdjacentHTML('afterend',`<svg class="aux" viewBox="0 0 400 240" aria-hidden="true">${ticks}<path class="cross"/></svg>`);
+  const move=e=>{Object.assign(d.data,xy(el,e));d.render()};
+  el.addEventListener('pointermove',move);
+  el.addEventListener('pointerdown',e=>{
+   el.focus({preventScroll:true});el.setPointerCapture(e.pointerId);d.data.down=true;move(e);
+  });
+  el.addEventListener('pointerup',e=>{d.data.down=false;move(e)});
+  for(const type of ['pointercancel','lostpointercapture','blur'])el.addEventListener(type,()=>d.config.stop(d));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('keydown',e=>{
+   const a=directions[e.key];
+   if(!a&&e.key!==' ')return;
+   e.preventDefault();const s=d.data;
+   if(a){s.x=cut(s.x+a.dx,0,399);s.y=cut(s.y+a.dy,0,239)}
+   else s.down=true;
+   d.render();
+  });
+  el.addEventListener('keyup',e=>{if(e.key===' ')d.config.stop(d)});
+ },
+ stop(d){if(d.data.down){d.data.down=false;d.render()}},
+ hint:'Die Pixelkoordinaten beginnen links oben bei <code>(0, 0)</code>. Bewegung ändert die Position. Nur bei gedrückter Taste zeichnet <code>draw()</code> den Kreis. Bei Tastaturbedienung ersetzen Pfeiltasten und Leertaste die Maus.',
+ draw({data:s,ctx,p,q}){
+  bg(ctx);if(s.down)dot(ctx,s.x,s.y);
+  q('.aux').style.display=p.guide?'block':'none';
+  q('.cross').setAttribute('d',`M0 ${s.y}H${s.x}V0`);
+  return {code:'void setup() {\n    size(400, 240);\n}\n\nvoid draw() {\n    background(255);\n    if (mousePressed) {\n        circle(mouseX, mouseY, 20);\n    }\n}',line:s.down?8:7,skip:s.down?[]:[8],
+   vars:pair('mouseX',s.x+' px')+pair('mouseY',s.y+' px')+pair('mousePressed',s.down),
+   info:s.down?'Bedingung wahr · Kreis gezeichnet':'Bedingung falsch · Kreis übersprungen'};
+ }
+});
+demo(9,{
+ id:'tasten',name:'Tastaturzustand',icon:'keys',title:'Tastaturabfrage · draw()',console:true,
+ stage:`<div class="stack"><div class="focusBox" role="group" tabindex="0" aria-label="Tastaturabfrage aktivieren"><b class="focusLabel">Tastatur aktivieren</b><div class="keyView"></div></div>
+  <div class="flex">${virtual(['a','A','b'])}</div><div class="checks stack"></div></div>`,
+ init(d){
+  d.data={pressed:false,key:'',log:[]};
+  const area=d.q('.focusBox');
+  area.addEventListener('focus',()=>d.q('.focusLabel').textContent='Tastatur aktiv');
+  area.addEventListener('blur',()=>d.q('.focusLabel').textContent='Tastatur aktivieren');
+  function frame(){
+   clearTimeout(d.data.repeat);
+   if(!d.data.pressed||d.data.key!=='a'||document.hidden||d.root.hidden)return;
+   lastPush(d.data.log,'a gedrueckt',5);d.render();
+   d.data.repeat=setTimeout(frame,200);
+  }
+  keyboard(d,'.focusBox',k=>{d.data.key=k;d.data.pressed=true;d.render();frame()},
+   ()=>{d.data.pressed=false;clearTimeout(d.data.repeat);d.render()});
+ },
+ stop:d=>d.releaseKeys(),
+ hint:'Bei gedrücktem kleinen <code>a</code> entsteht pro Frame eine Ausgabe. Die Simulation zeigt fünf Frames pro Sekunde und die letzten fünf Zeilen. Nach dem Loslassen bleibt <code>key</code> erhalten.',
+ draw({data:s,q}){
+  const a=s.key==='a',result=s.pressed&&a;
+  q('.keyView').innerHTML=pair('key',keyName(s.key),'violet');
+  q('.checks').innerHTML=row(m('keyPressed'),truth(s.pressed))+row(m("key == 'a'"),truth(a))+
+   box(row(m("keyPressed && key == 'a'",'orange'),truth(result)),result);
+  return {code:`void draw() {\n    if (keyPressed && key == 'a') {\n        println("a gedrueckt");\n    }\n}`,line:result?3:2,skip:result?[]:[3],mark:!s.pressed?'keyPressed':null,
+   vars:pair('keyPressed',s.pressed)+pair('key',keyName(s.key),'violet'),out:s.log,info:!s.pressed?'Bei false endet die Prüfung nach keyPressed. Der Einzelvergleich zeigt den gespeicherten Wert.':result?'Beide Teilbedingungen sind wahr.':'Das Zeichen ist kein kleines a.'};
+ }
+});
+demo(9,{
+ id:'ereignisse',name:'Ereignisfunktionen',icon:'event',title:'Ereignisverlauf',kind:'Ausschnitt',console:true,
+ stage:surface(400,142,'Klickfläche und Tastatureingabe für Ereignisse')+`<div class="flex wrap">${btn('mouseDemo','Klick bei 200','mouse')}${virtual(['ArrowLeft','ArrowRight','a'])}${btn('reset','Reset','reset','plain')}</div><div class="history stack"></div>`,
+ init(d){
+  const el=d.q('canvas');d.ctx=el.getContext('2d');
+  d.config.reset(d);
+  function add(name,message){
+   const s=d.data;lastPush(s.history,{n:++s.count,name,message},5);if(message!=null)lastPush(s.log,message,5);d.render();
+  }
+  function click(x){d.data.type='mouse';d.data.x=x;add('mousePressed()',x)}
+  el.addEventListener('pointerdown',e=>{
+   el.focus({preventScroll:true});click(xy(el,e).x);
+  });
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  d.q('[data-action=mouseDemo]').addEventListener('click',()=>click(200));
+  keyboard(d,'canvas',(key,code)=>{
+   d.data.type='key';d.data.code=code;d.data.key=key;add('keyPressed()',code===37?'links':null);
+  });
+ },
+ stop:d=>d.releaseKeys(),
+ reset(d){d.data={type:'',count:0,history:[],log:[]}},
+ hint:'Ein Druck auf die Fläche ruft <code>mousePressed()</code> auf. Eine Taste löst <code>keyPressed()</code> aus. Anders als bei der Abfrage in <code>draw()</code> zählt das Ereignis. Die Tastatur kann beim Halten weitere Ereignisse senden.',
+ draw({data:s,ctx,q}){
+  const mouse=s.type==='mouse',key=s.type==='key';
+  bg(ctx,C.deep);ctx.fillStyle=C.fg;ctx.textAlign='center';ctx.font='16px sans-serif';ctx.fillText('Klicken oder Taste drücken',200,48);
+  for(let i=0;i<=400;i+=50){
+   ctx.fillStyle=C.blue;ctx.fillRect(Math.min(i,399),78,1,13);ctx.font='13px monospace';ctx.fillText(Math.min(i,399),cut(i,8,387),111);
+  }
+  if(s.x!=null){ctx.fillStyle=C.yellow;ctx.fillRect(s.x,66,2,31)}
+  q('.history').innerHTML=`<div class="row"><b>Letzte Ereignisse</b>${m(s.count,'blue')}</div><div class="eventlog">${s.history.map(e=>`<div><span>${num(e.n)} · <code>${e.name}</code></span>${m(e.message??'–','aqua')}</div>`).join('')||'Noch kein Ereignis'}</div>`;
+  return {code:'void mousePressed() {\n    println(mouseX);\n}\n\nvoid keyPressed() {\n    if (keyCode == LEFT) {\n        println("links");\n    }\n}',line:mouse?2:key?s.code===37?7:6:0,skip:key&&s.code!==37?[7]:[],
+   vars:mouse?pair('mouseX',s.x):key?pair('keyCode',s.code)+pair('keyCode == LEFT',s.code===37,'blue','→'):m('–','muted'),out:s.log};
+ }
+});
+demo(9,{
+ id:'pfeile',name:'Pfeiltasten',icon:'move',title:'Position · 360 × 200',
+ stage:surface(360,200,'Pfeiltastensteuerung aktivieren','<div class="canvasNote">Fläche anklicken oder per Tab fokussieren</div>')+`<div class="pad">${virtual(['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'])}</div><div class="arrowState"></div>${btn('reset','Reset','reset','plain')}`,
+ init(d){
+  d.ctx=d.q('canvas').getContext('2d');d.config.reset(d);
+  keyboard(d,'canvas',(key)=>{
+   const a=directions[key],s=d.data;if(!a)return;
+   const x=cut(s.x+a.dx,10,350),y=cut(s.y+a.dy,10,190);
+   s.delta=x!==s.x?'x '+(a.dx>0?'+= ':'-= ')+'10':y!==s.y?'y '+(a.dy>0?'+= ':'-= ')+'10':'Rand erreicht';
+   s.x=x;s.y=y;s.last=a;s.pressed=true;d.render();
+  },()=>{d.data.pressed=false;d.render()});
+  const el=d.q('canvas');
+  el.addEventListener('pointerdown',()=>el.focus({preventScroll:true}));
+  el.addEventListener('focus',()=>d.q('.canvasNote').textContent='Pfeiltasten aktiv · Esc beendet den Fokus');
+  el.addEventListener('blur',()=>{d.q('.canvasNote').textContent='Fläche anklicken oder per Tab fokussieren';d.data.last=null;d.data.delta='';d.render()});
+ },
+ stop(d){d.data.last=null;d.data.delta='';d.releaseKeys()},
+ reset(d){d.data={x:180,y:100,pressed:false,last:null,delta:''}},
+ hint:'Die Pfeiltasten liefern die Codes <code>LEFT</code>, <code>RIGHT</code>, <code>UP</code> und <code>DOWN</code>. Pro Ereignis ändert sich eine Koordinate um zehn Pixel. Die Randprüfung hält den Kreis im Bild.',
+ draw({data:s,q,ctx}){
+  bg(ctx);dot(ctx,s.x,s.y);
+  const a=s.last;
+  q('.arrowState').innerHTML=a?pair('keyCode',a.code)+' '+m(a.constant,'violet'):m('LEFT · RIGHT · UP · DOWN','muted');
+  const code=`int x = 180, y = 100;\nvoid setup() {\n    size(360, 200);\n}\nvoid draw() {\n    background(255);\n    circle(x, y, 20);\n}\nvoid keyPressed() {\n    if (keyCode == LEFT && x > 10) x -= 10;\n    if (keyCode == RIGHT && x < 350) x += 10;\n    if (keyCode == UP && y > 10) y -= 10;\n    if (keyCode == DOWN && y < 190) y += 10;\n}`;
+  return {code,line:a?{LEFT:10,RIGHT:11,UP:12,DOWN:13}[a.constant]:7,mark:a?'keyCode == '+a.constant:'',
+   vars:pair('x',s.x)+pair('y',s.y)+pair('keyPressed',s.pressed),
+   info:a?pair('keyCode == '+a.constant,true,'blue','→')+' · '+m(s.delta,'orange'):'Noch keine Positionsänderung.'};
+ }
+});
+
+
+/* Navigation, Präsentationsmodus und Lebensdauer laufender Demonstrationen */
+const sections=$$('section'),links=$$('nav a'),mobile=matchMedia('(max-width:900px)');
+for(const section of sections){
+ const tabs=$('.tabs',section);
+ if(tabs.children.length===1){
+  const panel=$('.demo',section);
+  panel.setAttribute('role','group');panel.setAttribute('aria-label',tabs.textContent);
+  panel.removeAttribute('aria-labelledby');tabs.hidden=true;
+ }
+}
+function updateNav(){
+ const top=mobile.matches?$('.mobile').offsetHeight:0;
+ let i=0;
+ for(const [k,s] of sections.entries())if(s.getBoundingClientRect().top<=top+Math.min(150,innerHeight*.22))i=k;
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)i=sections.length-1;
+ if(links[i].hasAttribute('aria-current'))return;
+ links.forEach((link,n)=>{if(n===i)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
+ const aside=$('aside'),a=links[i];
+ if(a.offsetTop<aside.scrollTop||a.offsetTop+a.offsetHeight>aside.scrollTop+aside.clientHeight)
+  aside.scrollTop=Math.max(0,a.offsetTop-aside.clientHeight/2);
+}
+let pendingNav=false;
+function onScroll(){
+ if(pendingNav)return;
+ pendingNav=true;requestAnimationFrame(()=>{updateNav();pendingNav=false});
+}
+function sidebar(open,focus=true){
+ document.body.classList.toggle('open',open);$('.menu').setAttribute('aria-expanded',open);
+ $('main').inert=open;$('.mobile').inert=open;
+ if(open)$('nav [aria-current]').focus({preventScroll:true});
+ else if(focus&&mobile.matches)$('.menu').focus({preventScroll:true});
+}
+$('.menu').onclick=()=>sidebar(true);
+$('.close').onclick=$('.veil').onclick=()=>sidebar(false);
+for(const [i,a] of links.entries())a.addEventListener('click',()=>{
+ if(mobile.matches)sidebar(false,false);
+ sections[i].setAttribute('tabindex','-1');sections[i].focus({preventScroll:true});
+ sections[i].scrollIntoView();onScroll();
+});
+mobile.addEventListener('change',()=>sidebar(false,false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open'))sidebar(false)});
+function present(){
+ const section=sections[links.findIndex(a=>a.hasAttribute('aria-current'))]||sections[0];
+ const before=section.getBoundingClientRect().top;
+ const on=document.documentElement.classList.toggle('present');
+ $$('.mode').forEach(el=>{el.setAttribute('aria-pressed',on);el.title=on?'Präsentationsmodus beenden':'Präsentationsmodus einschalten'});
+ scrollBy(0,section.getBoundingClientRect().top-before);onScroll();
+}
+$$('.mode,.exit').forEach(el=>el.addEventListener('click',present));
+const observer=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.isIntersecting)continue;
+  const d=demos.find(d=>d.root===entry.target);
+  if(d.root.contains(document.activeElement))document.activeElement.blur();
+  d.stop();
+ }
+});
+demos.forEach(d=>observer.observe(d.root));
+function stopAll(){demos.forEach(d=>d.stop())}
+window.addEventListener('blur',stopAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
+window.addEventListener('pagehide',stopAll);
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',onScroll);
+window.addEventListener('load',()=>{
+ const index=topics.findIndex(t=>'#'+t[0]===location.hash);
+ if(index>=0)sections[index].scrollIntoView();
+ updateNav();
+});
+updateNav();
+</script>
+</body>
+</html>
