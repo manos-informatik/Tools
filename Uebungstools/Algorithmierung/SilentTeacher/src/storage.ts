@@ -1,6 +1,6 @@
 import { byId, catalog, concept } from './catalog'
-import { limits, storageKey, type Policy } from './config'
-import { materialize, start, type Progress, type Stats } from './learning'
+import { defaults, limits, storageKey, type Policy } from './config'
+import { advance, materialize, resumeCourse, start, type Progress, type Stats } from './learning'
 import { check } from './check'
 import { animals, durationMinutes, menu, minute, reward, roundSize } from './pet'
 import { items, petProgress, slot, unlocked, type Item } from './pet-items'
@@ -55,6 +55,34 @@ function stats(s: Stats): Stats {
   }
 }
 
+// Earlier files store the displayed option labels in drafts and mastery evidence.
+const renamed = new Map([
+  ['Ein- / Ausgabe', 'Ein-/Ausgabe'], ['Richtung', 'Ablaufpfeil'],
+  ['Beginn oder Abschluss', 'Start oder Ende angeben'], ['Wert verändern', 'Variablenwert verändern'],
+  ['Daten lesen oder zeigen', 'Daten ein- oder ausgeben'], ['Nächster Schritt', 'Ablaufrichtung anzeigen'],
+  ['Wiederholung', ''], ['Zurück zur Prüfung', ''],
+])
+function updateSymbols(p: Progress, now: number) {
+  for (const id of ['flowSymbols', 'flowRoles']) {
+    const s = p.stats[id]
+    s.evidence = s.evidence.filter(e => e.variant !== 'Wiederholung')
+    for (const e of s.evidence) {
+      e.variant = renamed.get(e.variant) ?? e.variant
+      e.result = renamed.get(e.result) ?? e.result
+    }
+    const paused = p.paused[id]
+    if (paused) paused.draft = renamed.get(paused.draft) ?? paused.draft
+    if (p.current.id !== id) continue
+    const replacement = renamed.get(p.draft)
+    p.draft = replacement ?? p.draft
+    // Keep an already graded result, even if the question or chosen option was retired.
+    if (p.checked && (replacement === '' || s.recent[0]?.endsWith('nach oben zurückführender Pfeil'))) advance(p, now)
+  }
+}
+
+// Preserve previous answers and earned XP without scheduling these topics again.
+const retired = ['sub', 'order', 'brackets', 'negative', 'exact', 'signed', 'signedMod']
+
 export function deserialize(raw: string, now = Date.now()): Progress {
   insist(raw.length < 2_000_000)
   const data = JSON.parse(raw) as Progress
@@ -65,11 +93,25 @@ export function deserialize(raw: string, now = Date.now()): Progress {
     p.policy[k] = number(data.policy[k], max)
     insist(p.policy[k] >= min)
   }
-  let sum = 0
+  // Version 1 saves created before the flowchart section have no entries for it.
+  const legacy = catalog.every(c => c.group !== 'Flussdiagramme' || !(c.id in data.stats))
+  const oldNumbers = !Object.hasOwn(data.stats, 'randomBounds')
+  if (oldNumbers && p.policy.required === 3 && p.policy.streak === 2 && p.policy.reviewGap === 6) {
+    p.policy.required = defaults.required
+  }
   for (const c of catalog) {
+    if (legacy && c.group === 'Flussdiagramme') continue
+    if (oldNumbers && c.id === 'randomBounds') continue
     const s = stats(data.stats[c.id])
     p.stats[c.id] = s
-    sum += s.right + s.wrong
+  }
+  for (const id of retired) {
+    if (Object.hasOwn(data.stats, id)) p.stats[id] = stats(data.stats[id])
+  }
+  const sum = Object.values(p.stats).reduce((total, s) => total + s.right + s.wrong, 0)
+  if ((oldNumbers || data.legacyNumbersAward === true) &&
+      ['add', 'mul', 'divide', 'mod'].every(key => p.stats[key].interval > 0)) {
+    p.legacyNumbersAward = true
   }
   if (data.displayed !== undefined) {
     const earned = achievements(p).filter(a => a.earned).map(a => a.key)
@@ -150,24 +192,44 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   p.checked = flag(data.checked)
   p.draft = str(data.draft, 80)
   const { id, level, seed, mode, resume } = data.current
-  insist(byId.has(id) && ['learn', 'review', 'foundation'].includes(mode))
-  insist(mode === 'foundation' ? byId.has(resume) && concept(resume).requires.includes(id) : resume === '')
+  const known = (key: string) => typeof key === 'string' && Object.hasOwn(p.stats, key)
+  const obsolete = retired.includes(id) || retired.includes(resume)
+  insist(known(id) && ['learn', 'review', 'foundation'].includes(mode))
+  insist(mode === 'foundation' ? known(resume) && (obsolete || concept(resume).requires.includes(id)) : resume === '')
   number(level, 2)
   p.current = { id, level, seed: number(seed, 4294967295), mode, resume }
   // Earlier version 1 files have no manually skipped or paused topics.
   if (data.skipped !== undefined) {
-    insist(Array.isArray(data.skipped) && data.skipped.length <= catalog.length)
-    insist(data.skipped.every((key) => byId.has(key) && !p.stats[key].mastered && key !== id && key !== resume))
-    p.skipped = [...new Set(data.skipped)]
+    insist(Array.isArray(data.skipped) && data.skipped.length <= Object.keys(p.stats).length)
+    insist(data.skipped.every((key) => known(key) && !p.stats[key].mastered && key !== id && key !== resume))
+    p.skipped = [...new Set(data.skipped.filter(key => byId.has(key)))]
   }
   if (data.paused !== undefined) {
     insist(data.paused && typeof data.paused === 'object' && !Array.isArray(data.paused))
     for (const [key, task] of Object.entries(data.paused)) {
+      if (retired.includes(key)) continue
       insist(byId.has(key) && (key !== id || mode === 'foundation'))
       number(task.level, 2)
       p.paused[key] = { level: task.level, seed: number(task.seed, 4294967295), draft: str(task.draft, 80) }
     }
   }
+  updateSymbols(p, now)
+  if (oldNumbers) {
+    // Only the new exact divisions and int/int comparisons change a saved answer.
+    const changed = (key: string, round: Pick<Progress['current'], 'seed' | 'level'>) => {
+      if (key !== 'mod' && key !== 'fraction') return false
+      const { variant } = materialize({ ...p.current, ...round, id: key })
+      return variant === 'exact' || variant === 'integer'
+    }
+    for (const [key, round] of Object.entries(p.paused)) {
+      if (changed(key, round)) round.draft = ''
+    }
+    if (changed(id, p.current)) {
+      if (p.checked) advance(p, now)
+      else p.draft = ''
+    }
+  }
+  if (obsolete) resumeCourse(p, now)
   if (p.checked) {
     const result = check(materialize(p.current), p.draft)
     insist(result.valid && result.correct === p.stats[id].streak > 0)

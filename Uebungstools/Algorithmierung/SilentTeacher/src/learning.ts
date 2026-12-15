@@ -36,6 +36,7 @@ export type Progress = {
   policy: Policy
   pet: Pet
   displayed: Award[]
+  legacyNumbersAward?: boolean
   stats: Record<string, Stats>
   current: Round
   draft: string
@@ -208,10 +209,9 @@ function foundation(p: Progress, id: string): string | undefined {
     Schritt: 'step',
     Anzahl: 'count',
     Startwert: 'overwrite',
-    Vorzeichen: 'negative',
-    Reihenfolge: 'order',
     Index: 'index',
     Addition: 'add',
+    Quotient: 'divide',
     Ganzzahldivision: 'divide',
   }
   if (needs.includes(preferred[s.pattern])) return preferred[s.pattern]
@@ -244,7 +244,7 @@ function setRound(p: Progress, id: string, now: number, mode: Round['mode'] = 'l
   // Sample from missing cases before accepting another example of a known case.
   const gaps = missing(id, target)
   const singleResult =
-    target.evidence.length >= 2 && new Set(target.evidence.map((e) => e.result)).size === 1
+    target.evidence.length >= 1 && new Set(target.evidence.map((e) => e.result)).size === 1
   const prefer =
     mode === 'foundation' || target.mastered
       ? undefined
@@ -292,6 +292,14 @@ export function resumeSkipped(p: Progress) {
   p.skipped = []
   const first = eligible(p)[0]
   if (first) moveTo(p, first.id)
+}
+
+// Resume a saved course when the active topic or its foundation was retired.
+export function resumeCourse(p: Progress, now: number) {
+  const resume = p.current.resume
+  const target = course.find(c => c.id === resume) ?? eligible(p)[0] ?? mastered(p)[0] ?? course[0]
+  p.skipped = p.skipped.filter(id => id !== target.id)
+  setRound(p, target.id, now, p.stats[target.id].mastered ? 'review' : 'learn')
 }
 
 export function advance(p: Progress, now = Date.now()) {

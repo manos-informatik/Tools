@@ -10,6 +10,7 @@ export const sections = {
   logic: 'Logik',
   branches: 'Verzweigungen',
   loops: 'Schleifen',
+  flow: 'Flussdiagramme',
   functions: 'Funktionen',
   arrays: 'Arrays',
 }
@@ -24,7 +25,8 @@ export const awards = (Object.keys(sections) as Award[]).map(key => ({
 export function achievements(p: Progress) {
   return awards.map(({ key, section, topics }) => {
     const secured = topics.filter(c => p.stats[c.id].interval > 0).length
-    return { key, section, secured, total: topics.length, earned: secured > 0 && secured === topics.length }
+    const earned = (key === 'numbers' && !!p.legacyNumbersAward) || (secured > 0 && secured === topics.length)
+    return { key, section, secured, total: topics.length, earned }
   })
 }
 

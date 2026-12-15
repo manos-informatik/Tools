@@ -3,6 +3,7 @@ import { types, variables } from './generators/values'
 import { branches, comparisons, operators } from './generators/logic'
 import { arrays, functions } from './generators/structures'
 import { loops } from './generators/loops'
+import { flowcharts } from './generators/flowcharts'
 import type { Concept } from './model'
 
 export const catalog = [
@@ -13,6 +14,7 @@ export const catalog = [
   ...operators,
   ...branches,
   ...loops,
+  ...flowcharts,
   ...functions,
   ...arrays,
 ]
@@ -24,7 +26,7 @@ export function concept(id: string): Concept {
   return item
 }
 
-// Introduce Java early, before the more demanding integer arithmetic.
+// Introduce variables after one short warm-up, then use them with Java operators.
 const opening = [
   'add',
   'init',
@@ -33,17 +35,19 @@ const opening = [
   'assign',
   'overwrite',
   'self',
-  'sub',
   'inc',
-  'dec',
   'copy',
   'swap',
+  'dec',
   'mul',
-  'order',
-  'brackets',
   'plusEq',
   'mulEq',
-  'negative',
   'minusEq',
+  'float',
+  'divide',
+  'fraction',
+  'mod',
+  'cast',
+  'randomBounds',
 ]
 export const course = [...opening.map(concept), ...catalog.filter((c) => !opening.includes(c.id))]

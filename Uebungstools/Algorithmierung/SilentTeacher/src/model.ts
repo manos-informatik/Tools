@@ -1,6 +1,9 @@
 export type Level = 0 | 1 | 2
 export type Value = string | number | boolean
+export type Diagram = { svg: string, alt: string, width: number, height: number, choices: string[], output?: number[], control?: string }
 export type Task = {
+  flow?: Diagram
+  randomBound?: 'min' | 'max'
   code: string
   query: string
   answer: Value
@@ -69,5 +72,5 @@ export function section(group: string) {
   ): Concept => ({ id, title, group, cases, requires: requires ? requires.split(' ') : [], generate })
 }
 export function signature(t: Task) {
-  return [t.members, t.code, t.query].join('\n')
+  return [t.members, t.code, t.query].join('\n') + (t.flow ? '\n' + t.flow.alt : '')
 }

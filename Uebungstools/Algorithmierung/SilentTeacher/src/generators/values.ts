@@ -81,9 +81,9 @@ export const variables = [
     )
   }),
   v('inc', 'Inkrement', 'self', (p) => change(p, 1, true)),
-  v('dec', 'Dekrement', 'inc sub', (p) => change(p, -1, true)),
+  v('dec', 'Dekrement', 'inc', (p) => change(p, -1, true)),
   v('plusEq', 'Addieren mit +=', 'self', (p) => change(p, 1, false)),
-  v('minusEq', 'Subtrahieren mit -=', 'plusEq negative', (p) => change(p, -1, false)),
+  v('minusEq', 'Subtrahieren mit -=', 'plusEq dec', (p) => change(p, -1, false)),
   v('mulEq', 'Multiplizieren mit *=', 'plusEq mul', (p) => {
     const x = p.name,
       a = p.int(2),
@@ -100,17 +100,10 @@ export const types = [
       a = p.int() + (p.level ? p.pick(0.25, 0.5, 0.75) : 0.5)
     return task(x, a, `float ${x} = ${a}f;`, `${x} → ${a}`)
   }),
-  t('fraction', 'Division mit float', 'float divide', (p) => {
-    const b = p.level ? p.pick(2, 4) : 2,
-      a = p.int() * b + p.pick(1, b - 1)
-    return task(`${a}.0f / ${b}`, a / b, '', `${a} ÷ ${b} = ${a / b}`, {
-      Ganzzahldivision: Math.trunc(a / b),
-    })
-  }),
   t(
     'cast',
     'Umwandlung in int',
-    'fraction signed',
+    'fraction',
     (p) => {
       const x = p.name,
         a = (p.level && p.flip ? -1 : 1) * (p.int() + p.pick(0.25, 0.5, 0.75))
@@ -118,7 +111,7 @@ export const types = [
         `(int) ${x}`,
         Math.trunc(a),
         `float ${x} = ${a}f;`,
-        `${a} → ${Math.trunc(a)}`,
+        `(int) schneidet die Nachkommastellen ab, auch bei negativen Zahlen.\n${a} → ${Math.trunc(a)}`,
         { Runden: Math.round(a), Kommazahl: a },
         '',
         a < 0 ? 'negative' : 'positive',
@@ -150,7 +143,7 @@ export const types = [
   t(
     'mixed',
     'Zahl und Text',
-    'digits brackets',
+    'digits',
     (p) => {
       const a = p.int(),
         b = p.int(1, 6),

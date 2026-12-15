@@ -4,10 +4,16 @@ export function display(value: Value) {
   return typeof value === 'string' ? JSON.stringify(value) : String(value)
 }
 
+export function answerText(item: Task, value: Value = item.answer) {
+  if (!item.flow) return display(value)
+  if (typeof item.answer === 'boolean') return String(value) === 'true' ? 'Ja' : 'Nein'
+  return String(value)
+}
+
 export function check(item: Task, input: string) {
   const raw = input.trim()
   const invalid = (message: string) => ({ valid: false, correct: false, message, pattern: '' })
-  if (!raw) return invalid('Gib deine Antwort ein.')
+  if (!raw) return invalid(item.flow ? 'Wähle eine Antwort.' : 'Gib deine Antwort ein.')
   let parsed: Value
   if (typeof item.answer === 'boolean') {
     if (!['true', 'false'].includes(raw)) return invalid('Wähle true oder false.')

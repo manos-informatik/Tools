@@ -20,7 +20,7 @@ export const functions = [
       `int erhoehe(int ${x}) {\n  return ${x} + ${b};\n}`,
     )
   }),
-  fn('params', 'Zwei Parameter', 'param pair negative', (p) => {
+  fn('params', 'Zwei Parameter', 'param pair', (p) => {
     const a = p.int(),
       b = p.int(),
       [x, y] = p.names,

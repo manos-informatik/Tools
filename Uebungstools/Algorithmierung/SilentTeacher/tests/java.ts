@@ -20,16 +20,26 @@ try {
     for (const c of catalog) {
       for (let j = offset; j < Math.min(offset + 60, count); j++) {
         const t = c.generate(new Params((j % 3) as Level, rng))
+        if (t.flow && !t.code) continue // A symbol has no Java execution.
+        const run = t.flow
+          ? `var out = new java.util.ArrayList<Integer>();
+             ${t.code.replaceAll('System.out.println(', 'out.add(')}
+             System.out.println(out.toString().equals("[${t.flow.output!.join(', ')}]"));`
+          : `${t.code}\nSystem.out.println(${t.randomBound ? 'x' : t.query});`
         const name = 'Case' + expected.length
         source.push(`static class ${name} {
+          ${t.randomBound ? `
+            float random(int high) { return random(0, high); }
+            float random(int low, int high) {
+              return ${t.randomBound === 'min' ? 'low' : 'Math.nextDown((float) high)'};
+            }` : ''}
           ${t.members}
           void run() {
-            ${t.code}
-            System.out.println(${t.query});
+            ${run}
           }
         }`)
         calls.push(`new ${name}().run();`)
-        expected.push(String(t.answer))
+        expected.push(c.id === 'fraction' && Number.isInteger(t.answer) ? t.answer + '.0' : String(t.answer))
       }
     }
     writeFileSync(
@@ -49,7 +59,7 @@ try {
     )
     total += expected.length
   }
-  console.log(`Java bestätigt ${total} Lösungen aus ${catalog.length} Generatoren.`)
+  console.log(`Java bestätigt ${total} Lösungen einschließlich der Diagrammvergleiche.`)
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

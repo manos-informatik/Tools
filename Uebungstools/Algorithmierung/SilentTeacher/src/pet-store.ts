@@ -41,7 +41,7 @@ type Section = keyof typeof pages
 const sections = Object.keys(pages) as Section[]
 const trickIcons: Record<Trick, Sprite> = {
   hello: 'heart', paw: 'gold', hide: 'ruby', transform: 'butterfly', compare: 'ball', switch: 'lantern',
-  choose: 'apple', jump: 'spark', collect: 'comet', dance: 'note', finale: 'crown',
+  choose: 'apple', jump: 'spark', collect: 'comet', dance: 'note', route: 'flow', finale: 'crown',
 }
 
 export function petStore(p: Progress, save: () => void, eat: (food: Food, levelUp?: string) => void, edit: () => void, hide: () => void) {

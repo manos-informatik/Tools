@@ -72,7 +72,7 @@ export const operators = [
       { Oder: a > min || a <= max },
     )
   }),
-  logic('combine', 'Bedingungen kombinieren', 'range not or brackets', (p) => {
+  logic('combine', 'Bedingungen kombinieren', 'range not or', (p) => {
     const x = p.name,
       a = p.int(0),
       b = p.int(),

@@ -1,6 +1,6 @@
 # Java – Silent Learning
 
-Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabengeneratoren und neun Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
+Eine deutschsprachige Lernanwendung ab Klasse 8 mit 71 Kompetenzen, 71 Aufgabengeneratoren und zehn Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
 
 ## Unterricht
 
@@ -12,6 +12,16 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
+
+Nach der Addition als kurzem Einstieg arbeitest du direkt mit Variablen. Nach einer kurzen Übung zur Multiplikation vergleichst du `int`- und `float`-Division und bestimmst mit `%` den Rest. Bei [`random()` in Processing](https://processing.org/reference/random_) bestimmst du die kleinste und größte mögliche ganze Zahl nach der Umwandlung mit `(int)`.
+
+Bei einfachen Themen reichen in der Standardeinstellung zwei verschiedene Aufgaben mit unterschiedlichen Ergebnissen, die du direkt hintereinander richtig löst. Eine davon muss mindestens mittelschwer sein. Zwischen `++` und `--` übst du das Kopieren und Tauschen von Variablenwerten. Im regulären Kurs folgen auf die Schleifen die Flussdiagramme, danach Funktionen und Arrays.
+
+## Flussdiagramme
+
+Unter **Lernmodus → Flussdiagramme** kannst du fünf Themen einzeln oder als Serie üben. Zuerst ordnest du den Formen und Pfeilen ihre Namen und Bedeutungen zu. Danach vergleichst du Anweisungen, Verzweigungen und Schleifen mit Java-Code. Wähle **Ja**, wenn bei den gezeigten Startwerten alle Ausgaben in derselben Reihenfolge übereinstimmen. Achte auf die Schleifengrenze und darauf, wann ein Wert ausgegeben wird.
+
+Nach einer falschen Antwort siehst du die beiden Ausgabefolgen und den entscheidenden Schritt. Der Hilfsprompt beschreibt das Diagramm in Worten. Das exportierte Bild enthält die Grafik und die Antwortmöglichkeiten.
 
 ## Dein Haustier
 
@@ -28,14 +38,14 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 72 Kompetenzen, 72 Aufgabeng
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
 - **Zubehör** enthält unter anderem Rennkappe, Gaming-Headset, Neonvisier, Schleife, Krone und Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
 - **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe in der Neonstadt auf den Rennwagen oder den Spielautomaten, um mit deinem Tier zu spielen. Auf dem Platz des Rennwagens kann auch der Spielball stehen, auf dem des Automaten die Waldhütte. Zubehör und Einrichtung kaufst du nur einmal.
-- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Insgesamt gibt es elf Tricks. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
+- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Für alle fünf gesicherten Flussdiagramm-Themen lernt es „Wegweiser“ und folgt an einer Raute dem Weg zum Stern. Insgesamt gibt es zwölf Tricks. Nach Addition und Multiplikation kann dein Haustier Pfötchen geben. Für das „Große Finale“ brauchst du die 65 Themen des Java-Grundkurses. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
 Du musst dein Tier nie versorgen. Unter **Haustier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Erfahrungspunkte, Abzeichen und Tricks bleiben erhalten.
 
 ## Erfahrung und Zauberfutter
 
-Für jedes erstmals gesicherte Thema bekommt dein Tier **10 Erfahrungspunkte (XP)**. Mit Zauberfutter sammelst du zusätzliche XP, sobald du eine Portion verfütterst. Dein Tier beginnt als Baby und steigt bei 50, 150, 300, 500 und 720 XP bis zur legendären Form auf. Tippe auf den Fortschrittsbalken bei **Haustier**, um alle Stufen und die Herkunft der XP zu sehen.
+Für jedes erstmals gesicherte Thema bekommt dein Tier **10 Erfahrungspunkte (XP)**. Mit Zauberfutter sammelst du zusätzliche XP, sobald du eine Portion verfütterst. Dein Tier beginnt als Baby und steigt bei 50, 150, 300, 500 und 700 XP bis zur legendären Form auf. Bereits erworbene XP aus früheren Rechenthemen bleiben erhalten. Tippe auf den Fortschrittsbalken bei **Haustier**, um alle Stufen und die Herkunft der XP zu sehen.
 
 Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfüttern. Die Verwandlung von Tier und Landschaft dauert **fünf Minuten**, ganz gleich, wie viele Aufgaben du löst. Neben **Haustier** siehst du die verbleibende Zeit in aufgerundeten Minuten. Die Zeit läuft auch in Pausen und nach dem Schließen der Seite weiter. Die XP bleiben dauerhaft erhalten.
 
@@ -55,9 +65,9 @@ Beim Laden älterer Spielstände erhältst du für noch vorhandene Portionen des
 
 ## Abzeichen ausstellen
 
-Für jeden der neun Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
+Für jeden der zehn Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
 
-Öffne **Fortschritt → Erfolge** oder **Haustier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle neun gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
+Öffne **Fortschritt → Erfolge** oder **Haustier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle zehn gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
 
 ## Themen wechseln und überspringen
 
@@ -75,7 +85,7 @@ Für jeden der neun Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jede
 3. Klicke auf **Fortschritt laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten und Münzen. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks.
+Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten und Münzen. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks. Ältere Lernstände mit den bisherigen Standardkriterien wechseln automatisch von drei auf zwei verschiedene Treffer. Individuell abweichende Kriterien bleiben erhalten.
 
 ## Offline weitergeben
 
@@ -113,7 +123,7 @@ Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Ti
 
 ### Java und Processing
 
-Die App führt keine Benutzereingaben als Quelltext aus. Die Lösungen folgen direkt aus den erzeugten Parametern. Zahlen und Schleifen sind begrenzt. Kommazahlen verwenden binär exakt darstellbare Brüche. Division mit Rest und Vorzeichen wird aus Teiler, ganzzahligem Quotienten und Rest konstruiert. Texte verwenden doppelte Anführungszeichen. Die angezeigten Typen und Operationen sind Java.
+Die App führt keine Benutzereingaben als Quelltext aus. Die Lösungen folgen direkt aus den erzeugten Parametern. Zahlen und Schleifen sind begrenzt. Kommazahlen verwenden binär exakt darstellbare Brüche. Für Ganzzahldivision und Modulo werden die Aufgaben aus Teiler, ganzzahligem Quotienten und Rest konstruiert. Texte verwenden doppelte Anführungszeichen. Die angezeigten Typen und Operationen sind Java.
 
 Die Ausschnitte verzichten auf die umgebende Klasse. In Processing im Java-Modus gehören globale Variablen und Methoden auf die oberste Ebene. Einzelne Aufrufe, lokale Anweisungen und zum Beispiel `println(a);` zur Kontrolle der Frage gehören bei einem Sketch mit Methoden in `setup()`. Die Abfrage selbst ist ein Ausdruck. Die grafischen Fragezeichen, Pfeile und Ergebnisanzeigen werden nicht mitkopiert.
 
@@ -127,8 +137,8 @@ npm run verify
 Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 unter Linux.
 
 - `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
-- `npm run test:java` vergleicht standardmäßig 36 Beispiele je Generator mit kompiliertem Java. Der vollständige Lauf mit `SAMPLES=1000 npm run test:java` unter Bash prüfte 72.000 Ausgaben. In PowerShell vorher `$env:SAMPLES = 1000` setzen.
-- `npm run test:browser` verwendet den letzten Build. 66 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 72 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle elf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die neun Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:java` prüft standardmäßig 36 Beispiele je Java-Generator mit kompiliertem Java. Bei den drei Diagrammvergleichen prüft der Test die tatsächliche Ausgabefolge gegen die des Diagramms. Die beiden Symbolübungen kommen ohne Code aus. Für Processing simuliert der Test die Untergrenze und den letzten darstellbaren `float` vor der Obergrenze.
+- `npm run test:browser` verwendet den letzten Build. 68 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 71 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle zwölf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die zehn Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 

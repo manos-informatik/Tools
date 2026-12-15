@@ -1,5 +1,5 @@
 import type { Task } from './model'
-import { display } from './check'
+import { display, answerText } from './check'
 
 const paths: Record<string, string> = {
   copy: 'M9 9h12v12H9zM15 6V3H3v12h3',
@@ -68,6 +68,21 @@ export function problem(item: Task, solution = false) {
       )
       .join('')}</code></pre>`
   const listing = [item.members, item.code].filter(Boolean).join('\n\n')
+  if (item.randomBound) {
+    return block(listing) + `<div class="flow-question">${escape(item.query)}</div>` +
+      (solution ? `<strong class="flow-answer">${escape(answerText(item))}</strong>` : '')
+  }
+  if (item.flow) {
+    const { svg, alt, control } = item.flow
+    const note = control ? `<p class="flow-control">${escape(control)}</p>` : ''
+    const code = listing ? `<section><b>Java-Code</b>${block(listing)}${note}</section>` : ''
+    return `<div class="flow-question">${escape(item.query)}</div>
+      <div class="flow-grid ${listing ? 'compare' : ''}">
+        <section>${listing ? '<b>Flussdiagramm</b>' : ''}
+          <img alt="${escape(alt)}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">
+        </section>${code}
+      </div>${solution ? '<strong class="flow-answer">'+escape(answerText(item))+'</strong>' : ''}`
+  }
   const compact = listing || item.query.length > 10
   const result = solution ? escape(display(item.answer)) : '?'
   const expr = `<div class="expression ${compact ? 'compact' : ''}"><code>${highlight(item.query)}</code><span class="outcome"><span class="link">${listing || typeof item.answer !== 'number' ? '→' : '='}</span><strong>${result}</strong></span></div>`

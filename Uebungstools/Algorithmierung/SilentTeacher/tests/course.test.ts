@@ -23,6 +23,48 @@ import { buy, feed, menu, foods, minutesLeft, rewardPractice } from '../src/pet'
 import { useItem, petProgress, stages, trickKeys, tricks } from '../src/pet-items'
 import { random } from './random'
 
+test('Kurzer Rechenteil und Flussdiagramme zwischen Schleifen und Funktionen', () => {
+  const arithmetic = catalog.filter(c => c.group === 'Zahlen & Rechnen')
+  assert.deepEqual(arithmetic.map(c => c.id), ['add', 'mul', 'divide', 'fraction', 'mod', 'randomBounds'])
+  for (const c of arithmetic.slice(1)) assert.match(c.generate(new Params(0, random(80))).code, /int /)
+  const first = course.findIndex(c => c.id === 'flowSymbols')
+  assert.equal(course[first - 1].group, 'Schleifen')
+  assert.deepEqual(course.slice(first, first + 6).map(c => c.id),
+    ['flowSymbols', 'flowRoles', 'flowSequence', 'flowBranch', 'flowLoop', 'call'])
+  assert.deepEqual(groups.slice(-4), ['Schleifen', 'Flussdiagramme', 'Funktionen', 'Arrays'])
+})
+
+test('Entfallene Rechenaufgaben behalten im alten Lernstand ihre Treffer, XP und Freischaltungen', () => {
+  const p = start()
+  for (const id of ['sub', 'exact', 'brackets', 'signed', 'order', 'negative', 'signedMod']) {
+    p.stats[id] = structuredClone(p.stats.add)
+  }
+  for (const id of ['add', 'sub', 'mul', 'exact', 'order']) {
+    Object.assign(p.stats[id], { interval: 1, right: 3, mastered: true })
+    p.turns += 3
+  }
+  p.pet.kind = 'cat'
+  p.pet.name = 'Momo'
+  p.pet.coins = 40
+  p.pet.life.active = ['scarf']
+  p.skipped = ['brackets']
+  p.paused.brackets = { level: 0, seed: 1, draft: '4' }
+  p.current.id = 'negative'
+  p.draft = '-2'
+  const resumed = deserialize(JSON.stringify(p))
+  assert.equal(resumed.current.id, 'init')
+  assert.equal(resumed.turns, 15)
+  assert.equal(resumed.draft, '')
+  assert.deepEqual(resumed.skipped, [])
+  assert.deepEqual(resumed.paused, {})
+  assert.deepEqual(resumed.pet, p.pet)
+  assert.equal(petProgress(resumed).xp, 50)
+  assert.ok(petProgress(resumed).known.includes('paw'))
+  assert.deepEqual(deserialize(JSON.stringify(resumed)), resumed)
+  p.current = { ...p.current, mode: 'foundation', id: 'sub', resume: 'dec' }
+  assert.equal(deserialize(JSON.stringify(p)).current.id, 'dec')
+})
+
 test('Abhängigkeiten und 1.000 Varianten pro Generator', () => {
   const rng = random(9145),
     seen = new Set<string>()
@@ -71,6 +113,90 @@ function reply(p: Progress, yes = true, time = 1000 + p.turns) {
   assert.equal(result.correct, yes)
   advance(p, time)
 }
+test('Zwei verschiedene Treffer genügen für ++ und --, dazwischen kommen andere Themen', () => {
+  const p = start()
+  const path: string[] = []
+  while (!p.stats.dec.mastered && p.turns < 80) {
+    if (p.current.mode === 'learn') path.push(p.current.id)
+    reply(p)
+  }
+  for (const id of ['inc', 'dec']) {
+    const s = p.stats[id]
+    assert.ok(s.mastered)
+    assert.equal(s.right, 2)
+    assert.equal(new Set(s.evidence.map(e => e.result)).size, 2)
+    assert.deepEqual(s.evidence.map(e => e.level), [1, 0])
+  }
+  assert.ok(path.indexOf('dec') > path.lastIndexOf('inc') + 1)
+  const custom = start()
+  custom.policy.required = 3
+  reply(custom)
+  reply(custom)
+  assert.equal(deserialize(JSON.stringify(custom)).policy.required, 3)
+  assert.ok(!custom.stats.add.mastered)
+})
+
+test('Division, Modulo und random() verlangen jeweils beide Fälle', () => {
+  for (const id of ['fraction', 'mod', 'randomBounds']) {
+    for (let i = 0; i < 40; i++) {
+      const p = start()
+      jumpTo(p, id)
+      reply(p)
+      assert.equal(p.current.id, id)
+      reply(p)
+      const s = p.stats[id]
+      assert.ok(s.mastered, id)
+      assert.deepEqual(new Set(s.evidence.map(e => e.variant)), new Set(concept(id).cases))
+      const answers = s.evidence.map(e => Number(e.result))
+      if (id === 'fraction') assert.deepEqual(answers.map(Number.isInteger), [true, false])
+      if (id === 'mod') assert.ok(answers[0] === 0 && answers[1] > 0)
+    }
+  }
+})
+
+test('Processing fragt nach erreichbaren Grenzen für einen oder zwei Parameter', () => {
+  const rng = random(13)
+  for (const level of [0, 1, 2] as const) {
+    const bounds = new Set()
+    for (let i = 0; i < 100; i++) {
+      const t = concept('randomBounds').generate(new Params(level, rng))
+      const args = t.code.match(/random\(([^)]+)\)/)![1].split(',').map(Number)
+      assert.equal(args.length, level ? 2 : 1)
+      const high = args.pop()!
+      const low = args.pop() ?? 0
+      bounds.add(t.randomBound)
+      assert.ok(low < high)
+      assert.match(t.query, t.randomBound === 'min' ? /kleinste/ : /größte/)
+      assert.equal(t.answer, t.randomBound === 'min' ? low : high - 1)
+      assert.ok(!check(t, String(high)).correct)
+    }
+    assert.deepEqual(bounds, new Set(['min', 'max']))
+  }
+})
+
+test('Alte Lernstände behalten das Rechenabzeichen und eigene Lernkriterien', () => {
+  const p = start()
+  delete p.stats.randomBounds
+  p.policy.required = 3
+  for (const id of ['add', 'mul', 'divide', 'mod']) p.stats[id].interval = 1
+  p.displayed = ['numbers']
+  p.current = freshRound('mod', 1, [], 'learn', '', t => t.answer === 0)
+  p.draft = '1'
+  const next = deserialize(JSON.stringify(p))
+  assert.equal(next.policy.required, 2)
+  assert.equal(next.draft, '')
+  assert.ok(!next.stats.randomBounds.mastered)
+  assert.deepEqual(next.displayed, ['numbers'])
+  assert.deepEqual(deserialize(JSON.stringify(next)), next)
+  p.policy.required = 5
+  p.checked = true
+  p.stats.mod.right = p.stats.mod.streak = p.turns = 1
+  const graded = deserialize(JSON.stringify(p))
+  assert.equal(graded.policy.required, 5)
+  assert.equal(graded.turns, 1)
+  assert.ok(!graded.checked)
+})
+
 function run(errors: number) {
   const p = start()
   const rng = random()
@@ -431,9 +557,10 @@ test('Ohne Futter bleiben die bisherigen Entwicklungsstufen und Tricks erhalten'
     if (n) p.stats[catalog[n - 1].id].interval = 1
     const { learned, stage, known } = petProgress(p)
     assert.equal(learned, n)
-    assert.equal(stage, [5, 15, 30, 50, 72].filter(at => n >= at).length)
+    assert.equal(stage, [5, 15, 30, 50, 70].filter(at => n >= at).length)
     assert.ok(stages[stage])
-    assert.equal(known.includes('finale'), n === 72)
+    assert.equal(known.includes('finale'), n === catalog.length)
+    assert.equal(known.includes('route'), n > catalog.findIndex(c => c.id === 'flowLoop'))
     if (n === 5) assert.equal(useItem(p.pet, 'scarf', learned), true)
   }
   assert.deepEqual(petProgress(p).known, trickKeys)
@@ -441,10 +568,58 @@ test('Ohne Futter bleiben die bisherigen Entwicklungsstufen und Tricks erhalten'
   assert.deepEqual(deserialize(JSON.stringify(p)).pet, p.pet)
 })
 
+test('Symbolaufgaben verlangen fünf Elemente und übernehmen ältere Antworten', () => {
+  for (const id of ['flowSymbols', 'flowRoles']) {
+    const c = concept(id)
+    assert.equal(c.cases.length, 5)
+    const rng = random(579)
+    const seen = new Set<string>()
+    for (let i = 0; i < 200; i++) {
+      const t = c.generate(new Params((i % 3) as Level, rng))
+      assert.equal(t.flow?.choices.length, 5)
+      assert.ok(t.flow?.choices.includes(String(t.answer)))
+      assert.ok(!t.flow?.alt.includes('zurückführender Pfeil'))
+      seen.add(t.variant)
+    }
+    assert.deepEqual(seen, new Set(c.cases))
+  }
+  const p = start()
+  p.current = { ...p.current, id: 'flowRoles', seed: 0 }
+  submit(p, 'Variablenwert verändern')
+  assert.equal(p.stats.flowRoles.streak, 1)
+  p.draft = 'Wert verändern'
+  p.stats.flowRoles.evidence[0].result = p.draft
+  const restored = deserialize(JSON.stringify(p))
+  assert.equal(restored.draft, 'Variablenwert verändern')
+  assert.equal(restored.stats.flowRoles.evidence[0].result, restored.draft)
+
+  p.draft = 'Zurück zur Prüfung'
+  const s = p.stats.flowRoles
+  s.recent[0] = '\n\nWelche Aufgabe hat dieses Element?\nnach oben zurückführender Pfeil'
+  Object.assign(s.evidence[0], { variant: 'Wiederholung', result: p.draft, key: s.recent[0] })
+  const next = deserialize(JSON.stringify(p))
+  assert.equal(next.checked, false)
+  assert.equal(next.stats.flowRoles.right, 1)
+  assert.equal(next.stats.flowRoles.evidence.length, 0)
+  assert.deepEqual(next.pet, p.pet)
+})
+
+test('Lernstände vor den Flussdiagrammen behalten das Finale und erhalten leere neue Themen', () => {
+  const p = start()
+  for (const c of catalog) {
+    if (c.group === 'Flussdiagramme') delete p.stats[c.id]
+    else p.stats[c.id].interval = 1
+  }
+  const loaded = deserialize(JSON.stringify(p))
+  assert.equal(loaded.stats.flowSymbols.interval, 0)
+  assert.ok(petProgress(loaded).known.includes('finale'))
+  assert.ok(!petProgress(loaded).known.includes('route'))
+})
+
 test('Pro abgeschlossenem Abschnitt gibt es genau ein dauerhaftes Abzeichen', () => {
   const p = start()
   assert.deepEqual(awards.map(a => a.section), groups)
-  assert.equal(awards.length, 9)
+  assert.equal(awards.length, 10)
   p.pet.coins = 1_000_000
   for (let i = 0; i < 120; i++) rewardPractice(p.pet)
   assert.ok(achievements(p).every(a => !a.earned))

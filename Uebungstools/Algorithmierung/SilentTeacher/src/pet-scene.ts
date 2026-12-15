@@ -136,6 +136,25 @@ export function drawTrick(g: CanvasRenderingContext2D, action: Trick, tick: numb
       flip = t < .2 || t > .8
       for (let i = 0; i < 3; i++) if (t < .36 + i*.15) show('spark', 68+i*29, 37)
       break
+    case 'route': {
+      // Trace a decision and follow its right branch to the star.
+      g.fillStyle = '#ffcb52'
+      for (let i = 0; i <= 5; i++) for (const side of [-1, 1]) {
+        g.fillRect(96 + side*i, 5+i, 2, 2)
+        g.fillRect(96 + side*i, 15-i, 2, 2)
+      }
+      for (const side of [-1, 1]) {
+        g.fillStyle = side > 0 && t > .32 ? '#99f3ad' : '#8298af'
+        g.fillRect(side > 0 ? 103 : 64, 10, 27, 1)
+        g.fillRect(side > 0 ? 129 : 64, 10, 1, 8)
+      }
+      show('spark', 127, 19 - 5*arc)
+      if (t > .32) {
+        x += 31*Math.sin((t-.32)/.68*Math.PI)
+        flip = t > .66 && t < .97
+      }
+      break
+    }
     case 'dance': case 'finale':
       x += 14*Math.sin(t*12)
       for(let i=0;i<(action==='dance'?3:14);i++) show(i%3?'spark':'note', 93 + 45*Math.cos(i*2+t*7), 16+10*Math.sin(i*3+t*10))
