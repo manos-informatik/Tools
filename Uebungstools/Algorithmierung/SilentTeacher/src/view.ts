@@ -2,6 +2,7 @@ import type { Task } from './model'
 import { display, answerText } from './check'
 
 const paths: Record<string, string> = {
+  shuffle: 'M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3',
   copy: 'M9 9h12v12H9zM15 6V3H3v12h3',
   sound: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
   mute: 'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',

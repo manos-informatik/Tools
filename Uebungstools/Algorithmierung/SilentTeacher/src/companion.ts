@@ -131,6 +131,7 @@ export function companion(knownTricks: () => Trick[]) {
     x = Math.max(0, Math.min(x, limit))
     const left = Math.max(0, Math.min(x + offset, limit))
     button.style.transform = `translate(${Math.round(left)}px, ${-altitude}px)`
+    button.style.setProperty('--altitude', altitude + 'px')
   }
   new ResizeObserver(() => place()).observe(trail)
 
@@ -483,6 +484,7 @@ export function companion(knownTricks: () => Trick[]) {
         draw(next, frame)
         lastFrame = frame
       }
+      if (playing) game.shadow(canvas, direction)
       if (!finished || !still) animation = requestAnimationFrame(tick)
     }
     tick(start)

@@ -544,8 +544,10 @@ test('Zuhause und Zubehör bleiben auch auf kleinen Bildschirmen benutzbar', asy
   await page.locator('#item-cap').click()
   await expect(page.locator('#item-bow')).toHaveAttribute('aria-pressed', 'false')
   await page.locator('[data-section=home]').click()
-  for (const key of ['basket', 'ball', 'snow']) await page.locator('#item-' + key).click()
-  expect((await saved(page)).pet.coins).toBe(1_000_000 - 30 - 80 - 45 - 15 - 120)
+  for (const key of ['basket', 'ball']) await page.locator('#item-' + key).click()
+  await page.locator('#landscapes').click()
+  await page.locator('#item-snow').click()
+  expect((await saved(page)).pet.coins).toBe(1_000_000 - 30 - 80 - 45 - 15 - 90)
   await page.reload()
   await page.locator('#petMenu').click()
   await expect(page.locator('.portrait')).toContainText('Baby')
@@ -1012,7 +1014,9 @@ test('Ufer und Neonstadt bleiben beim Laden erhalten, Spielzeug und Kopfbedeckun
   await page.locator('[data-section=gear]').click()
   for (const id of ['racer','headset','visor']) await page.locator('#item-'+id).click()
   await page.locator('[data-section=home]').click()
-  for (const id of ['ball','hut','car','arcade','city']) await page.locator('#item-'+id).click()
+  for (const id of ['ball','hut','car','arcade']) await page.locator('#item-'+id).click()
+  await page.locator('#landscapes').click()
+  await page.locator('#item-city').click()
   await page.reload()
   expect((await saved(page)).pet.life.active).toEqual(['headset','visor','car','arcade','city'])
   await page.locator('#petMenu').click()
@@ -1133,7 +1137,7 @@ test('Jedes Zauberfutter ändert die Aufgabenlandschaft und lässt die Hütte un
   expect(await scenery(page)).toBe([...frames].at(-1))
 })
 
-test('Schul-PC · alle fünf Zauberfutter mit jedem Tier in allen vier Landschaften', async ({ page }) => {
+test('Schul-PC · alle fünf Zauberfutter mit jedem Tier in allen sechs Landschaften', async ({ page }) => {
   test.setTimeout(150_000)
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
   await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
@@ -1141,7 +1145,7 @@ test('Schul-PC · alle fünf Zauberfutter mit jedem Tier in allen vier Landschaf
   const p = await saved(page)
   p.pet.name = 'Momo'
   for (const key of foodKeys) p.pet.inventory[key] = 1
-  for (const sky of [undefined, 'city', 'snow', 'dusk'] as const) {
+  for (const sky of [undefined, 'city', 'snow', 'dusk', 'coast', 'orbit'] as const) {
     p.pet.life.owned = p.pet.life.active = ['lantern', 'basket', 'bow']
     if (sky) p.pet.life.active.push(sky)
     for (const kind of Object.keys(animals) as Animal[]) {
@@ -1400,6 +1404,70 @@ test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page })
   expect((await saved(page)).pet.coins).toBe(earned - 100)
 })
 
+test('Zufallsmodus behält die Stufe und die Variablenanzahl bleibt einzeilig', async ({ page }) => {
+  await page.goto('./')
+  const toggle = page.locator('#shuffle')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  for (const level of [0, 1, 2]) {
+    await page.locator('#levels button').nth(level).click()
+    const round = (await saved(page)).current
+    expect(round.level).toBe(level)
+    await solve(page, materialize(round))
+    await enter(page)
+    await page.reload()
+    const next = await saved(page)
+    expect(next.current.id).not.toBe(round.id)
+    expect(next.current.level).toBe(level)
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  }
+  await page.locator('#focusTopics').click()
+  const row = page.locator('.focus-group').filter({ has: page.locator('input[value=init]') })
+  await row.locator('[data-section-index]').check()
+  const n = row.locator('summary span')
+  await expect(n).toHaveText('13 / 13')
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 768 })
+    expect(await n.evaluate(e => {
+      const range = document.createRange()
+      range.selectNodeContents(e)
+      return range.getClientRects().length
+    })).toBe(1)
+  }
+  await page.locator('#applyFocus').click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('Zuhause trennt Gegenstände und fünf gleich teure Landschaften', async ({ page }) => {
+  await page.goto('./')
+  await fundTestAccount(page)
+  await page.locator('#petMenu').click()
+  await page.locator('#adopt .primary').click()
+  const lake = await scenery(page)
+  await page.locator('#petMenu').click()
+  await page.locator('[data-section=home]').click()
+  await expect(page.locator('#item-ball')).toBeVisible()
+  await expect(page.locator('#item-city')).toHaveCount(0)
+  await page.locator('#landscapes').click()
+  await expect(page.locator('#item-ball')).toHaveCount(0)
+  await expect(page.locator('.goods-item')).toHaveCount(5)
+  const views = new Set([lake])
+  const balance = (await saved(page)).pet.coins
+  for (const id of ['coast', 'orbit', 'city', 'snow', 'dusk']) {
+    const button = page.locator('#item-' + id)
+    await expect(button).toContainText('90')
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    views.add(await scenery(page))
+    expect((await saved(page)).pet.life.active).toEqual([id])
+  }
+  expect(views.size).toBe(6)
+  await page.locator('#item-coast').click()
+  await page.locator('#item-coast').click()
+  expect(await scenery(page)).toBe(lake)
+  expect((await saved(page)).pet.coins).toBe(balance - 450)
+})
+
 test('Schul-PC · Einstiegsniveau, einzelne Schwerpunkte und ganzer Kurs', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('./')
@@ -1510,8 +1578,11 @@ test('Schul-PC · Wiese einrichten, Schlafplatz verschieben und auf zweitem Ger�
   const original = await scenery(page)
   await page.locator('#petMenu').click()
   await page.locator('[data-section=home]').click()
-  for (const id of ['hut', 'plant', 'basket', 'ball', 'lantern', 'lights', 'fire', 'city'])
+  for (const id of ['hut', 'plant', 'basket', 'ball', 'lantern', 'lights', 'fire'])
     await page.locator('#item-' + id).click()
+  await page.locator('#landscapes').click()
+  await page.locator('#item-city').click()
+  await page.locator('#objects').click()
   await page.locator('#arrangeStart').click()
   expect(await scenery(page)).not.toBe(original)
   const basket = page.locator('#place-basket')
@@ -1574,6 +1645,64 @@ async function prepareMeadow(page: Page) {
   await page.clock.runFor(64)
   return p
 }
+
+test('Beim Einrichten bleiben Haustier und Münzen frei, auch auf dem Handy', async ({ page }) => {
+  await prepareMeadow(page)
+  await page.locator('#petMenu').click()
+  await page.locator('[data-section=home]').click()
+  await page.locator('#arrangeStart').click()
+  const menu = page.locator('#petMenu')
+  await expect(menu).toBeVisible()
+  for (const width of [1366, 375]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.locator('#petBar').scrollIntoViewIfNeeded()
+    const m = (await menu.boundingBox())!
+    for (const id of ['plant','lights','basket']) {
+      const prop = page.locator('#place-' + id)
+      const b = (await prop.boundingBox())!
+      await page.mouse.move(b.x + b.width/2, b.y + b.height/2)
+      await page.mouse.down()
+      await page.mouse.move(m.x + m.width/2, m.y + 1, { steps: 4 })
+      await expect(prop).toHaveClass(/lifted/)
+      const raised = (await prop.boundingBox())!
+      expect(raised.x >= m.x + m.width || raised.y >= m.y + m.height).toBe(true)
+      await page.mouse.up()
+      await page.clock.runFor(550)
+    }
+    await page.locator('#arrangeReset').click()
+  }
+})
+
+test('Die Laterne projiziert die animierte Silhouette vom Licht weg, auch auf der Wolke', async ({ page }) => {
+  const p = await prepareMeadow(page)
+  p.pet.life.owned = p.pet.life.active = ['lantern', 'crown']
+  for (const pos of [4, 93]) {
+    p.pet.life.spots = { lantern: pos }
+    if (pos === 93) p.pet.transformation = { food: 'cloud', expiresAt: await page.evaluate(() => Date.now()+290000) }
+    await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+    await page.reload()
+    const lamp = page.locator('#place-lantern')
+    await lamp.click()
+    await page.clock.runFor(1550)
+    await expect(lamp).toHaveAttribute('data-phase', 'shadow')
+    const frames = new Set()
+    for (let i = 0; i < 5; i++) {
+      await page.clock.runFor(140)
+      const projected = await page.locator('#yardEffects').evaluate((c: HTMLCanvasElement) => {
+        const pixels = c.getContext('2d')!.getImageData(0,0,c.width,c.height).data
+        let sum = 0, count = 0
+        for (let j = 0; j < pixels.length; j += 4) {
+          if (pixels[j] < 30 && pixels[j+3] > 245) { sum += (j/4) % c.width; count++ }
+        }
+        const pet = document.getElementById('companion')!.getBoundingClientRect()
+        return { x: sum/count, center: pet.left + pet.width/2 - c.getBoundingClientRect().left }
+      })
+      expect((projected.x - projected.center) * (pos < 50 ? 1 : -1)).toBeGreaterThan(0)
+      frames.add(await scenery(page, '#yardEffects'))
+    }
+    expect(frames.size).toBeGreaterThan(1)
+  }
+})
 
 test('Schul-PC · nach dem Aufwachen direkt zwischen Hütte, Blume, Laterne, Lichtern und Feuer wechseln', async ({ page }) => {
   const p = await prepareMeadow(page)

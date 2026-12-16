@@ -38,6 +38,14 @@ export const extras = {
     'ccckccccccccc', '.mmmmmmmmmmm.', '.mvkkkaaakvm.', '.mvkkkkykkvm.',
     '.mvkkkkkkkvm.', '.mvvvvvvvvvm.', '.kkkkkkkkkkk.',
   ],
+  coast: [
+    '...ggg......oo..', '.ggtttggg..oyyo.', 'gg.gbtgggg.oyyo.', '...gb..g....oo..',
+    '....b...........', '....ob.....ccccc', '...obyy..ccwwccc', 'yyyyyyyycccccccc', 'oooooooocccwwccc',
+  ],
+  orbit: [
+    '......pppp......', '....ppllllp...cc', '...vppppppp.ccc.', '...vvvpppcccc...',
+    '..cccccclvvv....', 'ccc.vvvvvvv.....', '.....mmmmm...v..', '..c.........cvm.', '.cvm.......ccvmm',
+  ],
   city: [
     '.....c.......r..', '....vvv.....vvv.', '.r..vcv.....vcv.',
     'vmv.vvv..cc.vvv.', 'vcv.vcv.vvvvvcv.', 'vmvvvmv.vppvvvvv',

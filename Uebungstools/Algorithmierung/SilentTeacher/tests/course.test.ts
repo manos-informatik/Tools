@@ -723,6 +723,45 @@ test('Ungültige Haustierdaten nicht übernehmen', () => {
   }
 })
 
+test('Zufall mischt den vollständigen Kurs ohne Wiederholung und hält jede gewählte Stufe', () => {
+  for (const level of [0, 1, 2] as const) {
+    let p = start()
+    p.draft = '19'
+    changePlan(p, level, [], 1000, true)
+    let previous = 'init'
+    for (let cycle = 0; cycle < 2; cycle++) {
+      const seen = new Set<string>()
+      for (let step = 0; step < catalog.length; step++) {
+        const { id } = p.current
+        assert.notEqual(id, previous)
+        assert.equal(p.current.level, level)
+        assert.ok(!seen.has(id))
+        seen.add(id)
+        previous = id
+        if (step % 11 === 0 || step === catalog.length - 1) {
+          const restored = deserialize(JSON.stringify(p))
+          assert.deepEqual(restored, p)
+          p = restored
+        }
+        reply(p, step % 13 !== 0)
+      }
+      assert.equal(seen.size, catalog.length)
+    }
+    changePlan(p, 0, ['init'])
+    assert.equal(p.draft, '19')
+    assert.equal(p.plan.shuffle, undefined)
+    assert.equal(p.turns, catalog.length * 2)
+  }
+})
+
+test('Zufall speichert nur eindeutige und gültige Themen', () => {
+  const p = start()
+  changePlan(p, 1, [], 1000, true)
+  for (const shuffle of [['fake'], ['if', 'if'], [p.current.id], 'for']) {
+    assert.throws(() => deserialize(JSON.stringify({ ...p, plan: { ...p.plan, shuffle } })))
+  }
+})
+
 test('Drei Einstiege und schneller Weg bis zur ersten Verzweigung', () => {
   for (const [level, first, limit] of [[0, 'init', 26], [1, 'pair', 20], [2, 'if', 1]] as const) {
     const p = start()

@@ -1,3 +1,4 @@
+import { vista } from './vista'
 import type { Item } from './pet-items'
 import { paint } from './pet-art'
 import { durationMinutes, minute, type Pet } from './pet'
@@ -105,6 +106,7 @@ export function landscape(canvas: HTMLCanvasElement) {
       height = canvas.clientHeight
     if (!width || !height || screen.isContextLost?.()) return
     const autumn = theme === 'dusk', city = theme === 'city', snow = theme === 'snow'
+    const coast = theme === 'coast', orbit = theme === 'orbit'
     const scale = Math.max(2, Math.round(width / 540))
     const w = (canvas.width = Math.ceil(width / scale)),
       h = (canvas.height = Math.ceil(height / scale))
@@ -130,7 +132,9 @@ export function landscape(canvas: HTMLCanvasElement) {
       box(x - r, y - r, 2 * r, 2 * r, grad)
     }
     const sky = g.createLinearGradient(0, 0, 0, lake)
-    const palette = city ? ['#100e29','#201540','#46246d','#834897','#ea6699','#ffafae']
+    const palette = orbit ? ['#0c0a23','#201443','#423378','#6955a8','#d686cb','#ffbfcd']
+      : coast ? ['#101736','#243961','#865181','#e27477','#ffab73','#ffe3aa']
+      : city ? ['#100e29','#201540','#46246d','#834897','#ea6699','#ffafae']
       : autumn ? ['#1f1938','#432753','#814260','#b95856','#ec9259','#ffd792']
       : snow ? ['#101734','#192b53','#18536e','#297a8a','#59b8c5','#cdf3ff']
       : ['#090f23', '#101b39', '#142b50', '#214978', '#407e9d', '#71bace']
@@ -240,18 +244,20 @@ export function landscape(canvas: HTMLCanvasElement) {
       constellation(.045*w, high*h, [[0, .23], [.16, .04], [.38, 0], [.51, .12], [.63, .37], [.9, .28], [1, .02], [.51, .12]])
       constellation(.82*w, h*.39, [[0, .2], [.24, .04], [.46, .22], [.62, -.08], [.92, -.16]])
     }
-    const mx = Math.floor(w * 0.835),
-      my = Math.floor(h * 0.214)
-    const radius = Math.max(8, Math.min(13, Math.floor(w * 0.029)))
-    glow(mx, my, radius * 4, '#67d9ff35')
-    glow(mx, my, radius * 2, '#9de9ff26')
-    for (let x = -radius; x <= radius; x++)
-      for (let y = -radius; y <= radius; y++) {
-        const d = Math.hypot(x, y)
-        if (autumn && d < radius) box(mx + x, my + y, 1, 1, '#ffefaf')
-        else if (d < radius && Math.hypot(x - radius * 0.42, y + radius * 0.33) > radius * 0.91)
-          box(mx + x, my + y, 1, 1, d > radius - 1.6 ? '#88cce4' : '#dcfaff')
-      }
+    if (!coast && !orbit) {
+      const mx = Math.floor(w * 0.835),
+        my = Math.floor(h * 0.214)
+      const radius = Math.max(8, Math.min(13, Math.floor(w * 0.029)))
+      glow(mx, my, radius * 4, '#67d9ff35')
+      glow(mx, my, radius * 2, '#9de9ff26')
+      for (let x = -radius; x <= radius; x++)
+        for (let y = -radius; y <= radius; y++) {
+          const d = Math.hypot(x, y)
+          if (autumn && d < radius) box(mx + x, my + y, 1, 1, '#ffefaf')
+          else if (d < radius && Math.hypot(x - radius * 0.42, y + radius * 0.33) > radius * 0.91)
+            box(mx + x, my + y, 1, 1, d > radius - 1.6 ? '#88cce4' : '#dcfaff')
+        }
+    }
     if (effect === 'cloud') {
       // Layer the moonlit edges above a darker, scalloped underside.
       function cloud(x: number, y: number, size: number, opacity: number, flip = false) {
@@ -357,45 +363,48 @@ export function landscape(canvas: HTMLCanvasElement) {
         }
       }
     }
-    ridge(
-      [0.63, 0.515, 0.59, 0.56, 0.67, 0.68, 0.73, 0.68, 0.59, 0.62, 0.49, 0.59, 0.61],
-      '#285483',
-      '#43779d',
-    )
-    ridge(
-      [0.61, 0.64, 0.56, 0.65, 0.71, 0.67, 0.73, 0.77, 0.71, 0.66, 0.59, 0.67, 0.56],
-      '#1b406b',
-      '#2d5985',
-    )
-    ridge([0.63, 0.68, 0.72, 0.69, 0.76, 0.79, 0.78, 0.74, 0.72, 0.68, 0.62], '#123256', '', 6)
-    ridge([0.69, 0.75, 0.76, 0.805, 0.82, 0.83, 0.797, 0.78, 0.73, 0.66], '#0c2543', '', 9)
     if (effect === 'ice') {
       layers.push(time => {
         const flight = (time - flightStart) / (flightEnd - flightStart)
         if (flight > 0 && flight < 1) sleigh(screen, (w+48)*flight-48, h*.145 + 3*Math.sin(time*.9))
       })
     }
-    if (city) {
-      const skyline = generator(847)
-      for (let x = 0; x < w; x += 16) {
-        const roof = Math.floor(h * (.46 + .25 * skyline()))
-        const light = ['#fa74c2','#89e9ff','#a799ff'][Math.floor(skyline() * 3)]
-        box(x, roof, 14, lake - roof, '#171639')
-        box(x, roof, 14, 1, light)
-        box(x + 12, roof, 2, lake - roof, '#43326b')
-        for (let y = roof + 4; y < lake; y += 5)
-          for (let j = 2; j <= 10; j += 4) if (skyline() > .38) box(x + j, y, 2, 2, light)
+    if (coast || orbit) vista(g, orbit, w, lake, h)
+    else {
+      ridge(
+        [0.63, 0.515, 0.59, 0.56, 0.67, 0.68, 0.73, 0.68, 0.59, 0.62, 0.49, 0.59, 0.61],
+        '#285483',
+        '#43779d',
+      )
+      ridge(
+        [0.61, 0.64, 0.56, 0.65, 0.71, 0.67, 0.73, 0.77, 0.71, 0.66, 0.59, 0.67, 0.56],
+        '#1b406b',
+        '#2d5985',
+      )
+      ridge([0.63, 0.68, 0.72, 0.69, 0.76, 0.79, 0.78, 0.74, 0.72, 0.68, 0.62], '#123256', '', 6)
+      ridge([0.69, 0.75, 0.76, 0.805, 0.82, 0.83, 0.797, 0.78, 0.73, 0.66], '#0c2543', '', 9)
+      if (city) {
+        const skyline = generator(847)
+        for (let x = 0; x < w; x += 16) {
+          const roof = Math.floor(h * (.46 + .25 * skyline()))
+          const light = ['#fa74c2','#89e9ff','#a799ff'][Math.floor(skyline() * 3)]
+          box(x, roof, 14, lake - roof, '#171639')
+          box(x, roof, 14, 1, light)
+          box(x + 12, roof, 2, lake - roof, '#43326b')
+          for (let y = roof + 4; y < lake; y += 5)
+            for (let j = 2; j <= 10; j += 4) if (skyline() > .38) box(x + j, y, 2, 2, light)
+        }
       }
-    }
-    const water = g.createLinearGradient(0, lake, 0, h)
-    water.addColorStop(0, city ? '#974d9e' : autumn ? '#d17b55' : '#2c7494')
-    water.addColorStop(0.24, '#17436a')
-    water.addColorStop(1, '#09162d')
-    box(0, lake, w, h - lake, water)
-    for (let i = 0; i < w * 1.6; i++) {
-      const x = int(w),
-        depth = rand() ** 1.8
-      box(x, lake + depth * (h - lake), 1 + int(14), 1, rand() < 0.52 ? '#86e4fc30' : '#091d3460')
+      const water = g.createLinearGradient(0, lake, 0, h)
+      water.addColorStop(0, city ? '#974d9e' : autumn ? '#d17b55' : '#2c7494')
+      water.addColorStop(0.24, '#17436a')
+      water.addColorStop(1, '#09162d')
+      box(0, lake, w, h - lake, water)
+      for (let i = 0; i < w * 1.6; i++) {
+        const x = int(w),
+          depth = rand() ** 1.8
+        box(x, lake + depth * (h - lake), 1 + int(14), 1, rand() < 0.52 ? '#86e4fc30' : '#091d3460')
+      }
     }
     if (effect === 'cloud' || effect === 'ice') {
       const mist = g.createLinearGradient(0, lake, 0, lake + h * .09)
@@ -409,50 +418,52 @@ export function landscape(canvas: HTMLCanvasElement) {
           reflections[j % reflections.length])
       }
     }
-    for (const dir of [1, -1]) {
-      const edge = dir === 1 ? 0 : w - 1
-      for (let i = 0; i < w * 0.39; i++) {
-        const x = edge + i * dir,
-          y = lake - 3 + Math.sin(i * 0.05) * 2 + int(3)
-        box(x, y, 1, 4 + int(2), '#091c35')
-        if (rand() < 0.45) pine(x, y + 1, 3 + Math.floor((1 - i / (w * 0.39)) * int(23)), '#091c35')
+    if (!coast && !orbit) {
+      for (const dir of [1, -1]) {
+        const edge = dir === 1 ? 0 : w - 1
+        for (let i = 0; i < w * 0.39; i++) {
+          const x = edge + i * dir,
+            y = lake - 3 + Math.sin(i * 0.05) * 2 + int(3)
+          box(x, y, 1, 4 + int(2), '#091c35')
+          if (rand() < 0.45) pine(x, y + 1, 3 + Math.floor((1 - i / (w * 0.39)) * int(23)), '#091c35')
+        }
       }
-    }
-    if (autumn) box(0, h * .49, w, lake - h * .49, '#b937232e')
-    // Warm cabin windows on the far shore.
-    const cx = Math.floor(w * 0.79),
-      cy = lake - 2
-    box(cx - 9, cy - 8, 20, 10, '#132038')
-    box(cx + 6, cy - 14, 2, 7, '#10203a')
-    for (let i = 0; i < 7; i++) {
-      box(cx - 11 + i, cy - 8 - i, 25 - i * 2, 1, '#0a1a34')
-      box(cx - 11 + i, cy - 8 - i, 2, 1, '#507594')
-    }
-    box(cx + 2, cy - 5, 3, 7, '#603b35')
-    for (const offset of [-6, -3, 7]) {
-      glow(cx + offset, cy - 3, 7, '#f9933960')
-      box(cx + offset, cy - 5, 2, 3, '#ffcb71')
-      box(cx + offset, cy - 4, 2, 1, '#fff2a1')
-    }
-    for (let i = 0; i < 13; i++) box(cx + int(17) - 8, cy + 6 + int(7), 1 + int(4), 1, '#fbb35769')
+      if (autumn) box(0, h * .49, w, lake - h * .49, '#b937232e')
+      // Warm cabin windows on the far shore.
+      const cx = Math.floor(w * 0.79),
+        cy = lake - 2
+      box(cx - 9, cy - 8, 20, 10, '#132038')
+      box(cx + 6, cy - 14, 2, 7, '#10203a')
+      for (let i = 0; i < 7; i++) {
+        box(cx - 11 + i, cy - 8 - i, 25 - i * 2, 1, '#0a1a34')
+        box(cx - 11 + i, cy - 8 - i, 2, 1, '#507594')
+      }
+      box(cx + 2, cy - 5, 3, 7, '#603b35')
+      for (const offset of [-6, -3, 7]) {
+        glow(cx + offset, cy - 3, 7, '#f9933960')
+        box(cx + offset, cy - 5, 2, 3, '#ffcb71')
+        box(cx + offset, cy - 4, 2, 1, '#fff2a1')
+      }
+      for (let i = 0; i < 13; i++) box(cx + int(17) - 8, cy + 6 + int(7), 1 + int(4), 1, '#fbb35769')
 
-    for (const dir of [1, -1]) {
-      const edge = dir === 1 ? 0 : w - 1
-      const length = w * (dir === 1 ? 0.37 : 0.32)
-      for (let i = 0; i < length; i++) {
-        const x = edge + i * dir,
-          t = i / length,
-          y = h * (0.79 + t * 0.16) + Math.sin(i * 0.084) * 2 + int(2)
-        box(x, y, 1, h - y, '#08172e')
-        if (rand() < 0.24) pine(x, y + 2, Math.floor((1 - t) * (0.03 + rand() * 0.17) * h) + 3, '#08172e')
+      for (const dir of [1, -1]) {
+        const edge = dir === 1 ? 0 : w - 1
+        const length = w * (dir === 1 ? 0.37 : 0.32)
+        for (let i = 0; i < length; i++) {
+          const x = edge + i * dir,
+            t = i / length,
+            y = h * (0.79 + t * 0.16) + Math.sin(i * 0.084) * 2 + int(2)
+          box(x, y, 1, h - y, '#08172e')
+          if (rand() < 0.24) pine(x, y + 2, Math.floor((1 - t) * (0.03 + rand() * 0.17) * h) + 3, '#08172e')
+        }
       }
-    }
-    for (let i = 0; i < w; i++) {
-      const edge = Math.abs(0.5 - i / w) * 2
-      const y = h * (0.98 - 0.15 * edge ** 3) + Math.sin(i * 0.061) * 2 + int(2)
-      box(i, y, 1, h - y, '#050f22')
-      if (rand() < edge ** 5 * 0.42)
-        pine(i, y + 2, Math.floor((0.12 + rand() * 0.28) * h * edge ** 3), '#050f22')
+      for (let i = 0; i < w; i++) {
+        const edge = Math.abs(0.5 - i / w) * 2
+        const y = h * (0.98 - 0.15 * edge ** 3) + Math.sin(i * 0.061) * 2 + int(2)
+        box(i, y, 1, h - y, '#050f22')
+        if (rand() < edge ** 5 * 0.42)
+          pine(i, y + 2, Math.floor((0.12 + rand() * 0.28) * h * edge ** 3), '#050f22')
+      }
     }
     if (effect === 'magicBerry') {
       // Fireflies stay near the forest edges, away from the task card and cabin.
@@ -513,6 +524,7 @@ export function landscape(canvas: HTMLCanvasElement) {
   return (next: Pet['transformation'], sky?: Item) => {
     if (active === next && sky === theme) return
     theme = sky
+    canvas.dataset.sky = sky ?? ''
     active = next
     setSnow(theme === 'snow' || active?.food === 'ice')
     draw()

@@ -321,6 +321,19 @@
 #companion[data-effect="cloud"] canvas {
   animation: cloud-float 7s ease-in-out infinite;
 }
+#companion[data-effect="cloud"]::before {
+  content: '';
+  position: absolute;
+  inset: auto 9% 0;
+  height: 10%;
+  translate: 0 var(--altitude, 0px);
+  background: radial-gradient(ellipse, #03091cd9, #03091c70 52%, transparent 72%);
+  animation: cloud-shadow 7s ease-in-out infinite;
+}
+@keyframes cloud-shadow {
+  0%, 100% { scale: 1; opacity: .9; }
+  50% { scale: .82; opacity: .65; }
+}
 #companion[data-effect="cloud"] #reaction:not(:has(.xp)) {
   bottom: 106%;
 }
@@ -656,6 +669,16 @@
   color: #73eaff;
   box-shadow: inset 0 -3px var(--primary);
 }
+#homeTabs {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  margin-top: 9px;
+  background: #0b182c;
+  border-radius: 12px;
+}
+#homeTabs button { flex: 1; padding-inline: 3px; font-size: .86rem; min-height: 38px; }
+#homeTabs [aria-pressed="true"] { background: #1b4159; color: #86efff; }
 #store #shelf {
   flex: 1;
   overflow: auto;
@@ -675,6 +698,9 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 9px;
+}
+@media (min-width: 700px) {
+  .pet-grid:has(#item-orbit) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 .goods-item {
   position: relative;
@@ -972,7 +998,7 @@
   background: #101e34;
   border-radius: 12px;
 }
-#petBar:has(.editing) #petMenu { display: none; }
+#petBar:has(.editing) #petMenu { cursor: default; }
 #arrangeStart { width: 100%; margin-bottom: 12px; }
 #trail.decorated { display: flex; align-items: end; }
 #trail.decorated:has(.garland) { min-height: 100px; }
@@ -980,7 +1006,7 @@
 @media (max-width: 820px) {
   #petBar:has(.decorated) { flex-direction: column; align-items: stretch; }
   #petBar:has(.decorated) #petMenu { align-self: center; }
-  #trail.decorated { flex: auto; }
+  #petBar #trail.decorated { flex: auto; min-height: 142px; }
 }
 
 /* Earned ribbons stay visible even when the learner has no companion. */
@@ -1051,10 +1077,12 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle at 83.5% 21.4%, #fff8cac9, #ffdc7657 5%, #ffde6400 18%);
+  background: radial-gradient(circle at 83.5% var(--light-y, 21.4%), #fff8cac9, #ffdc7657 5%, #ffde6400 18%);
   mix-blend-mode: screen;
   opacity: 0;
 }
+#scene[data-sky="coast"] + #skyGlow { --light-y: 48.1%; }
+#scene[data-sky="orbit"] + #skyGlow { --light-y: 24.45%; }
 #yardEffects {
   position: absolute;
   pointer-events: none;

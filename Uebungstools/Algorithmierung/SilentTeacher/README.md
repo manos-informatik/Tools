@@ -7,6 +7,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 70 Kompetenzen, zwei Arten v
 - Nach der Veröffentlichung [GitHub Pages](https://manos-informatik.github.io/Tools/Uebungstools/Algorithmierung/SilentTeacher/) oder die lokale `index.html` öffnen. Die erste Aufgabe erscheint direkt.
 - Wähle **Anfänger** für einen Einstieg mit Java-Variablen, **Fortgeschritten** für Kombinationen aus mehreren Anweisungen oder **Profi** für Verzweigungen und Schleifen. Du kannst jederzeit wechseln. Mit sicheren Antworten werden die Aufgaben anspruchsvoller. Bei Schwierigkeiten kommen wieder kleinere Schritte.
 - Unter **Themen wählen** kannst du ganze Bereiche markieren oder über den Pfeil einzelne Themen aufklappen. Die Auswahl zählt für deinen Kurs und bleibt beim Speichern erhalten. Mit **Ganzer Kurs** kehrst du zur allgemeinen Reihenfolge zurück.
+- **Zufall** mischt alle 70 Themen und ersetzt eine bestehende Themenauswahl. Jede Runde enthält jedes Thema einmal. Die Stufe bleibt so lange gleich, bis du selbst wechselst. Antworten zählen für deinen Fortschritt und deine Münzen. Mit einem zweiten Klick auf **Zufall** kehrst du zum normalen Kurs zurück.
 - Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Auswahlaufgaben genügt ein Klick oder ein Antippen. Mit der Tastatur wählst du über die Pfeiltasten und bestätigst mit Enter oder der Leertaste. Die Rückmeldung erscheint sofort. „Weiter“ bringt dich zur nächsten Aufgabe. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
 - Nach einem Fehler wählst du **Hilfsprompt für KI-Hilfe kopieren**. Füge den Text in den Chat deiner KI-Hilfe ein und sende ihn ab. Er enthält das Thema, die Aufgabe mit dem vollständigen Java-Code und deine Eingabe. Falls das Kopieren blockiert ist, erscheint der markierte Text zum manuellen Kopieren. Mit **Als Bild exportieren** speicherst du die Aufgabe und deinen Versuch als PNG. Die Seite verschickt nichts.
@@ -39,7 +40,8 @@ Nach einer falschen Antwort siehst du die beiden Ausgabefolgen und den entscheid
 
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
 - **Zubehör** enthält unter anderem Rennkappe, Gaming-Headset, Neonvisier, Schleife, Krone und Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
-- **Zuhause** lässt dich die Landschaft wechseln und Gegenstände auf der Spielwiese aufstellen. Du kannst zwischen Spielball und Rennwagen sowie zwischen Waldhütte und Spielautomat wechseln. Zubehör und Einrichtung kaufst du nur einmal.
+- Unter **Zuhause → Gegenstände** richtest du die Spielwiese ein. Du kannst zwischen Spielball und Rennwagen sowie zwischen Waldhütte und Spielautomat wechseln.
+- Unter **Zuhause → Landschaften** kosten Herbsttal, Polarlicht, Neonstadt, Palmenbucht und Kristallmond je 90 Münzen. Du kaufst jede Landschaft einmal und kannst jederzeit wechseln. Deaktiviere die aktive Landschaft, um zum kostenlosen Bergsee zurückzukehren.
 - **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Initialisierung kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Für alle fünf gesicherten Flussdiagramm-Themen lernt es „Wegweiser“ und folgt an einer Raute dem Weg zum Stern. Insgesamt gibt es zwölf Tricks. Nach Initialisierung und Multiplikation kann dein Haustier Pfötchen geben. Für das „Große Finale“ brauchst du die 64 Themen des Java-Grundkurses. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
@@ -55,7 +57,7 @@ Tippe unter der Aufgabe einen Gegenstand an oder wähle ihn mit Tab und Enter au
 | Rennwagen | Er gibt kurz Gas und bleibt an seinem neuen Platz stehen. |
 | Spielautomat | Kleine Pixelroboter, Asteroiden, Raketen und Edelsteine fliegen heraus. |
 | Sonnenblume | Dein Tier schnuppert an der Blüte. Die Sonne oder der Mond leuchtet heller. |
-| Laterne | Im Licht erscheint der Schatten deines Tiers mit seinem Zubehör. |
+| Laterne | Dein Haustier macht ein Schattenspiel. Der Schatten folgt der Bewegung, der Blickrichtung, dem Zubehör und der Wolke. |
 | Lagerfeuer | Dein Tier röstet einen Marshmallow. Tippe auf das Feuer oder auf **Nehmen**, wenn er goldbraun ist. Dein Tier isst ihn und zeigt drei Herzen. Wartest du zu lange, verkohlt er. Du kannst es gleich noch einmal versuchen. |
 | Lichterkette | Die Lichter schaukeln und funkeln. |
 | Waldhütte | Dein Tier geht hinein, schaut zum Fenster heraus und kommt wieder zurück. |
@@ -63,7 +65,7 @@ Tippe unter der Aufgabe einen Gegenstand an oder wähle ihn mit Tab und Enter au
 
 Halte einen Gegenstand fest und hebe ihn an. Die Markierung am Boden zeigt, wo er Platz hat. Beim Loslassen rücken die Gegenstände so zusammen, dass keiner auf einem anderen steht. Die Lichterkette hängt darüber. Mit Escape brichst du das Verschieben ab. Mit den Pfeiltasten ← und → kannst du einen ausgewählten Gegenstand ebenfalls verschieben.
 
-Über **Haustier → Zuhause → Spielwiese einrichten** kannst du auch den Schlafplatz verschieben und den Ball gezielt ablegen. **Standardplätze** setzt die Positionen zurück. Mit **Fertig** kannst du wieder spielen. Die Positionen reisen mit dem gespeicherten Lernstand mit.
+Über **Haustier → Zuhause → Gegenstände → Spielwiese einrichten** kannst du auch den Schlafplatz verschieben und den Ball gezielt ablegen. Der Platz für die Haustiertaste und die Münzanzeige bleibt frei. **Standardplätze** setzt die Positionen zurück. Mit **Fertig** kannst du wieder spielen. Die Positionen reisen mit dem gespeicherten Lernstand mit.
 
 ## Erfahrung und Zauberfutter
 
@@ -79,7 +81,7 @@ Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfütter
 | Schneekristall | 75 | +8 | Eine Schneeflocke begleitet dein Tier. Beim Schlafen träumt es von verschneiten Bergen. | Eiskristalle leuchten über dem verschneiten Ufer. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
 | Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und gelegentliche Sternschnuppen |
 
-Jede Sorte wirkt in allen vier Landschaften. Den Zauber siehst du am Tier, hinter der Aufgabe und in der Vorschau im Zuhause. Bei reduzierter Bewegung bleiben die Landschaften still.
+Jede Sorte wirkt in allen sechs Landschaften. Den Zauber siehst du am Tier, hinter der Aufgabe und in der Vorschau im Zuhause. Bei reduzierter Bewegung bleiben die Landschaften still.
 
 Mit **Wechseln** ersetzt du die aktuelle Verwandlung durch eine andere. Mit **Erneuern** behältst du sie. Beides kostet eine Portion, gibt XP und startet die fünf Minuten neu. Wenn du das Tier ausblendest, siehst du die normale Landschaft. Die Einrichtung im Zuhause bleibt unverändert.
 

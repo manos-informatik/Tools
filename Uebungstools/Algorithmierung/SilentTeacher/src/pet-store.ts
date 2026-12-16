@@ -7,7 +7,7 @@ import { animals, buy, coinUnit, durationMinutes, feed, foods, menu, minutesLeft
   transformations, type Food } from './pet'
 import { pixels, type Sprite } from './pet-art'
 import { itemKeys, items, petProgress, stages, topicXp, trickKeys, tricks, unlocked, useItem, wearable, movable,
-  type Trick } from './pet-items'
+  landscapePrice, slot, type Trick } from './pet-items'
 import { petScene } from './pet-scene'
 import { el, escape, icon } from './view'
 
@@ -71,6 +71,10 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
       </button>
       <div class="pet-nav" role="group" aria-label="Bereich wählen">
         ${sections.map(id => `<button data-section="${id}">${pixels(pages[id][1])}<span>${pages[id][0]}</span></button>`).join('')}
+      </div>
+      <div id="homeTabs" role="group" aria-label="Zuhause einrichten" hidden>
+        <button id="objects">Gegenstände</button>
+        <button id="landscapes">Landschaften</button>
       </div>
       <div id="shelf">
         <p id="receipt" role="status"></p>
@@ -160,17 +164,22 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
     }
   }
 
-  function outfit(gear: boolean) {
+  function outfit(gear: boolean, landscapes = false) {
+    el('objects').setAttribute('aria-pressed', String(!landscapes))
+    el('landscapes').setAttribute('aria-pressed', String(landscapes))
+    el('shelf').scrollTop = 0
     receipt.textContent = gear ? 'Gekauftes Zubehör kannst du jederzeit an- und ablegen.'
+      : landscapes ? `Jede Landschaft kostet einmalig ${landscapePrice} Münzen. Deaktiviere sie für den ursprünglichen Bergsee.`
       : 'Tippe unten auf der Wiese einen Gegenstand an. Ziehe ihn zum Umstellen oder wirf den Ball mit Schwung.'
-    const keys = itemKeys.filter(key => wearable(key) === gear)
+    const keys = itemKeys.filter(key => gear ? wearable(key) : landscapes ? slot(key) === 'sky' : movable(key))
     function list() {
-      const movableItems = !gear && life.active.some(movable)
+      const movableItems = !gear && !landscapes && life.active.some(movable)
       goods.innerHTML = (movableItems ? '<button id="arrangeStart" class="secondary">Spielwiese einrichten</button>' : '') + '<div class="pet-grid">' + keys.map(key => {
         const item = items[key]
         const owned = life.owned.includes(key) || unlocked(key, learned)
         const on = life.active.includes(key)
-        const action = owned ? (on ? gear ? 'Ablegen' : 'Wegpacken' : gear ? 'Anziehen' : 'Aufstellen')
+        const action = owned ? (landscapes ? (on ? 'Deaktivieren' : 'Aktivieren')
+          : on ? gear ? 'Ablegen' : 'Wegpacken' : gear ? 'Anziehen' : 'Aufstellen')
           : 'at' in item ? `Ab ${item.at} Themen` : `Kaufen ${coin} ${item.price}`
         return `<button class="goods-item" id="item-${key}" ${owned ? `aria-pressed="${on}"` : ''}
             ${!owned && (!item.price || item.price > pet.coins) ? 'disabled' : ''}>
@@ -188,9 +197,10 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
           refresh()
           scene.refresh()
           const on = life.active.includes(key)
-          const status = on ? (gear ? 'angezogen' : 'aufgestellt') : (gear ? 'abgelegt' : 'weggepackt')
+          const status = landscapes ? (on ? 'aktiviert' : 'deaktiviert')
+            : on ? (gear ? 'angezogen' : 'aufgestellt') : (gear ? 'abgelegt' : 'weggepackt')
           receipt.textContent = `${items[key].name} ${status}.`
-          if (on) scene.play(key)
+          if (on && !landscapes) scene.play(key)
           list()
           el('item-' + key).focus({ preventScroll: true })
           el('clearing').scrollIntoView({ block: 'nearest' })
@@ -239,6 +249,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
 
   function select(key: Section) {
     updateFood = undefined
+    el('homeTabs').hidden = key !== 'home'
     for (const id of sections) tab(id).setAttribute('aria-pressed', String(id === key))
     if (key === 'food') foodShop()
     else if (key === 'tricks') showTricks()
@@ -247,6 +258,8 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
     el('shelf').scrollTop = 0
   }
   for (const id of sections) tab(id).onclick = () => select(id)
+  el('objects').onclick = () => outfit(false)
+  el('landscapes').onclick = () => outfit(false, true)
   el('growth').onclick = () => select('tricks')
   el('homeAwards').onclick = () => {
     select('awards')

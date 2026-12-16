@@ -15,11 +15,14 @@ export function planControls(get: () => Progress, apply: () => void) {
   selector.innerHTML = levels.map((label, i) =>
     `<button title="${notes[i]}">${label}</button>`).join('')
   const choices = [...selector.querySelectorAll('button')]
-  function change(level: Level, focus: string[]) {
-    changePlan(get(), level, focus)
+  const shuffle = el('shuffle')
+  shuffle.innerHTML = icon('shuffle') + '<span>Zufall</span>'
+  function change(level: Level, focus: string[], random = false) {
+    changePlan(get(), level, focus, Date.now(), random)
     apply()
   }
-  choices.forEach((b, i) => b.onclick = () => change(i as Level, get().plan.focus))
+  shuffle.onclick = () => change(get().plan.level, [], !get().plan.shuffle)
+  choices.forEach((b, i) => b.onclick = () => change(i as Level, get().plan.focus, !!get().plan.shuffle))
   topics.onclick = () => {
     const { plan } = get()
     const focus = new Set(plan.focus)
@@ -69,7 +72,8 @@ export function planControls(get: () => Progress, apply: () => void) {
   }
 
   return () => {
-    const { level, focus } = get().plan
+    const { level, focus, shuffle: queue } = get().plan
+    shuffle.setAttribute('aria-pressed', String(!!queue))
     choices.forEach((b, i) => b.setAttribute('aria-pressed', String(level === i)))
     topics.innerHTML = icon('topics') + '<span>Themen<span>' + (focus.length ? ' (' + focus.length + ')' : ' wählen') + '</span></span>'
     const names = sections.flatMap(({ group, rows }) => {

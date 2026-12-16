@@ -29,6 +29,8 @@ Die beiden Symbolthemen verlangen jeweils fünf Fälle. Dazu zählen Start und E
 
 ## Wenn Lernende selbst ein Thema wählen
 
+„Zufall“ mischt alle Themen des Kurses. Jedes Thema kommt pro Durchgang einmal vor. Die gespeicherte Reihenfolge der verbleibenden Themen gilt auch nach dem Laden. An der Grenze zwischen zwei Durchgängen wechselt das Thema ebenfalls. Auch nach einem Fehler folgt das nächste Thema. Die gewählte Stufe bleibt fest. Die üblichen Nachweise für sichere Kompetenzen gelten weiterhin, einschließlich eines Treffers auf mindestens mittlerer Stufe. Wer ausschließlich auf „Anfänger“ übt, kann deshalb allein mit diesen Aufgaben keine neue Kompetenz sichern.
+
 „Themen wählen“ begrenzt den Kurs auf ganze Bereiche oder einzelne Kompetenzen. Zunächst werden offene Themen geübt. Nach ihrer Sicherung folgen Wiederholungen, bevorzugt fällige und länger zurückliegende Themen. Die Auswahl bleibt aktiv, bis die Lernenden „Ganzer Kurs“ wählen oder über den Fortschritt aus der Auswahl herausspringen. Ein übersprungenes Thema innerhalb der Auswahl lässt die übrigen Kursbereiche unverändert. Bei Fehlermustern kann auch eine kurze Grundlage außerhalb der Auswahl vorkommen.
 
 Über „Fortschritt“ können Lernende direkt zu jeder Kompetenz springen. Beim Sprung nach vorn werden alle davor liegenden, noch nicht sicheren Kompetenzen der Kursreihenfolge als übersprungen vermerkt. „Thema überspringen“ wählt das nächste offene Thema in dieser Reihenfolge. Die Zähler und Nachweise bleiben beim Wechsel unverändert. Im gewählten Thema zählen Antworten wie im regulären Kurs. Bereits sichere Kompetenzen werden als Wiederholung geöffnet.

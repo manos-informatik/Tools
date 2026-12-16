@@ -3,6 +3,7 @@ import { items, type Look, type Place } from './pet-items'
 import type { Animal } from './pet'
 import { el } from './view'
 import { ballKick } from './pet-motion'
+import { lanternProjection } from './lantern'
 
 export type Visit = {
   id: Place
@@ -61,6 +62,7 @@ export function yardPlay() {
   const label = roast.querySelector('span')!
   const status = el('petStatus')
   const light = el('skyGlow')
+  const project = lanternProjection()
   const sprite = document.createElement('canvas')
   sprite.width = 32
   sprite.height = 34
@@ -114,7 +116,8 @@ export function yardPlay() {
       carFrom = node.offsetLeft
       const dir = carFrom > stage.width * .67 ? -1 : 1
       node.classList.toggle('reverse', dir < 0)
-      carTo = carFrom + dir * Math.min(stage.width * .32, 280)
+      const room = (dir > 0 ? stage.width - carFrom : carFrom) - node.offsetWidth / 2
+      carTo = carFrom + dir * Math.min(stage.width * .32, 280, room)
     }
     if (id === 'fire') node.setAttribute('aria-describedby', 'roast')
   }
@@ -237,28 +240,10 @@ export function yardPlay() {
     if (id === 'lantern') {
       if (elapsed > 3350) return
       phase('shadow')
-      // Project a silhouette of this animal and its current accessories into the beam.
-      const dir = x < width/2 ? 1 : -1
-      const wall = x + dir * 65
-      spot(x, w*.7, 42, '#ffcd67e0')
-      spot(wall, 90, 72, '#ffe090d0')
-      g.fillStyle = '#ffde8d4a'
-      g.beginPath()
-      g.moveTo(x, -w*.7)
-      g.lineTo(wall - 41, -128)
-      g.lineTo(wall + 41, -128)
-      g.fill()
       const leap = Math.max(0, Math.sin(t/195))
       const paw = tick%5 < 3 ? 1 : 2
-      drawPet(sprite, kind, { paw, rise: Math.round(5*leap), sway: tick%2 ? 1 : -1 }, tick, look)
-      const shadow = sprite.getContext('2d')!
-      shadow.save()
-      shadow.globalCompositeOperation = 'source-in'
-      shadow.fillStyle = '#170f29'
-      shadow.fillRect(0,0,32,34)
-      shadow.restore()
-      g.drawImage(sprite, Math.round(wall-32), -127, 64, 68)
-      return { pose: { paw, rise: Math.round(4*leap), face: 'open' } }
+      return { pose: { paw, clap: paw === 1, rise: Math.round(4*leap), head: 10 - Math.round(3*leap),
+        sway: Math.sin(t/210) > 0 ? 2 : -2, face: 'open' } }
     }
     if (id === 'lights') {
       if (elapsed > 3200) return
@@ -343,5 +328,13 @@ export function yardPlay() {
     phase('nest')
     return { pose: { head: 13, back: 16, face: 'closed', sway: tick%2 ? 1 : -1 } }
   }
-  return { start, frame, take, stop }
+  function shadow(canvas: HTMLCanvasElement, direction: number) {
+    if (visit?.id !== 'lantern') return
+    const lamp = visit.node
+    const plane = stage.getBoundingClientRect()
+    const pet = canvas.getBoundingClientRect()
+    project(g, canvas, direction, lamp.offsetLeft, lamp.offsetHeight * .42,
+      pet.left - plane.left + pet.width/2, pet.width, plane.bottom - pet.bottom, 139)
+  }
+  return { start, frame, take, stop, shadow }
 }

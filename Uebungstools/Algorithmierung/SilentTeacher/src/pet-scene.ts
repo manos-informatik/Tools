@@ -1,4 +1,6 @@
+import { vista } from './vista'
 import type { Food, Pet } from './pet'
+import { lanternProjection } from './lantern'
 import { drawPet, paint, type Pose, type Sprite } from './pet-art'
 import { activities, ballKick, frameMs, pastimes, performances, recline, sequence, settleFrames, type Pastime } from './pet-motion'
 import { items, tricks, type Item, type Trick } from './pet-items'
@@ -23,7 +25,9 @@ function clearing(g: CanvasRenderingContext2D, active: Item[], effect?: Food) {
     g.fillRect(x, y, w, h)
   }
   const sky = g.createLinearGradient(0, 0, 0, 38)
-  const colors = city ? ['#120f36', '#62249a', '#ff69ab'] : dusk ? ['#543969', '#d66972', '#ffbc6e']
+  const coast = active.includes('coast'), orbit = active.includes('orbit')
+  const colors = orbit ? ['#100d32','#483178','#ffb3cf'] : coast ? ['#1e2b50','#ba5e82','#ffca7c']
+    : city ? ['#120f36', '#62249a', '#ff69ab'] : dusk ? ['#543969', '#d66972', '#ffbc6e']
     : snow ? ['#18244d', '#2c6888', '#95e5f7'] : ['#111e48', '#344986', '#f69492']
   colors.forEach((c, i) => sky.addColorStop(i / 2, c))
   rect(0, 0, width, height, sky)
@@ -32,46 +36,49 @@ function clearing(g: CanvasRenderingContext2D, active: Item[], effect?: Food) {
     for (let j = 0; j < 11; j++) rect(x, y - j, 1, 1, `rgba(79,255,190,${(11 - j) / 22})`)
   }
   for (let i = 0; i < 56; i++) rect(rand(width), rand(22), 1, 1, i % 4 ? '#dbf0ff65' : '#fdfbf4')
-  const mx = 139
-  const halo = g.createRadialGradient(mx, 11, 1, mx, 11, 17)
-  halo.addColorStop(0, dusk ? '#ffda80b0' : '#84d8ff80')
-  halo.addColorStop(1, '#ffffff00')
-  rect(mx - 17, -6, 34, 34, halo)
-  for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) {
-    if (x*x + y*y < 38 && (dusk || (x-3)**2 + (y+2)**2 >= 32)) rect(mx+x, 11+y, 1, 1, dusk ? '#ffed91' : '#fffad6')
-  }
-  function pine(x: number, y: number, h: number, color: string) {
-    rect(x, y - h, 1, h, color)
-    for (let i = 1; i < h - 2; i++) {
-      const w = Math.floor(i * .21 + i % 5 * .35)
-      rect(x - w, y - h + i, 2*w + 1, 1, color)
+  if (coast || orbit) vista(g, orbit, width, 34, 42)
+  else {
+    const mx = 139
+    const halo = g.createRadialGradient(mx, 11, 1, mx, 11, 17)
+    halo.addColorStop(0, dusk ? '#ffda80b0' : '#84d8ff80')
+    halo.addColorStop(1, '#ffffff00')
+    rect(mx - 17, -6, 34, 34, halo)
+    for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) {
+      if (x*x + y*y < 38 && (dusk || (x-3)**2 + (y+2)**2 >= 32)) rect(mx+x, 11+y, 1, 1, dusk ? '#ffed91' : '#fffad6')
     }
-  }
-  for (let x = 0; x < width; x++) {
-    const y = Math.floor(21 + 5 * Math.sin(x/12) + 2 * Math.cos(x/4)) + rand(2)
-    rect(x, y, 1, 38-y, dusk ? '#944567' : snow ? '#5786ac' : '#33406e')
-    if (snow) rect(x, y, 1, 1 + rand(3), '#c3ebff')
-    const edge = Math.floor(29 + 3 * Math.cos(x / 18))
-    rect(x, edge, 1, 38-edge, dusk ? '#613258' : '#193359')
-    if (rand(3) === 0) pine(x, edge + 1, 3 + rand(7), dusk ? '#613258' : '#193359')
-  }
-  if (city) {
-    for (let x = 0; x < width; x += 10) {
-      const top = 10 + rand(16)
-      const light = ['#62e3ff', '#ff809b', '#a88eff'][rand(3)]
-      rect(x, top, 9, 34 - top, '#211747')
-      rect(x, top, 9, 1, light)
-      rect(x+7, top, 1, 34-top, '#413574')
-      for (let y = top+3; y < 33; y += 3)
-        for (let i = 1; i < 7; i += 3) if (rand(3)) rect(x+i, y, 2, 1, light)
+    function pine(x: number, y: number, h: number, color: string) {
+      rect(x, y - h, 1, h, color)
+      for (let i = 1; i < h - 2; i++) {
+        const w = Math.floor(i * .21 + i % 5 * .35)
+        rect(x - w, y - h + i, 2*w + 1, 1, color)
+      }
     }
-  }
-  rect(0, 34, width, 8, city ? '#51277a' : dusk ? '#a85678' : '#346a97')
-  for (let i = 0; i < 74; i++) rect(rand(width), 34+rand(8), rand(8)+1, 1, '#ffffff28')
-  for (let i = 0; i < 10; i++) rect(mx-6+rand(10), 34+rand(8), rand(6)+1, 1, '#fff3ba78')
-  for (let i = 0; i < 28; i++) {
-    const x = rand(52)
-    pine(i % 2 ? x : width-x, 42, rand(12) + Math.floor((52-x)/2), dusk ? '#3d2547' : '#0e2842')
+    for (let x = 0; x < width; x++) {
+      const y = Math.floor(21 + 5 * Math.sin(x/12) + 2 * Math.cos(x/4)) + rand(2)
+      rect(x, y, 1, 38-y, dusk ? '#944567' : snow ? '#5786ac' : '#33406e')
+      if (snow) rect(x, y, 1, 1 + rand(3), '#c3ebff')
+      const edge = Math.floor(29 + 3 * Math.cos(x / 18))
+      rect(x, edge, 1, 38-edge, dusk ? '#613258' : '#193359')
+      if (rand(3) === 0) pine(x, edge + 1, 3 + rand(7), dusk ? '#613258' : '#193359')
+    }
+    if (city) {
+      for (let x = 0; x < width; x += 10) {
+        const top = 10 + rand(16)
+        const light = ['#62e3ff', '#ff809b', '#a88eff'][rand(3)]
+        rect(x, top, 9, 34 - top, '#211747')
+        rect(x, top, 9, 1, light)
+        rect(x+7, top, 1, 34-top, '#413574')
+        for (let y = top+3; y < 33; y += 3)
+          for (let i = 1; i < 7; i += 3) if (rand(3)) rect(x+i, y, 2, 1, light)
+      }
+    }
+    rect(0, 34, width, 8, city ? '#51277a' : dusk ? '#a85678' : '#346a97')
+    for (let i = 0; i < 74; i++) rect(rand(width), 34+rand(8), rand(8)+1, 1, '#ffffff28')
+    for (let i = 0; i < 10; i++) rect(mx-6+rand(10), 34+rand(8), rand(6)+1, 1, '#fff3ba78')
+    for (let i = 0; i < 28; i++) {
+      const x = rand(52)
+      pine(i % 2 ? x : width-x, 42, rand(12) + Math.floor((52-x)/2), dusk ? '#3d2547' : '#0e2842')
+    }
   }
   rect(0, 41, width, 13, snow ? '#92bfda' : dusk ? '#80415a' : '#155560')
   rect(0, 47, width, 7, snow ? '#597fa9' : dusk ? '#572c47' : '#123447')
@@ -193,6 +200,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
   sprite.height = 34
   g.imageSmoothingEnabled = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const project = lanternProjection()
   let timer = 0
   let ballX = 130, kickStart = ballX
   let last: Pastime | undefined
@@ -234,7 +242,11 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       case 'car': x += 12*arc; flip = t > .5; break
       case 'basket': case 'quilt': case 'pillow': to(72); break
       case 'hut': to(38); break
-      case 'lantern': to(73); break
+      case 'lantern':
+        to(76)
+        if (arc > .5) pose = { paw: tick%4 < 2 ? 1 : 2, sway: tick%6 < 3 ? 2 : -2,
+          head: 9 + Math.round(2*Math.sin(tick/2)), rise: Math.max(0, Math.round(3*Math.sin(tick/2))) }
+        break
       case 'plant': to(130); break
       case 'fire': to(145); break
       case 'ball': {
@@ -292,11 +304,21 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     if (effect === 'star' && action && tick > 0) {
       for (let i = 0; i < 3; i++) show('spark', x + (flip ? 1 : -1) * (19 + i * 7), 36 - (tick + i * 4) % 9)
     }
-    if (effect === 'cloud' && !action) pose = recline()
+    if (effect === 'cloud' && (!action || action === 'lantern')) pose = recline(typeof pose === 'object' ? pose : undefined)
     drawPet(sprite, kind, pose, tick, { stage, effect, active: usingBed ? active : active.filter(k => !bedding.includes(k)) })
     const size = 30 + 2*stage
     g.save()
     const lift = effect === 'cloud' && !napAction(action) ? 2 + Math.round(3 * arc) : 0
+    if (effect === 'cloud') {
+      g.fillStyle = '#08122c88'
+      g.fillRect(Math.round(x-size*.4), 45, Math.round(size*.8), 2)
+    }
+    if (action === 'lantern' && arc > .5) {
+      g.save()
+      g.translate(0, 46)
+      project(g, sprite, flip ? -1 : 1, 56, 8, x, size, lift, 42)
+      g.restore()
+    }
     g.translate(Math.round(x), 46 - lift)
     if (flip) g.scale(-1,1)
     g.drawImage(sprite, -size/2, -size-2, size, size+2)

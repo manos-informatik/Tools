@@ -40,7 +40,7 @@ export type Progress = {
   version: 1
   policy: Policy
   pet: Pet
-  plan: { level: Level; focus: string[]; streak: number }
+  plan: { level: Level; focus: string[]; streak: number; shuffle?: string[] }
   displayed: Award[]
   legacyNumbersAward?: boolean
   stats: Record<string, Stats>
@@ -258,7 +258,7 @@ function setRound(p: Progress, id: string, now: number, mode: Round['mode'] = 'l
   if (mode !== 'foundation') p.skipped = p.skipped.filter(key => key !== id)
   // A short prerequisite exercise must not consume a student's unfinished task.
   const paused = p.paused[id]
-  if (paused && mode !== 'foundation') {
+  if (paused && !p.plan.shuffle && mode !== 'foundation') {
     const { draft, ...saved } = paused
     p.current = { id, ...saved, mode, resume }
     p.draft = draft
@@ -284,21 +284,24 @@ function setRound(p: Progress, id: string, now: number, mode: Round['mode'] = 'l
     if (singleResult && !target.mastered) return String(t.answer) !== target.evidence[0].result
     return !p.pet.wallet.pending || different(p.pet, t)
   }
-  p.current = freshRound(id, difficulty, avoid, mode, resume, prefer, mix)
+  p.current = freshRound(id, p.plan.shuffle ? p.plan.level : difficulty, avoid, mode, resume, prefer, mix)
   p.checked = false
   p.draft = ''
 }
 
 function pause(p: Progress) {
   const r = p.current
-  if (!p.checked && r.mode !== 'foundation') {
+  if (!p.plan.shuffle && !p.checked && r.mode !== 'foundation') {
     const { level, seed } = r
     p.paused[r.id] = { level, seed, draft: p.draft, ...(r.mix && { mix: true }), ...(r.revealed && { revealed: true }) }
   }
 }
 function moveTo(p: Progress, id: string) {
-  if (p.current.id === id) return
-  pause(p)
+  if (p.plan.shuffle) delete p.plan.shuffle
+  else {
+    if (p.current.id === id) return
+    pause(p)
+  }
   setRound(p, id, Date.now(), p.stats[id].mastered ? 'review' : 'learn')
 }
 
@@ -307,7 +310,22 @@ const fastPath = ['pair', 'inc', 'bool', 'eq', 'lt', 'if', 'while', 'count', 'fo
 const proPath = ['if', 'while', 'for', 'sum', 'filter', 'nestedIf', 'nested', 'flowLoop', 'params', 'walk', 'select', ...fastPath]
 
 function chooseTopic(p: Progress, now: number) {
-  const { focus, level, streak } = p.plan
+  const { focus, level, streak, shuffle } = p.plan
+  if (shuffle) {
+    // Deal every topic once, including topics outside the current learning path.
+    if (!shuffle.length) {
+      shuffle.push(...catalog.map(c => c.id))
+      for (let i = shuffle.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        const swap = shuffle[i]
+        shuffle[i] = shuffle[j]
+        shuffle[j] = swap
+      }
+      if (shuffle.at(-1) === p.current.id) shuffle.unshift(shuffle.pop()!)
+    }
+    const id = shuffle.pop()!
+    return setRound(p, id, now, p.stats[id].mastered ? 'review' : 'learn')
+  }
   const open = eligible(p)
   const candidates = focus.filter(id => !p.skipped.includes(id)).map(concept)
   const review = due(p, now).find(c => !focus.length || focus.includes(c.id))
@@ -331,10 +349,10 @@ function chooseTopic(p: Progress, now: number) {
   resumeSkipped(p)
 }
 
-export function changePlan(p: Progress, level: Level, focus: string[], now = Date.now()) {
-  if (p.plan.level === level && p.plan.focus.join() === focus.join()) return
+export function changePlan(p: Progress, level: Level, focus: string[], now = Date.now(), random = false) {
+  if (p.plan.level === level && p.plan.focus.join() === focus.join() && !!p.plan.shuffle === random) return
   if (p.draft || p.current.revealed) pause(p)
-  p.plan = { level, focus, streak: 0 }
+  p.plan = { level, focus: random ? [] : focus, streak: 0, ...(random && { shuffle: p.plan.shuffle ?? [] }) }
   p.skipped = p.skipped.filter(id => !focus.includes(id))
   p.sinceReview = 0
   chooseTopic(p, now)
@@ -347,7 +365,7 @@ function route(p: Progress) {
 
 export function jumpTo(p: Progress, id: string) {
   const target = concept(id)
-  if (p.current.id === id) return
+  if (p.current.id === id && !p.plan.shuffle) return
   p.plan.streak = 0
   if (!p.plan.focus.includes(id)) p.plan.focus = []
   const skipped = new Set(p.skipped)
@@ -361,6 +379,7 @@ export function jumpTo(p: Progress, id: string) {
 }
 
 export function nextTopic(p: Progress) {
+  if (p.plan.shuffle) return
   if (p.current.mode !== 'learn' || p.stats[p.current.id].mastered) return
   const path = route(p)
   const index = path.indexOf(concept(p.current.id))
@@ -385,6 +404,7 @@ export function resumeCourse(p: Progress, now: number) {
 
 export function advance(p: Progress, now = Date.now()) {
   if (!p.checked) return
+  if (p.plan.shuffle) return chooseTopic(p, now)
   const r = p.current,
     s = p.stats[r.id]
   const next = (id: string, mode: Round['mode'] = 'learn', resume = '') =>

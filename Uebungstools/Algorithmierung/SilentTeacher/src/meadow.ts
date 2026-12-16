@@ -41,6 +41,7 @@ export function meadow(save: () => void, friend: Friend) {
   const field = el('meadow')
   const landing = el('landing')
   const controls = el('arrange')
+  const menu = el('petMenu')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let pet: Pet
   let signature = ''
@@ -52,6 +53,12 @@ export function meadow(save: () => void, friend: Friend) {
   let finishFlight: (() => void) | undefined
   const position = (id: Place) => pet.life.spots[id] ?? places[id]
   const element = (id: Place) => el('place-' + id)
+  // On narrow screens the menu is above the meadow. Keep airborne objects
+  // below it too, including the small enlargement while dragging.
+  function ceiling() {
+    const bar = menu.getBoundingClientRect()
+    return bar.bottom <= field.getBoundingClientRect().top ? bar.bottom + 5 : 4
+  }
 
   function layout() {
     const width = field.clientWidth
@@ -98,7 +105,7 @@ export function meadow(save: () => void, friend: Friend) {
   // gravity, friction and rebounds stable across different display refresh rates.
   function toss(node: HTMLElement, x: number, height: number, vx: number, vy: number) {
     const radius = node.offsetWidth / 2
-    const maxY = Math.max(50, node.getBoundingClientRect().bottom + height - radius*2 - 8)
+    const maxY = Math.max(0, node.getBoundingClientRect().top - ceiling() - radius * .42)
     let rotation = 0, animation = 0
     const start = performance.now()
     let last = start
@@ -182,9 +189,9 @@ export function meadow(save: () => void, friend: Friend) {
         node.classList.add('lifted')
         landing.hidden = lights
       }
-      const radius = node.offsetWidth/2
+      const radius = node.offsetWidth * .535
       x = limit(origin.center + dx, radius, field.clientWidth - radius)
-      lift = limit(dy, 0, Math.max(0, origin.top - 4))
+      lift = limit(dy, 0, Math.max(0, origin.top - ceiling() - node.offsetHeight * .04))
       node.style.left = x + 'px'
       node.style.translate = '0 ' + -lift + 'px'
       pet.life.spots[id] = limit(Math.round(x * 100 / field.clientWidth), 0, 100)
@@ -248,6 +255,7 @@ export function meadow(save: () => void, friend: Friend) {
     finishFlight?.()
     friend.interruptVisit()
     editing = on
+    menu.inert = on
     trail.classList.toggle('editing', on)
     controls.hidden = !on
     if (on) {

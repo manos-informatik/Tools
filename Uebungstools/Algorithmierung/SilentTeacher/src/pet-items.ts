@@ -12,6 +12,7 @@ export const stages = [
   { at: 700, name: 'Legendär' },
 ]
 
+export const landscapePrice = 90
 export const items = {
   bow: { name: 'Rote Schleife', price: 30, slot: 'head' },
   shades: { name: 'Sonnenbrille', price: 60, slot: 'eyes' },
@@ -27,7 +28,6 @@ export const items = {
   ball: { name: 'Spielball', price: 15 },
   car: { name: 'Rennwagen', price: 75, slot: 'ball' },
   arcade: { name: 'Spielautomat', price: 135, slot: 'hut' },
-  city: { name: 'Neonstadt', price: 150, slot: 'sky' },
   plant: { name: 'Sonnenblume', price: 20 },
   pillow: { name: 'Kuschelkissen', price: 25, slot: 'bed' },
   basket: { name: 'Schlafkörbchen', price: 45, slot: 'bed' },
@@ -36,8 +36,11 @@ export const items = {
   fire: { name: 'Lagerfeuer', price: 55 },
   lights: { name: 'Lichterkette', price: 70 },
   hut: { name: 'Waldhütte', price: 100 },
-  dusk: { name: 'Herbsttal', price: 90, slot: 'sky' },
-  snow: { name: 'Polarlicht', price: 120, slot: 'sky' },
+  dusk: { name: 'Herbsttal', price: landscapePrice, slot: 'sky' },
+  snow: { name: 'Polarlicht', price: landscapePrice, slot: 'sky' },
+  city: { name: 'Neonstadt', price: landscapePrice, slot: 'sky' },
+  coast: { name: 'Palmenbucht', price: landscapePrice, slot: 'sky' },
+  orbit: { name: 'Kristallmond', price: landscapePrice, slot: 'sky' },
 }
 export type Item = keyof typeof items
 export const places = { hut: 5, arcade: 5, lantern: 17, basket: 30, pillow: 30, quilt: 30,

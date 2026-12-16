@@ -209,6 +209,13 @@ export function deserialize(raw: string, now = Date.now()): Progress {
     insist(Array.isArray(focus) && focus.length <= Object.keys(p.stats).length &&
       focus.every(key => byId.has(key) || (retired.includes(key) && Object.hasOwn(p.stats, key))))
     p.plan = { level, focus: [...new Set(focus.filter(key => byId.has(key)))], streak: number(streak, p.turns) }
+    const { shuffle } = data.plan
+    if (shuffle !== undefined) {
+      insist(!focus.length && Array.isArray(shuffle) && shuffle.length < catalog.length &&
+        new Set(shuffle).size === shuffle.length && shuffle.every(id => byId.has(id) && id !== data.current.id))
+      insist(data.current.level === level && data.current.mode !== 'foundation')
+      p.plan.shuffle = [...shuffle]
+    }
   }
   p.checked = flag(data.checked)
   p.draft = str(data.draft, 80)
@@ -235,7 +242,7 @@ export function deserialize(raw: string, now = Date.now()): Progress {
     insist(data.paused && typeof data.paused === 'object' && !Array.isArray(data.paused))
     for (const [key, task] of Object.entries(data.paused)) {
       if (retired.includes(key)) continue
-      insist(byId.has(key) && (key !== id || mode === 'foundation'))
+      insist(byId.has(key) && (key !== id || mode === 'foundation' || !!p.plan.shuffle))
       number(task.level, 2)
       p.paused[key] = { level: task.level, seed: number(task.seed, 4294967295), draft: str(task.draft, 80), ...flags(key, task) }
     }
