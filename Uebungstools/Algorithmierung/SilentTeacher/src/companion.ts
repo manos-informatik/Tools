@@ -258,6 +258,15 @@ export function companion(knownTricks: () => Trick[]) {
     el('petStatus').textContent = ''
   }
 
+  function stroll(dt: number, elapsed: number, distance: number) {
+    if (distance <= 0) return
+    const speed = Math.max(24, Math.min(90, distance / 11))
+    const pace = Math.min(1, (settleAt - elapsed) / 650)
+    x += direction * speed * pace * Math.min(dt, 80) / 1000
+    if (x >= distance) direction = -1
+    else if (x <= 0) direction = 1
+  }
+
   function interact(food?: Food, levelUp?: string) {
     if (!animal) return
     endVisit()
@@ -333,10 +342,7 @@ export function companion(knownTricks: () => Trick[]) {
         if (reaction.firstChild) reaction.replaceChildren()
         const distance = trail.clientWidth - button.offsetWidth
         if (distance > 0) {
-          const speed = Math.max(24, Math.min(90, distance / 11))
-          const pace = Math.min(1, (settleAt - elapsed) / 650)
-          x += direction * speed * pace * Math.min(now - previous, 80) / 1000
-          if (x >= distance || x <= 0) direction *= -1
+          stroll(now - previous, elapsed, distance)
           place()
           if (look.effect === 'star' && frame !== lastFrame && frame % 3 === 0) leaveStar()
         }
@@ -400,17 +406,13 @@ export function companion(knownTricks: () => Trick[]) {
       if (!target.node.isConnected || document.hidden) return sleep()
       const elapsed = Math.max(0, now - start)
       if (elapsed >= awakeFor) return sleep()
-      if (finished && elapsed < settleAt - 2300) {
-        animation = requestAnimationFrame(tick)
-        return
-      }
       const dt = Math.max(0, now - previous)
       if (dt < (still ? 100 : 16) && lastFrame >= 0) {
         animation = requestAnimationFrame(tick)
         return
       }
       previous = now
-      const frame = still ? 0 : Math.floor(elapsed / 80)
+      const frame = still ? 0 : Math.floor(elapsed / (finished ? frameMs : 80))
       const size = button.offsetWidth
       const width = trail.clientWidth
       const center = target.node.offsetLeft
@@ -450,13 +452,19 @@ export function companion(knownTricks: () => Trick[]) {
           finished = true
           lastFrame = -1
           if (nest) return sleep()
+          // Leave the toy accessible for another click as the pet walks away.
+          if (!still) direction = x + size/2 < center ? -1 : 1
         }
       }
-      if (finished && home !== null && !still && elapsed > settleAt - 2300) {
-        returning ??= x
-        const destination = home - size/2
-        direction = destination < returning ? -1 : 1
-        x = returning + (destination - returning) * ease((elapsed - settleAt + 2300)/2300)
+      if (finished && !still) {
+        if (home !== null && elapsed > settleAt - 2300) {
+          returning ??= x
+          const destination = home - size/2
+          direction = destination < returning ? -1 : 1
+          x = returning + (destination - returning) * ease((elapsed - settleAt + 2300)/2300)
+        } else if (elapsed < settleAt) {
+          stroll(dt, elapsed, width - size)
+        }
         next = 'walk'
       }
       if (!still && elapsed >= settleAt) {
@@ -475,7 +483,7 @@ export function companion(knownTricks: () => Trick[]) {
         draw(next, frame)
         lastFrame = frame
       }
-      if (!finished || !still && home !== null) animation = requestAnimationFrame(tick)
+      if (!finished || !still) animation = requestAnimationFrame(tick)
     }
     tick(start)
   }
