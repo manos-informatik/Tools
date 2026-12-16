@@ -1527,6 +1527,8 @@ test('Schul-PC Â· Wiese einrichten, Schlafplatz verschieben und auf zweitem GerÃ
   await page.mouse.up()
   await expect(page.locator('#landing')).toBeHidden()
   expect((await plant.boundingBox())!.y).toBeCloseTo(bounds.y, 0)
+  await expect(page.locator('#meadow [title]')).toHaveCount(0)
+  await expect(page.locator('#place-lights')).toHaveAccessibleName(/^Lichterkette/)
   await page.locator('#place-lights').press('ArrowLeft')
   await page.locator('#arrangeDone').click()
   await expect(plant).toBeInViewport({ ratio: 1 })

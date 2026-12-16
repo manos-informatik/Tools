@@ -154,9 +154,8 @@ export function meadow(save: () => void, friend: Friend) {
     node.id = 'place-' + id
     node.className = lights ? 'garland' : 'prop' + (id === bed ? ' bedding' : '')
     node.innerHTML = pixels(id).repeat(lights ? 4 : 1)
-    node.title = items[id].name + ' · Zum Spielen antippen · ' +
-      (id === 'ball' ? 'Mit Schwung werfen' : 'Zum Verschieben anheben') + ' oder mit ← und → verschieben'
-    node.setAttribute('aria-label', node.title)
+    node.setAttribute('aria-label', items[id].name + ' · Zum Spielen antippen · ' +
+      (id === 'ball' ? 'Mit Schwung werfen' : 'Zum Verschieben anheben') + ' oder mit ← und → verschieben')
     let origin: { x: number; y: number; center: number; top: number; saved?: number } | undefined
     let history: { x: number; y: number; time: number }[] = []
     let x = 0, lift = 0, dragged = false
