@@ -586,7 +586,7 @@ test('Zuhause und Zubehör bleiben auch auf kleinen Bildschirmen benutzbar', asy
   for (const key of ['basket', 'ball']) await page.locator('#item-' + key).click()
   await page.locator('#landscapes').click()
   await page.locator('#item-snow').click()
-  expect((await saved(page)).pet.coins).toBe(1_000_000 - 30 - 80 - 45 - 15 - 90)
+  expect((await saved(page)).pet.coins).toBe(1_000_000 - 30 - 80 - 90 - 30 - 90)
   await page.reload()
   await page.locator('#petMenu').click()
   await expect(page.locator('.portrait')).toContainText('Baby')
@@ -1505,6 +1505,23 @@ test('Zuhause trennt Gegenstände und fünf gleich teure Landschaften', async ({
   await page.locator('#item-coast').click()
   expect(await scenery(page)).toBe(lake)
   expect((await saved(page)).pet.coins).toBe(balance - 450)
+})
+
+test('Kurswahl steht direkt über der Aufgabenkarte', async ({ page }) => {
+  await page.goto('./')
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+  for (const width of [320, 390, 451, 768, 1120, 1240, 1280, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 980 })
+    const controls = await box('.workspace #planControls')
+    const card = await box('.card')
+    const gap = card.y - controls.y - controls.height
+    expect(gap).toBeGreaterThan(0)
+    expect(gap).toBeLessThanOrEqual(12)
+    expect(controls.x).toBeCloseTo(card.x)
+    expect(controls.width).toBeCloseTo(card.width)
+    if (width >= 390) expect(controls.height).toBeLessThan(60)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
 })
 
 test('Schul-PC · Einstiegsniveau, einzelne Schwerpunkte und ganzer Kurs', async ({ page }) => {

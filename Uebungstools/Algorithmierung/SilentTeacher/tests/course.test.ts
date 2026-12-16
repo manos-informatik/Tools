@@ -699,9 +699,9 @@ test('Pro abgeschlossenem Abschnitt gibt es genau ein dauerhaftes Abzeichen', ()
 test('Frühere Lernstände behalten Kurserfolge, Vorräte und Ausstattung', () => {
   const p = start()
   for (const c of catalog.filter(c => c.group === 'Arrays')) p.stats[c.id].interval = 1
-  for (let i = 0; i < 12; i++) practiceHit(p.pet)
+  for (let i = 0; i < 16; i++) practiceHit(p.pet)
   p.pet.inventory.rainbow = 1
-  useItem(p.pet, 'ball', 0)
+  assert.ok(useItem(p.pet, 'ball', 0))
   const { displayed, ...old } = structuredClone(p)
   Object.assign(old.pet.life, { opened: 2, finds: { ruby: 1 } })
   const migrated = deserialize(JSON.stringify(old))
@@ -711,6 +711,21 @@ test('Frühere Lernstände behalten Kurserfolge, Vorräte und Ausstattung', () =
   const older = deserialize(JSON.stringify({ ...old, pet: olderPet }))
   assert.equal(petProgress(older).hits, 0)
   assert.equal(older.pet.coins, p.pet.coins)
+})
+
+test('Der Spielball kostet 30 Münzen und bleibt nach dem Laden kostenlos aufstellbar', () => {
+  const p = start()
+  p.pet.coins = 29
+  assert.equal(useItem(p.pet, 'ball', 0), false)
+  assert.equal(p.pet.coins, 29)
+  p.pet.coins++
+  assert.ok(useItem(p.pet, 'ball', 0))
+  assert.equal(p.pet.coins, 0)
+  assert.ok(useItem(p.pet, 'ball', 0))
+  const saved = deserialize(JSON.stringify(p))
+  assert.ok(useItem(saved.pet, 'ball', 0))
+  assert.deepEqual(saved.pet.life.active, ['ball'])
+  assert.equal(saved.pet.coins, 0)
 })
 
 test('Zubehör und Einrichtung kosten nur beim ersten Kauf und belegen je einen Platz', () => {
@@ -723,7 +738,7 @@ test('Zubehör und Einrichtung kosten nur beim ersten Kauf und belegen je einen 
   assert.ok(equip('bow'))
   assert.ok(equip('pillow'))
   assert.deepEqual(p.pet.life.active, ['shades', 'bow'])
-  assert.equal(p.pet.coins, 260)
+  assert.equal(p.pet.coins, 190)
   assert.deepEqual(deserialize(JSON.stringify(p)).pet, p.pet)
 })
 

@@ -1049,6 +1049,13 @@
   inset-inline: 25%;
   border-bottom: 2px solid #53e3ea;
 }
+/* Leave room for the 810px comparison of a flowchart and its code. */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  #mainAwards {
+    left: 2vw;
+    max-width: calc(48vw - 420px);
+  }
+}
 @media (max-width: 1199px) {
   .hero:has(#mainAwards:not([hidden])) { flex-wrap: wrap; }
   #mainAwards {
