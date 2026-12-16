@@ -162,7 +162,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
 
   function outfit(gear: boolean) {
     receipt.textContent = gear ? 'Gekauftes Zubehör kannst du jederzeit an- und ablegen.'
-      : 'Tippe zum Spielen auf dein Tier oder auf einen Gegenstand in der Landschaft.'
+      : 'Tippe unten auf der Wiese einen Gegenstand an. Ziehe ihn zum Umstellen oder wirf den Ball mit Schwung.'
     const keys = itemKeys.filter(key => wearable(key) === gear)
     function list() {
       const movableItems = !gear && life.active.some(movable)

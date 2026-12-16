@@ -24,6 +24,24 @@ import { buy, feed, menu, foods, minutesLeft, type Pet } from '../src/pet'
 import { useItem, petProgress, stages, trickKeys, tricks } from '../src/pet-items'
 import { recordAnswer } from '../src/rewards'
 import { random } from './random'
+import { fitRow } from '../src/meadow'
+
+test('Alle Gegenstände und der Schlafplatz passen auch nach dem Ablegen auf derselben Stelle', () => {
+  for (const width of [296, 336, 475, 1050]) {
+    for (const x of [0, width/2, width]) {
+      const row = fitRow([{ x, w: 72, id: 'hut' }, { x, w: 96, id: 'basket' },
+        { x, w: 29, id: 'lantern' }, { x, w: 64, id: 'car' },
+        { x, w: 42, id: 'plant' }, { x, w: 48, id: 'fire' }], width)
+      let end = 0
+      for (const piece of row) {
+        assert.ok(piece.x - piece.w/2 >= end)
+        assert.ok(piece.w >= (piece.id === 'basket' ? 96 : 18))
+        end = piece.x + piece.w/2
+      }
+      assert.ok(end <= width)
+    }
+  }
+})
 
 function practiceHit(pet: Pet, level: Level = 0) {
   recordAnswer(pet, level, task('x', 1 + pet.life.practice % 2), true, true)

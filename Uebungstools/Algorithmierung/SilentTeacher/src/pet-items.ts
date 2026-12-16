@@ -41,7 +41,7 @@ export const items = {
 }
 export type Item = keyof typeof items
 export const places = { hut: 5, arcade: 5, lantern: 17, basket: 30, pillow: 30, quilt: 30,
-  ball: 58, car: 58, plant: 75, fire: 92 }
+  ball: 58, car: 58, plant: 75, fire: 92, lights: 90 }
 export type Place = keyof typeof places
 export function movable(key: Item): key is Place { return Object.hasOwn(places, key) }
 export const itemKeys = Object.keys(items) as Item[]

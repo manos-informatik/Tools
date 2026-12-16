@@ -53,3 +53,11 @@
 - [x] Bei Wahrheitswerten und Negation die Aufgabenform wechseln und beide Ergebnisse abfragen.
 - [x] Eingabe für das Testguthaben im Kurs und beim freien Üben wiederhergestellt.
 - [x] 37 Logiktests, 2.520 Java-Vergleiche, 88 Browsertests und den lokalen Test des Veröffentlichungspfads bestanden.
+
+## Erfolge und Spielwiese
+
+- [x] Alle verdienten Medaillen mit direktem Zugang zu „Erfolge“ auf der Hauptseite zeigen.
+- [x] Gegenstände anheben, freie Ablage markieren und beim Ablegen sowie nach Größenwechseln Platz für den Schlafplatz lassen.
+- [x] Das Tier bei Bedarf wecken und zum Gegenstand laufen lassen. Ballwurf, Rennwagen, Automat, Blume, Laterne, Lagerfeuer, Lichterkette und Waldhütte haben eigene Aktionen.
+- [x] Fünf Zaubersorten mit allen sechs Tieren in vier Landschaften beim Spielen, Schlafen und im Zuhause geprüft.
+- [x] 38 Logiktests, 2.520 Java-Vergleiche, 98 Browsertests in Chromium und Firefox und den lokalen Test des Veröffentlichungspfads bestanden. Web- und Offline-Fassung sind identisch.

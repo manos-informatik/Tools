@@ -24,6 +24,7 @@ import type { Level } from './model'
 import { petPanel } from './pet-panel'
 import { petProgress, stages, tricks } from './pet-items'
 import { achievements } from './achievements'
+import { mainAwards } from './award-view'
 import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practice } from './panels'
 import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
@@ -102,6 +103,7 @@ binary.onkeydown = (e) => {
 }
 input.oninput = () => write(input.value)
 function render(focus = true, earned = 0) {
+  mainAwards(p, el('mainAwards'))
   el('courseSettings').hidden = !!practice
   if (!practice) syncPlan()
   friend.sync(state().current.level === 2)
@@ -301,6 +303,12 @@ el('progress').onclick = () =>
     replaceProgress(p)
   }, persist)
 el('saveFile').onclick = () => saveFile(p, el('transferStatus'))
+el('mainAwards').onclick = () => {
+  el('progress').click()
+  el<HTMLDetailsElement>('achievements').open = true
+  el('achievements').querySelector('summary')!.focus()
+}
+el('modal').addEventListener('close', () => mainAwards(p, el('mainAwards')))
 const picker = el<HTMLInputElement>('file')
 el('loadFile').onclick = () => picker.click()
 picker.onchange = () => {

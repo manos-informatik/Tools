@@ -1,4 +1,5 @@
 import type { Item } from './pet-items'
+import { paint } from './pet-art'
 import { durationMinutes, minute, type Pet } from './pet'
 
 // Keep the scenery and the decorative details on independent random sequences.
@@ -163,9 +164,9 @@ export function landscape(canvas: HTMLCanvasElement) {
         light.addColorStop(0, '#9584ff00')
         light.addColorStop(.4, '#9584ff20')
         light.addColorStop(.58, '#60cfff57')
-        light.addColorStop(.72, '#5dffcb89')
-        light.addColorStop(.79, '#cafcae56')
-        light.addColorStop(.86, '#ff97bc37')
+        light.addColorStop(.72, snow ? '#aa87ffd9' : '#5dffcb89')
+        light.addColorStop(.79, snow ? '#ff97cbd9' : '#cafcae56')
+        light.addColorStop(.86, snow ? '#ffdc9c99' : '#ff97bc37')
         light.addColorStop(1, '#ff97bc00')
         g.globalAlpha = .68 + .16 * Math.cos(t * 24) + .12 * detail()
         box(x, y - length, 1, length * 1.36, light)
@@ -186,6 +187,10 @@ export function landscape(canvas: HTMLCanvasElement) {
       frost.addColorStop(.7, '#95ddf945')
       frost.addColorStop(1, '#c2ebff28')
       box(0, 0, w, lake, frost)
+      for (const [u, v] of [[.06,.33],[.14,.42],[.22,.19],[.77,.35],[.91,.28],[.96,.46]]) {
+        glow(w*u, h*v, 11, '#9debff77')
+        paint(g, 'flake', w*u-3, h*v-3)
+      }
     }
     for (let i = 0; i < (w * h) / 650; i++) {
       const x = int(w),

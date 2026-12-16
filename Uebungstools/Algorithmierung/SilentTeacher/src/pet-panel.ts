@@ -13,7 +13,7 @@ const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
 
 export function petPanel(progress: () => Progress, persist: () => void, setScenery: (effect: Pet['transformation'], sky?: Item) => void) {
   const friend = companion(() => petProgress(progress()).known)
-  const yard = meadow(persist, friend.bed, () => friend.interact())
+  const yard = meadow(persist, friend)
   const open = el('petMenu')
   const purse = el('purse')
   const modal = el<HTMLDialogElement>('modal')

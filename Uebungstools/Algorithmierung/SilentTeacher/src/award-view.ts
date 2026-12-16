@@ -10,6 +10,22 @@ export function showcase(p: Progress) {
   }).join('')
 }
 
+// Show every earned medal on the main screen. Pinned medals come first.
+export function mainAwards(p: Progress, button: HTMLElement) {
+  const all = achievements(p)
+  const keys = [...new Set([...p.displayed, ...all.filter(a => a.earned).map(a => a.key)])]
+  const signature = keys.join() + '/' + p.displayed.length
+  if (button.dataset.awards === signature) return
+  button.dataset.awards = signature
+  button.hidden = !keys.length
+  button.style.setProperty('--medals', String(Math.max(1, Math.min(5, keys.length))))
+  button.setAttribute('aria-label', `Erfolge · ${keys.length} von ${all.length} Abzeichen. Erfolge öffnen`)
+  button.innerHTML = `<span class="award-heading">Erfolge <b>${keys.length} / ${all.length}</b></span>
+    <span class="medals">${keys.map(key =>
+      `<span class="${p.displayed.includes(key) ? 'pinned' : ''}" title="${escape(sections[key])}">${pixels(key)}</span>`
+    ).join('')}</span>`
+}
+
 export function awardList(p: Progress, list: HTMLElement, display: HTMLElement, save: () => void) {
   const all = achievements(p)
   list.innerHTML = `<div class="award-list">

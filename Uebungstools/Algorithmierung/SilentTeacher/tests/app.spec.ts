@@ -607,8 +607,9 @@ test('Erfolge ohne Haustier ausstellen, im Zuhause abnehmen und per Datei übert
   }
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
   await page.reload()
-  await page.locator('#progress').click()
-  await page.locator('#achievements summary').click()
+  await expect(page.locator('#mainAwards svg')).toHaveCount(2)
+  await page.locator('#mainAwards').click()
+  await expect(page.locator('#achievements')).toHaveJSProperty('open', true)
   await expect(page.locator('#achievements summary')).toContainText('2 / 10')
   await expect(page.locator('[data-award]:enabled')).toHaveCount(2)
   await page.locator('[data-award=loops]').press('Enter')
@@ -629,6 +630,8 @@ test('Erfolge ohne Haustier ausstellen, im Zuhause abnehmen und per Datei übert
   expect((await saved(page)).displayed).toEqual(['arrays'])
   expect(await page.locator('#shelf').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true)
   await page.keyboard.press('Escape')
+  await expect(page.locator('#mainAwards .pinned .pixel-arrays')).toBeVisible()
+  await expect(page.locator('#mainAwards .pixel-loops')).toBeVisible()
   const download = page.waitForEvent('download')
   await page.locator('#saveFile').click()
   const path = await (await download).path()
@@ -636,6 +639,7 @@ test('Erfolge ohne Haustier ausstellen, im Zuhause abnehmen und per Datei übert
   await page.locator('#reset').click()
   await page.locator('#apply').click()
   expect((await saved(page)).displayed).toEqual([])
+  await expect(page.locator('#mainAwards')).toBeHidden()
   await page.locator('#file').setInputFiles(path)
   await page.locator('#apply').click()
   await page.locator('#progress').click()
@@ -779,7 +783,7 @@ test('Beim Aufwecken wechselt die Auswahl bei 50 % zwischen erlernten Tricks und
   await expect(page.locator('#petStatus')).toContainText('schnurrt')
 })
 
-test('Nur Streicheln und Füttern wecken das Tier für 15 Sekunden', async ({ page }) => {
+test('Streicheln und Füttern wecken das Tier für 15 Sekunden, Aufgaben lassen es schlafen', async ({ page }) => {
   await page.clock.install()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('./')
@@ -1125,6 +1129,43 @@ test('Jedes Zauberfutter ändert die Aufgabenlandschaft und lässt die Hütte un
   expect(await scenery(page)).toBe(normal)
   await page.locator('#petMenu').click()
   expect(await scenery(page)).toBe([...frames].at(-1))
+})
+
+test('Schul-PC · alle fünf Zauberfutter mit jedem Tier in allen vier Landschaften', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.name = 'Momo'
+  for (const key of foodKeys) p.pet.inventory[key] = 1
+  for (const sky of [undefined, 'city', 'snow', 'dusk'] as const) {
+    p.pet.life.owned = p.pet.life.active = ['lantern', 'basket', 'bow']
+    if (sky) p.pet.life.active.push(sky)
+    for (const kind of Object.keys(animals) as Animal[]) {
+      p.pet.kind = kind
+      await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+      await page.reload()
+      const landscapes = new Set([await scenery(page)])
+      const resting = new Set([await scenery(page, '#companion canvas')])
+      const playing = new Set<number>(), home = new Set<number>()
+      for (const key of foodKeys) {
+        await page.locator('#petMenu').press('Enter')
+        await page.locator('#feed-' + key).press('Enter')
+        await page.locator('#place-lantern').press('Enter')
+        await expect(page.locator('#trail')).toHaveAttribute('data-play', 'lantern')
+        await expect(page.locator('#companion')).toHaveAttribute('data-effect', key)
+        playing.add(await scenery(page, '#companion canvas'))
+        landscapes.add(await scenery(page))
+        await page.clock.fastForward(15100)
+        resting.add(await scenery(page, '#companion canvas'))
+        await page.locator('#petMenu').press('Enter')
+        home.add(await scenery(page, '#clearing canvas'))
+        await page.keyboard.press('Escape')
+      }
+      expect([landscapes.size, resting.size, playing.size, home.size], kind + ' / ' + sky).toEqual([6,6,5,5])
+    }
+  }
 })
 
 test('Sternenspur, Flügel, Wolken und Wintertraum reagieren auf den Futterwechsel', async ({ page }) => {
@@ -1478,12 +1519,18 @@ test('Schul-PC · Wiese einrichten, Schlafplatz verschieben und auf zweitem Ger�
   const start = bounds.x + bounds.width / 2
   await page.mouse.move(start, bounds.y + 10)
   await page.mouse.down()
-  await page.mouse.move(start - 120, bounds.y + 10, { steps: 4 })
+  await page.mouse.move(start - 120, bounds.y - 100, { steps: 4 })
+  expect((await plant.boundingBox())!.y).toBeLessThan(bounds.y - 100)
+  await expect(page.locator('#landing')).toBeVisible()
   await page.mouse.up()
+  await expect(page.locator('#landing')).toBeHidden()
+  expect((await plant.boundingBox())!.y).toBeCloseTo(bounds.y, 0)
+  await page.locator('#place-lights').press('ArrowLeft')
   await page.locator('#arrangeDone').click()
   await expect(plant).toBeInViewport({ ratio: 1 })
   const p = await saved(page)
   expect(p.pet.life.spots.basket).toBe(35)
+  expect(p.pet.life.spots.lights).toBe(85)
   expect(p.pet.life.spots.plant).toBeLessThan(75)
   const download = page.waitForEvent('download')
   await page.locator('#saveFile').click()
@@ -1506,6 +1553,155 @@ test('Schul-PC · Wiese einrichten, Schlafplatz verschieben und auf zweitem Ger�
   } finally {
     await local.close()
   }
+})
+
+async function prepareMeadow(page: Page) {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.kind = 'cat'
+  p.pet.name = 'Momo'
+  p.pet.life.owned = p.pet.life.active = ['hut','lantern','fire','basket','plant','ball','lights','city']
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  await page.clock.runFor(64)
+  return p
+}
+
+test('Schul-PC · nach dem Aufwachen direkt zwischen Hütte, Blume, Laterne, Lichtern und Feuer wechseln', async ({ page }) => {
+  const p = await prepareMeadow(page)
+  const pet = page.locator('#companion')
+  const x = async () => (await pet.boundingBox())!.x
+  const rest = await x()
+  await page.locator('#place-hut').click()
+  await page.clock.runFor(150)
+  expect(await x()).toBe(rest)
+  await page.clock.runFor(1800)
+  await expect(page.locator('#place-hut')).toHaveAttribute('data-phase', 'window')
+  expect(await x()).toBeLessThan(rest)
+  await expect(pet.locator('canvas')).toHaveCSS('scale', '0')
+  await page.clock.runFor(2700)
+  await expect(page.locator('#yardEffects')).toBeHidden()
+  const byHut = await x()
+  await page.locator('#place-plant').click()
+  await page.clock.runFor(150)
+  expect(await x()).toBeGreaterThan(byHut + 30)
+  await page.clock.runFor(1800)
+  await expect(page.locator('#place-plant')).toHaveAttribute('data-phase', 'sniff')
+  expect(await page.locator('#skyGlow').evaluate(e => +getComputedStyle(e).opacity)).toBeGreaterThan(.5)
+  for (const [id, phase] of [['lantern','shadow'], ['lights','sparkle']]) {
+    await page.locator('#place-' + id).click()
+    await page.clock.runFor(2000)
+    await expect(page.locator('#place-' + id)).toHaveAttribute('data-phase', phase)
+    await expect(page.locator('#skyGlow')).toHaveCSS('opacity', '0')
+    await expect(page.locator('#yardEffects')).toBeVisible()
+  }
+  const fire = page.locator('#place-fire')
+  await fire.click()
+  await page.clock.runFor(900)
+  await expect(fire).toHaveAttribute('data-phase', 'raw')
+  await page.clock.runFor(2100)
+  await expect(fire).toHaveAttribute('data-phase', 'golden')
+  await page.locator('#roast').click()
+  await page.clock.runFor(850)
+  await expect(fire).toHaveAttribute('data-phase', 'eating')
+  await expect(page.locator('#roast')).toBeHidden()
+  await page.clock.runFor(1200)
+  await fire.click()
+  await page.clock.runFor(6100)
+  await expect(fire).toHaveAttribute('data-phase', 'burnt')
+  await expect(page.locator('#roast')).toBeDisabled()
+  await page.clock.runFor(9200)
+  await expect(pet).toHaveAttribute('data-state', 'sleep')
+  await expect(page.locator('#roast')).toBeHidden()
+  expect(await saved(page)).toEqual(p)
+})
+
+test('Schul-PC · Ball werfen, hinterherlaufen und am Ziel damit spielen', async ({ page }) => {
+  await prepareMeadow(page)
+  const ball = page.locator('#place-ball')
+  const b = (await ball.boundingBox())!
+  const pet = page.locator('#companion')
+  const from = (await pet.boundingBox())!.x
+  await page.mouse.move(b.x + b.width/2, b.y + b.height/2)
+  await page.mouse.down()
+  await page.mouse.move(b.x + 136, b.y - 100, { steps: 4 })
+  expect((await ball.boundingBox())!.y).toBeLessThan(b.y - 90)
+  await page.mouse.up()
+  await expect(ball).toHaveClass(/airborne/)
+  await page.clock.runFor(480)
+  expect((await pet.boundingBox())!.x).toBeGreaterThan(from)
+  await page.clock.runFor(2400)
+  await expect(ball).not.toHaveClass(/airborne/)
+  await expect(ball).toHaveAttribute('data-phase', 'playing')
+  const savedSpot = (await saved(page)).pet.life.spots.ball
+  expect(savedSpot).toBeDefined()
+  await page.clock.runFor(3600)
+  const landed = (await ball.boundingBox())!
+  expect(landed.y).toBeCloseTo(b.y, 0)
+  await page.reload()
+  expect((await ball.boundingBox())!.x).toBeCloseTo(landed.x, 0)
+})
+
+test('Schul-PC · Automat wirft Pixelmotive aus, der Rennwagen hält an seinem neuen Platz', async ({ page }) => {
+  const p = await prepareMeadow(page)
+  p.pet.life.owned = p.pet.life.active = ['arcade','car','pillow','snow']
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  await page.locator('#place-arcade').click()
+  await page.clock.runFor(1500)
+  const frame = await scenery(page, '#yardEffects')
+  await page.clock.runFor(500)
+  expect(await scenery(page, '#yardEffects')).not.toBe(frame)
+  const car = page.locator('#place-car')
+  const start = (await car.boundingBox())!.x
+  await car.click()
+  await page.clock.runFor(1310)
+  await expect(car).toHaveAttribute('data-phase', 'driving')
+  await page.clock.runFor(700)
+  await expect(car).toHaveAttribute('data-phase', 'parked')
+  const parked = (await car.boundingBox())!.x
+  expect(parked).toBeGreaterThan(start)
+  await page.clock.runFor(2000)
+  expect((await car.boundingBox())!.x).toBe(parked)
+  await page.reload()
+  expect((await car.boundingBox())!.x).toBe(parked)
+})
+
+test('Schul-PC · ohne Bewegung bleiben Feuer und Ball spielbar, Escape bricht das Umstellen ab', async ({ page }) => {
+  const p = await prepareMeadow(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const ball = page.locator('#place-ball')
+  const fire = page.locator('#place-fire')
+  const b = (await ball.boundingBox())!
+  const f = (await fire.boundingBox())!
+  const lift = async () => {
+    await page.mouse.move(b.x+12, b.y+12)
+    await page.mouse.down()
+    await page.mouse.move(f.x+f.width/2, f.y-80, { steps: 4 })
+  }
+  await lift()
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  expect((await ball.boundingBox())!.x).toBe(b.x)
+  expect(await saved(page)).toEqual(p)
+  await lift()
+  await page.mouse.up()
+  await expect(ball).not.toHaveClass(/airborne/)
+  await expect(ball).toHaveAttribute('data-phase', 'playing')
+  await page.clock.runFor(3500)
+  const left = (await ball.boundingBox())!
+  const right = (await fire.boundingBox())!
+  expect(left.x + left.width <= right.x || right.x + right.width <= left.x).toBe(true)
+  await fire.press('Enter')
+  await page.clock.runFor(2200)
+  await expect(fire).toHaveAttribute('data-phase', 'golden')
+  await fire.press('Enter')
+  await page.clock.runFor(200)
+  await expect(fire).toHaveAttribute('data-phase', 'eating')
 })
 
 test('Schul-PC · das Tier läuft zurück zum selbst eingerichteten Schlafplatz', async ({ page }) => {

@@ -30,7 +30,7 @@ Nach einer falschen Antwort siehst du die beiden Ausgabefolgen und den entscheid
 Über **Haustier wählen** am unteren Rand kannst du eine Katze, einen Hund, ein Kaninchen, einen Fuchs, einen Pinguin oder einen Drachen auswählen und dem Tier einen Namen geben. Die Auswahl ist freiwillig.
 
 - Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. Beim Streicheln schnurrt die Katze lautlos und knetet mit den Vorderpfoten. Der Hund wedelt und das Kaninchen hoppelt.
-- Dein Tier wird langsamer, gähnt und legt den Kopf ab. 15 Sekunden nach dem letzten Streicheln oder Füttern schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
+- Dein Tier wird langsamer, gähnt und legt den Kopf ab. Spätestens 15 Sekunden nach dem letzten Streicheln, Füttern oder Spielen schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
 - Die erste richtige Antwort merkt je nach Schwierigkeit 1, 2 oder 3 Münzen vor. Sobald du eine weitere Aufgabe mit einem anderen Ergebnis richtig löst, bekommst du beide Beträge. Ein Fehler lässt vorgemerkte Münzen stehen und beendet deine Serie. Nach fünf Treffern in Folge gibt es 5 Münzen extra, nach zehn weitere 10. Das erste Sichern des gerade bearbeiteten Themas bringt 10 Münzen. Diese Regeln gelten auch beim freien Üben, dort entfällt der Themenbonus.
 - Am Münzzähler steigt der gewonnene Betrag kurz in Grün auf. Beim Einkaufen siehst du jede Ausgabe in Orange. Wenn du den Laden schließt, zeigt der untere Zähler die Summe deiner Ausgaben. Bei reduzierter Bewegung erscheinen die Beträge ohne Animation.
 - Während du übst, reagiert dein schlafendes Tier mit kleinen Zeichen. Nach jedem dritten Treffer siehst du kurz seinen Lieblingstraum. Wenn du eine schwierige Aufgabe nach mehreren Versuchen löst, freut es sich besonders.
@@ -39,12 +39,31 @@ Nach einer falschen Antwort siehst du die beiden Ausgabefolgen und den entscheid
 
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
 - **Zubehör** enthält unter anderem Rennkappe, Gaming-Headset, Neonvisier, Schleife, Krone und Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
-- **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe in der Neonstadt auf den Rennwagen oder den Spielautomaten, um mit deinem Tier zu spielen. Auf dem Platz des Rennwagens kann auch der Spielball stehen, auf dem des Automaten die Waldhütte. Zubehör und Einrichtung kaufst du nur einmal.
-- **Spielwiese einrichten** erscheint unter **Haustier → Zuhause**, sobald du etwas Bewegliches aufgestellt hast. Ziehe die Gegenstände am unteren Bildschirmrand an ihren Platz oder nutze Tab und die Pfeiltasten. „Fertig“ beendet das Einrichten. Mit „Standardplätze“ setzt du die Positionen zurück. Dein Tier kehrt zum Schlafen an seinen Platz zurück. Die gewählte Landschaft erscheint auch hinter den Aufgaben.
+- **Zuhause** lässt dich die Landschaft wechseln und Gegenstände auf der Spielwiese aufstellen. Du kannst zwischen Spielball und Rennwagen sowie zwischen Waldhütte und Spielautomat wechseln. Zubehör und Einrichtung kaufst du nur einmal.
 - **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Initialisierung kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Für alle fünf gesicherten Flussdiagramm-Themen lernt es „Wegweiser“ und folgt an einer Raute dem Weg zum Stern. Insgesamt gibt es zwölf Tricks. Nach Initialisierung und Multiplikation kann dein Haustier Pfötchen geben. Für das „Große Finale“ brauchst du die 64 Themen des Java-Grundkurses. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
 Du musst dein Tier nie versorgen. Unter **Haustier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Erfahrungspunkte, Abzeichen und Tricks bleiben erhalten.
+
+## Auf der Spielwiese
+
+Tippe unter der Aufgabe einen Gegenstand an oder wähle ihn mit Tab und Enter aus. Schläft dein Tier, streckt es sich kurz. Ist es schon wach, läuft es sofort los.
+
+| Gegenstand | Was passiert? |
+| --- | --- |
+| Spielball | Ziehe ihn mit Schwung und lass los. Dein Tier jagt dem Ball nach und spielt mit ihm. Antippen geht auch. |
+| Rennwagen | Er gibt kurz Gas und bleibt an seinem neuen Platz stehen. |
+| Spielautomat | Kleine Pixelroboter, Asteroiden, Raketen und Edelsteine fliegen heraus. |
+| Sonnenblume | Dein Tier schnuppert an der Blüte. Die Sonne oder der Mond leuchtet heller. |
+| Laterne | Im Licht erscheint der Schatten deines Tiers mit seinem Zubehör. |
+| Lagerfeuer | Dein Tier röstet einen Marshmallow. Tippe auf das Feuer oder auf **Nehmen**, wenn er goldbraun ist. Dein Tier isst ihn und zeigt drei Herzen. Wartest du zu lange, verkohlt er. Du kannst es gleich noch einmal versuchen. |
+| Lichterkette | Die Lichter schaukeln und funkeln. |
+| Waldhütte | Dein Tier geht hinein, schaut zum Fenster heraus und kommt wieder zurück. |
+| Schlafplatz | Dein Tier kuschelt sich ein und schläft. |
+
+Halte einen Gegenstand fest und hebe ihn an. Die Markierung am Boden zeigt, wo er Platz hat. Beim Loslassen rücken die Gegenstände so zusammen, dass keiner auf einem anderen steht. Die Lichterkette hängt darüber. Mit Escape brichst du das Verschieben ab. Mit den Pfeiltasten ← und → kannst du einen ausgewählten Gegenstand ebenfalls verschieben.
+
+Über **Haustier → Zuhause → Spielwiese einrichten** kannst du auch den Schlafplatz verschieben und den Ball gezielt ablegen. **Standardplätze** setzt die Positionen zurück. Mit **Fertig** kannst du wieder spielen. Die Positionen reisen mit dem gespeicherten Lernstand mit.
 
 ## Erfahrung und Zauberfutter
 
@@ -57,10 +76,10 @@ Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfütter
 | Regenbogenfrucht | 30 | +3 | Dein Tier schillert in Regenbogenfarben. | Wogendes Polarlicht und farbige Reflexe im See |
 | Wolkenkeks | 40 | +4 | Dein Haustier bleibt auf der Wolke liegen. Beim Aufwachen steigt die Wolke auf, gleitet über das Ufer und sinkt zum Einschlafen wieder ab. Automatische Tricks pausieren. | Langsam ziehende Wolken und Nebel über dem Wasser |
 | Zauberbeere | 60 | +6 | Deinem Tier wachsen helle Zauberflügel. | Glühwürmchen schweben am Waldrand. |
-| Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Das Ufer ist schneebedeckt. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
+| Schneekristall | 75 | +8 | Eine Schneeflocke begleitet dein Tier. Beim Schlafen träumt es von verschneiten Bergen. | Eiskristalle leuchten über dem verschneiten Ufer. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
 | Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und gelegentliche Sternschnuppen |
 
-Dein Tier läuft auf einem eigenen Uferstreifen vor dem See. Bei reduzierter Bewegung bleiben die Landschaften still.
+Jede Sorte wirkt in allen vier Landschaften. Den Zauber siehst du am Tier, hinter der Aufgabe und in der Vorschau im Zuhause. Bei reduzierter Bewegung bleiben die Landschaften still.
 
 Mit **Wechseln** ersetzt du die aktuelle Verwandlung durch eine andere. Mit **Erneuern** behältst du sie. Beides kostet eine Portion, gibt XP und startet die fünf Minuten neu. Wenn du das Tier ausblendest, siehst du die normale Landschaft. Die Einrichtung im Zuhause bleibt unverändert.
 
@@ -70,7 +89,7 @@ Beim Laden älterer Spielstände erhältst du für noch vorhandene Portionen des
 
 Für jeden der zehn Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
 
-Öffne **Fortschritt → Erfolge** oder **Haustier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle zehn gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
+Auf der Hauptseite erscheinen alle verdienten Abzeichen unter **Erfolge**, auch wenn du kein Haustier hast. Tippe darauf, um die Übersicht zu öffnen. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause auf. Auf der Hauptseite stehen ausgestellte Abzeichen vorne und sind türkis unterstrichen. Mit **Abnehmen** hebst du die Hervorhebung auf. Das Abzeichen bleibt dir erhalten.
 
 ## Themen wechseln und überspringen
 
@@ -119,7 +138,8 @@ npm run dev
 | `src/rewards.ts`, `src/pet.ts`, `src/pet-items.ts` | Münzen, Vorräte, Ausstattung, Entwicklung und Tricks |
 | `src/pet-panel.ts`, `src/pet-store.ts`, `src/pet.css` | Haustierwahl, Kauf, Einrichtung und Erfolge |
 | `src/pet-art.ts`, `src/pet-sprites.ts`, `src/pet-motion.ts` | Pixelgrafiken und Bewegungsabläufe |
-| `src/meadow.ts`, `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und interaktive Landschaft |
+| `src/meadow.ts`, `src/yard-play.ts` | Einrichtung, Ballwurf und Spielszenen auf der Hauptseite |
+| `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und Vorschau im Zuhause |
 | `src/music.ts`, `src/task-prompt.ts` | Musik mit Web Audio und Textprompt für die KI-Hilfe |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.

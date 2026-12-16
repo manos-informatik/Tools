@@ -256,8 +256,8 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   }
   if (basket) stamp(0, 14, basketBack)
   if (cushion) stamp(0, 18, pillow)
-  if (effect === 'star' && !walk) {
-    paint(g, 'spark', 1, 6)
+  if (effect === 'star') {
+    paint(g, 'spark', 1, walk ? 4 + frame % 3 : 6)
     paint(g, 'spark', 7, 1)
   }
   const inset = basket ? 2 : cushion ? 1 : 0
@@ -430,4 +430,5 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
     for (const x of [headX + 1, headX + 10]) stamp(x, 21, paw)
   }
   g.restore()
+  if (effect === 'ice') paint(g, 'flake', 2, canvas.height - 26)
 }
