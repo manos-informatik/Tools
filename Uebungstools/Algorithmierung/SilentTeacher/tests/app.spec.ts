@@ -356,7 +356,8 @@ test('Lernmodus, Auswahl, Lösungen, Kriterien und isolierte Übung', async ({ p
   await expect(page.locator('#answer')).toHaveValue('17')
   const after = await saved(page)
   const hits = Number(correct)
-  expect(after).toEqual({ ...normal, pet: { ...normal.pet, coins: 3 * hits, practiceHits: hits,
+  expect(after.pet.wallet.pending).toBe(3 * hits)
+  expect(after).toEqual({ ...normal, pet: { ...normal.pet, wallet: after.pet.wallet,
     life: { ...normal.pet.life, practice: hits } } })
 })
 test('Doppelklick ohne Netzwerk, Touch und kleine Bildschirme', async ({ browser, page }) => {
@@ -409,6 +410,7 @@ test('Alle Kompetenzen im regulären Browserdurchlauf', async ({ page }) => {
     if (mastered(p).length === catalog.length) break
     const t = materialize(p.current)
     seen.add(p.current.id)
+    for (const c of catalog) if (p.stats[c.id].mixed) seen.add(c.id)
     if (typeof t.answer === 'boolean') {
       await page
         .locator('#binary button')
@@ -436,32 +438,19 @@ test('Vollbild im unterstützten Browser', async ({ page }) => {
   await expect(page.locator('#fullscreen')).toHaveAttribute('aria-label', 'Vollbild')
 })
 
-test('Testguthaben erfordert die genaue Schreibweise und lässt die Aufgabe offen', async ({ page }) => {
-  await page.goto('./')
-  const answer = page.locator('#answer')
-  const before = await saved(page)
-  for (const variant of ['lehrkraft', 'LEHRKRAFT', 'Lehrkraft ']) {
-    await answer.fill(variant)
-    await enter(page)
-    expect((await saved(page)).pet.coins).toBe(0)
-  }
-  await answer.fill('Lehrkraft')
-  expect((await saved(page)).pet.coins).toBe(0)
-  await enter(page)
-  await expect(page.locator('#feedback')).toContainText('+1.000.000 Münzen')
-  await expect(answer).toHaveValue('')
-  await expect(answer).toBeFocused()
+async function fundTestAccount(page: Page) {
+  const state = await saved(page)
+  state.pet.coins = 1_000_000
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(state)])
   await page.reload()
-  await expect(page.locator('#purse')).toHaveAttribute('data-value', '1000000')
-  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 1_000_000 } })
+}
 
-  await page.locator('#teacher').click()
-  await page.locator('summary:has(.current-group)').click()
-  await page.locator('.jump[data-id=add]').click()
-  await answer.fill('Lehrkraft')
-  await page.locator('#submit').click()
-  await expect(answer).toBeEditable()
-  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 2_000_000 } })
+test('Keine Testgutschrift über die Antwort', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#answer').fill('Lehrkraft')
+  await enter(page)
+  await expect(page.locator('#feedback.error')).toBeVisible()
+  expect((await saved(page)).pet.coins).toBe(0)
 })
 
 test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen des Ladens', async ({ page }) => {
@@ -473,7 +462,8 @@ test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen
   const p = await saved(page)
   p.pet.kind = 'cat'
   p.pet.name = 'Momo'
-  p.pet.coins = 100
+  p.pet.coins = 99
+  p.pet.wallet = { pending: 1, result: '0', run: 1 }
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
   await page.reload()
   const purse = page.locator('#purse')
@@ -482,7 +472,7 @@ test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen
   await expect(change).toHaveCount(0)
   await page.locator('#answer').fill(display(materialize(p.current).answer))
   await enter(page)
-  await expect(change).toHaveText('+1')
+  await expect(change).toHaveText('+2')
   await expect(change).toHaveCSS('animation-name', 'coin-change')
   await expect(purse.locator('.pixel-coin')).toHaveCSS('animation-name', 'coin-hop')
   await expect(purse).toHaveAttribute('data-value', '101')
@@ -520,8 +510,7 @@ test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen
 test('Zuhause und Zubehör bleiben auch auf kleinen Bildschirmen benutzbar', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')
-  await page.locator('#answer').fill('Lehrkraft')
-  await enter(page)
+  await fundTestAccount(page)
   await page.locator('#petMenu').click()
   await page.locator('#adopt .primary').click()
   await page.locator('#petMenu').click()
@@ -777,7 +766,7 @@ test('Nur Streicheln und Füttern wecken das Tier für 15 Sekunden', async ({ pa
   await expect(menu).toBeFocused()
   await answer.fill(display(materialize((await saved(page)).current).answer))
   await enter(page)
-  await expect(page.locator('#feedback')).toHaveText('Richtig! · +1 Münze')
+  await expect(page.locator('#feedback')).toHaveText('Richtig! · 1 Münze vorgemerkt · Löse noch eine Aufgabe mit anderem Ergebnis.')
   await expect(pet).toHaveAttribute('data-state', 'sleep')
   const start = (await pet.boundingBox())!.x
   await pet.click()
@@ -862,8 +851,7 @@ test('Regenbogenfrucht hält auch mit vielen Antworten und Neuladen genau fünf 
   const menu = page.locator('#petMenu')
   const effect = page.locator('#activeMagic')
   const sprite = () => page.locator('#companion canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
-  await answer.fill('Lehrkraft')
-  await enter(page)
+  await fundTestAccount(page)
   await menu.click()
   await page.locator('#adopt .primary').click()
   await expect(page.locator('#petLabel')).toHaveText('Haustier')
@@ -894,8 +882,6 @@ test('Regenbogenfrucht hält auch mit vielen Antworten und Neuladen genau fünf 
   await page.clock.fastForward(1)
   await expect(effect).toHaveAttribute('title', 'Regenbogen · Noch 4 Minuten')
   expect(await page.locator('#petBar').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true)
-  await answer.fill('Lehrkraft')
-  await enter(page)
   await answer.fill('999')
   await enter(page)
   await enter(page)
@@ -980,8 +966,7 @@ test('Futter-XP bleiben nach Aufstieg, Erneuern und Ablauf bei ausgeblendetem Ti
 test('Ufer und Neonstadt bleiben beim Laden erhalten, Spielzeug und Kopfbedeckung wechseln', async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('#shore')).toBeHidden()
-  await page.locator('#answer').fill('Lehrkraft')
-  await enter(page)
+  await fundTestAccount(page)
   await page.locator('#petMenu').click()
   await page.locator('#adopt .primary').click()
   await expect(page.locator('#shore')).toBeVisible()
@@ -1320,16 +1305,18 @@ test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page })
   await page.locator('#level').selectOption('0')
   await page.locator('summary:has(.current-group)').click()
   await page.locator('.jump[data-id=add]').click()
-  for (let i = 0; i < 72; i++) {
+  for (let i = 0; i < 26; i++) {
     const [a, b] = (await page.locator('#exercise code').innerText()).split('+').map(Number)
     await page.locator('#answer').fill(String(a + b))
     await enter(page)
-    await expect(page.locator('#feedback')).toContainText(i % 5 === 4 ? '+3 Münzen' : '+1 Münze')
+    await expect(page.locator('#feedback')).toContainText('Richtig!')
     await enter(page)
   }
   await page.locator('#end').click()
-  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 100, practiceHits: 2,
-    life: { ...before.pet.life, practice: 72 } } })
+  const earned = (await saved(page)).pet.coins
+  expect(earned).toBe(104)
+  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: earned,
+    wallet: { result: '', run: 6, pending: 0 }, life: { ...before.pet.life, practice: 26 } } })
   await menu.click()
   await page.locator('#buy-star').click()
   await page.locator('#feed-star').click()
@@ -1340,5 +1327,180 @@ test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page })
   expect(await pet.boundingBox()).toEqual(position)
   await page.reload()
   await expect(pet).toHaveAttribute('data-state', 'sleep')
+  expect((await saved(page)).pet.coins).toBe(earned - 100)
+})
+
+test('Schul-PC · Einstiegsniveau, einzelne Schwerpunkte und ganzer Kurs', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  const levels = page.locator('#levels button')
+  await expect(levels).toHaveText(['Anfänger', 'Fortgeschritten', 'Profi'])
+  await levels.nth(1).click()
+  await expect(page.locator('#topicGroup')).toHaveText('Kombiaufgabe')
+  await levels.nth(2).click()
+  expect((await saved(page)).current).toMatchObject({ level: 2, id: 'if' })
+  await page.locator('#focusTopics').click()
+  const section = page.locator('.focus-group').first()
+  await section.locator('summary').click()
+  await section.locator('input[value=divide]').check()
+  await section.locator('input[value=mod]').check()
+  await expect(page.locator('#applyFocus')).toHaveText('Üben (2)')
+  await page.locator('#applyFocus').click()
+  const chosen = await saved(page)
+  expect(chosen.plan.focus).toEqual(['divide', 'mod'])
+  expect(chosen.current).toMatchObject({ id: 'divide', level: 2 })
+  await page.locator('#answer').fill('999')
+  await enter(page)
+  await enter(page)
+  await page.reload()
+  expect((await saved(page)).current).toMatchObject({ id: 'divide', level: 1 })
+  await expect(levels.last()).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#focusSummary')).toContainText('Modulo')
+  await page.locator('#focusTopics').click()
+  await section.locator('input[data-section-index]').check()
+  await expect(page.locator('#applyFocus')).toHaveText('Üben (6)')
+  await page.locator('#wholeCourse').click()
+  await expect(page.locator('#focusSummary')).toBeHidden()
+  expect((await saved(page)).plan.focus).toEqual([])
+})
+
+test('Schul-PC · Musterlösung bleibt auch nach Neuladen ohne Wertung', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#teacher').click()
+  await page.locator('#reveal summary').click()
+  await expect.poll(async () => (await saved(page)).current.revealed).toBe(true)
+  await page.reload()
+  const original = (await saved(page)).current
+  await page.locator('#answer').fill(display(materialize(original).answer))
+  await enter(page)
+  await expect(page.locator('#feedback')).toContainText('ohne Wertung')
+  await page.reload()
+  expect((await saved(page)).turns).toBe(0)
+  expect((await saved(page)).pet.wallet.pending).toBe(0)
+  await enter(page)
+  expect((await saved(page)).current.seed).not.toBe(original.seed)
+})
+
+test('Schul-PC · wiederholt 7 und Enter beim freien Üben ergibt keine Münzen', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#teacher').click()
+  await page.locator('summary:has(.current-group)').click()
+  await page.locator('[data-id=add]').click()
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('7')
+    await enter(page)
+    await enter(page)
+  }
+  await expect(page.locator('#number')).toHaveText('Aufgabe 41')
   expect((await saved(page)).pet.coins).toBe(0)
+})
+
+test('Schul-PC · Landschaft bei deckender Seitenfarbe, Kontextverlust und Größenwechsel', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  const strip = () => page.screenshot({ clip: { x: 0, y: 0, width: 12, height: 640 } })
+  const before = await strip()
+  await page.addStyleTag({ content: 'html { background: white !important }' })
+  expect((await strip()).equals(before)).toBe(true)
+  const scene = page.locator('#scene')
+  await scene.dispatchEvent('contextlost')
+  await expect(scene).toBeHidden()
+  const fallback = await strip()
+  expect(fallback.equals(before)).toBe(false)
+  const layer = await page.addStyleTag({ content: 'body::before { display:none !important }' })
+  expect((await strip()).equals(fallback)).toBe(false)
+  await layer.evaluate(el => el.parentNode!.removeChild(el))
+  await scene.dispatchEvent('contextrestored')
+  await expect(scene).toBeVisible()
+  expect((await strip()).equals(before)).toBe(true)
+  await page.setViewportSize({ width: 970, height: 600 })
+  await expect.poll(() => scene.evaluate((el: HTMLCanvasElement) => el.width)).toBe(485)
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await expect.poll(async () => (await strip()).equals(before)).toBe(true)
+})
+
+test('Schul-PC · auch ohne Canvas bleibt die Offline-Aufgabe mit Ersatzbild lösbar', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null }))
+  await page.goto(pathToFileURL(resolve('dist/Java-Silent-Learning.html')).href)
+  const background = await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage)
+  expect(background).toContain('data:image/svg+xml')
+  await expect(page.locator('#petBar')).toBeHidden()
+  await page.locator('#answer').fill(display(materialize((await saved(page)).current).answer))
+  await enter(page)
+  await expect(page.locator('#feedback.success')).toBeVisible()
+})
+
+test('Schul-PC · Wiese einrichten, Schlafplatz verschieben und auf zweitem Gerät laden', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  await fundTestAccount(page)
+  await page.locator('#levels button').nth(1).click()
+  await page.locator('#petMenu').click()
+  await page.locator('#adopt .primary').click()
+  const original = await scenery(page)
+  await page.locator('#petMenu').click()
+  await page.locator('[data-section=home]').click()
+  for (const id of ['hut', 'plant', 'basket', 'ball', 'lantern', 'lights', 'fire', 'city'])
+    await page.locator('#item-' + id).click()
+  await page.locator('#arrangeStart').click()
+  expect(await scenery(page)).not.toBe(original)
+  const basket = page.locator('#place-basket')
+  await basket.press('ArrowRight')
+  const plant = page.locator('#place-plant')
+  const bounds = (await plant.boundingBox())!
+  const start = bounds.x + bounds.width / 2
+  await page.mouse.move(start, bounds.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(start - 120, bounds.y + 10, { steps: 4 })
+  await page.mouse.up()
+  await page.locator('#arrangeDone').click()
+  await expect(plant).toBeInViewport({ ratio: 1 })
+  const p = await saved(page)
+  expect(p.pet.life.spots.basket).toBe(35)
+  expect(p.pet.life.spots.plant).toBeLessThan(75)
+  const download = page.waitForEvent('download')
+  await page.locator('#saveFile').click()
+  const file = await (await download).path()
+  const local = await browser.newPage({ offline: true, viewport: { width: 360, height: 720 } })
+  try {
+    await local.goto(pathToFileURL(resolve('dist/Java-Silent-Learning.html')).href)
+    await local.locator('#file').setInputFiles(file)
+    await local.locator('#apply').click()
+    await local.reload()
+    expect(await saved(local)).toEqual(p)
+    await expect(local.locator('#meadow .prop')).toHaveCount(6)
+    await expect(local.locator('#meadow .garland')).toBeVisible()
+    await expect(local.locator('#companion')).toHaveAttribute('data-state', 'sleep')
+    const positions = await local.locator('#meadow .prop:not(.bedding), #companion').evaluateAll(nodes =>
+      nodes.map(el => el.getBoundingClientRect()).sort((a, b) => a.left - b.left).map(r => [r.left, r.right]))
+    for (let i = 1; i < positions.length; i++) expect(positions[i][0]).toBeGreaterThanOrEqual(positions[i - 1][1] - 4)
+    await local.locator('#companion').click()
+    await expect(local.locator('#place-basket')).toBeVisible()
+  } finally {
+    await local.close()
+  }
+})
+
+test('Schul-PC · das Tier läuft zurück zum selbst eingerichteten Schlafplatz', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.kind = 'cat'
+  p.pet.name = 'Momo'
+  p.pet.life.owned = p.pet.life.active = ['pillow', 'ball']
+  p.pet.life.spots.pillow = 76
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  const pet = page.locator('#companion')
+  const x = async () => (await pet.boundingBox())!.x
+  const rest = await x()
+  await page.locator('#place-ball').click()
+  await page.clock.runFor(4500)
+  expect(Math.abs(await x() - rest)).toBeGreaterThan(10)
+  await page.clock.runFor(11_000)
+  await expect(pet).toHaveAttribute('data-state', 'sleep')
+  expect(Math.abs(await x() - rest)).toBeLessThan(2)
+  await expect(page.locator('#place-pillow')).toBeHidden()
 })

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { catalog } from '../src/catalog'
+import { mixes } from '../src/mix'
 import { Params, type Level } from '../src/model'
 import { random } from './random'
 
@@ -17,7 +18,7 @@ try {
     const source: string[] = [],
       calls: string[] = [],
       expected: string[] = []
-    for (const c of catalog) {
+    for (const c of [...catalog, ...Object.entries(mixes).map(([id, mix]) => ({ id, ...mix }))]) {
       for (let j = offset; j < Math.min(offset + 60, count); j++) {
         const t = c.generate(new Params((j % 3) as Level, rng))
         if (t.flow && !t.code) continue // A symbol has no Java execution.

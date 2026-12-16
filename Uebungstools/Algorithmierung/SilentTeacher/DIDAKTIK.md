@@ -2,7 +2,7 @@
 
 ## Was die Lernenden sehen
 
-Die ersten Aufgaben fragen nach einem Wert. Am Anfang steht eine kleine Addition. Sobald sie sicher gelingt, erhält ein Summand einen Namen. Es folgen das Lesen, Kombinieren und Verändern von Variablen. Rechenoperationen kehren mit bekannten Variablen wieder. Zwischen Inkrement und Dekrement liegen das Kopieren und Tauschen von Variablenwerten. Auf die Schleifen folgen die Flussdiagramme, danach Funktionen und Arrays. Vertraute Namen, kurze Ausdrücke und kleine Zahlen halten die Aufmerksamkeit bei der neuen Regel.
+Beim Einstieg „Anfänger“ steht am Anfang eine kleine Addition. Danach erhält ein Summand einen Namen. „Fortgeschritten“ beginnt mit mehreren Variablen in einem gemeinsamen Programm. „Profi“ setzt bei Verzweigungen und Schleifen an. Die Einstiegswahl lässt bisherige Nachweise erhalten. Sie stellt eine Ausgangsschwierigkeit ein und gewährt für sich allein keine Freischaltungen.
 
 Bei der Division vergleichen die Lernenden zwei Ausdrücke mit denselben Zahlen. `float x = 7 / 2;` speichert `3.0`, weil bereits die ganzzahlige Division die Nachkommastellen abschneidet. `float y = 7 / 2.0f;` speichert `3.5`. Bei Modulo gehört auch eine Division mit Rest null zu den Pflichtfällen. Die Aufgaben zu [`random()` in Processing](https://processing.org/reference/random_) fragen nach der kleinsten und größten möglichen ganzen Zahl. Zum Beispiel kann `(int) random(1, 7)` die Werte 1 bis 6 liefern. Die Untergrenze ist eingeschlossen, die Obergrenze ausgeschlossen.
 
@@ -10,7 +10,7 @@ Der eingerückte Block enthält Java-Anweisungen oder Methoden. Darunter steht d
 
 ## Modell und Progression
 
-[Der Katalog](src/catalog.ts) gruppiert 71 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Im automatischen Ablauf müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
+[Der Katalog](src/catalog.ts) gruppiert 71 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Auf dem regulären Anfängerweg müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
 
 | Bereich | Anzahl | Entwicklung |
 | --- | ---: | --- |
@@ -29,6 +29,8 @@ Die beiden Symbolthemen verlangen jeweils fünf Fälle. Dazu zählen Start und E
 
 ## Wenn Lernende selbst ein Thema wählen
 
+„Themen wählen“ begrenzt den Kurs auf ganze Bereiche oder einzelne Kompetenzen. Zunächst werden offene Themen geübt. Nach ihrer Sicherung folgen Wiederholungen, bevorzugt fällige und länger zurückliegende Themen. Die Auswahl bleibt aktiv, bis die Lernenden „Ganzer Kurs“ wählen oder über den Fortschritt aus der Auswahl herausspringen. Ein übersprungenes Thema innerhalb der Auswahl lässt die übrigen Kursbereiche unverändert. Bei Fehlermustern kann auch eine kurze Grundlage außerhalb der Auswahl vorkommen.
+
 Über „Fortschritt“ können Lernende direkt zu jeder Kompetenz springen. Beim Sprung nach vorn werden alle davor liegenden, noch nicht sicheren Kompetenzen der Kursreihenfolge als übersprungen vermerkt. „Thema überspringen“ wählt das nächste offene Thema in dieser Reihenfolge. Die Zähler und Nachweise bleiben beim Wechsel unverändert. Im gewählten Thema zählen Antworten wie im regulären Kurs. Bereits sichere Kompetenzen werden als Wiederholung geöffnet.
 
 Eine übersprungene Kompetenz blockiert keine nachfolgende Aufgabe und wird bei der Auswahl von Grundlagen ausgelassen. Sie bleibt im Lernstand offen. Ein Klick auf eine ihrer Zeilen nimmt diese Kompetenz wieder auf. „Übersprungene nachholen“ entfernt alle Markierungen und führt zur ersten offenen Kompetenz. Solange nur noch übersprungene Themen offen sind, bietet die automatische Auswahl weiter Wiederholungen an.
@@ -44,7 +46,7 @@ Beim manuellen Wechsel merkt sich die Anwendung je Kompetenz die bisherige ungep
 
 ## Wann gilt eine Kompetenz als sicher?
 
-Im normalen Einstieg müssen **alle** Bedingungen gleichzeitig erfüllt sein.
+Für eine einzeln geprüfte Kompetenz müssen **alle** Bedingungen gleichzeitig erfüllt sein.
 
 - Mindestens zwei unterschiedliche Aufgaben wurden richtig beantwortet, darunter mindestens eine auf mittlerer oder höherer Stufe.
 - Mindestens zwei Antworten derselben Kompetenz waren zuletzt in Folge richtig. Eingeschobene Grundlagen werden separat gezählt.
@@ -54,15 +56,17 @@ Im normalen Einstieg müssen **alle** Bedingungen gleichzeitig erfüllt sein.
 
 Über „Lernmodus → Lernkriterien“ lassen sich die Anzahl verschiedener Treffer von 2 bis 7, die Trefferfolge von 2 bis 6 und der früheste Abstand für Wiederholungen von 3 bis 20 Aufgaben ändern. Die effektive Mindestzahl unterschiedlicher Beispiele ist das Maximum aus Sollzahl, Serienlänge und Zahl der Pflichtfälle. Die Balken zeigen gesammelte unterschiedliche Treffer. Für den Aufstieg gelten zusätzlich die anderen Bedingungen. Änderungen werden bei den folgenden Wertungen wirksam. Vorher gesicherte Kompetenzen bleiben erhalten.
 
+**Kombiaufgaben** verbinden mehrere Rechenschritte. Die erste Variante umfasst unter anderem das Initialisieren, Zuweisen und Überschreiben von Variablen. Die zweite verwendet eine Kopie, `++`, Multiplikation und `+=`. Wenn die geforderten unterschiedlichen Nachweise aus solchen Aufgaben stammen, können die enthaltenen Grundlagen gemeinsam gesichert werden. Frühere Fehler, ausgelassene Themen oder pausierte Aufgaben schließen diese Gutschrift für die jeweilige Grundlage aus. „Im Mix gelöst“ kennzeichnet den Nachweis, bis die einzelne Wiederholung gelingt. Bei einer falschen Wiederholung wird die Kompetenz wieder offen. Die Anzahl abgegebener Antworten bleibt unverändert.
+
 ## Auswahl der nächsten Aufgabe
 
 [Die Lernsteuerung](src/learning.ts) verwendet folgende Priorität.
 
 1. **Rückkehr.** Nach einer einzelnen eingeschobenen Grundlage folgt immer wieder das Ziel. Auch ein Fehler in der Grundlage löst keine weitere Kette von Rücksprüngen aus. Die Grundlage wird dann zur Wiederholung vorgemerkt.
-2. **Fehler.** Beim ersten Fehler kommt dasselbe Konzept auf derselben Stufe mit anderen Werten. Nach zwei Fehlern sinkt die Stufe auf leicht. Bei zweimal demselben erkennbaren Fehlermuster und nach jedem dritten Fehler folgt, soweit vorhanden, eine leichte Aufgabe aus den Voraussetzungen. Das Beispiel wird ab dem zweiten Fehler hervorgehoben.
+2. **Fehler.** Beim ersten Fehler sinkt die Schwierigkeit nach Möglichkeit um eine Stufe. Nach zwei Fehlern folgt eine leichte Aufgabe. Kombiaufgaben werden wieder in Einzelschritte zerlegt. Bei zweimal demselben erkennbaren Fehlermuster und nach jedem dritten Fehler folgt, soweit vorhanden, eine leichte Aufgabe aus den Voraussetzungen. Das Beispiel wird ab dem zweiten Fehler hervorgehoben.
 3. **Grundlage auswählen.** Sofern sie direkte Voraussetzung ist, passt beispielsweise zu einem Indexfehler der Indexzugriff und zur Verwechslung von Rest und Quotient die ganzzahlige Division. Sonst hat die schwächste direkte Voraussetzung Vorrang. Dafür zählt der höchste Wert von `Fehler / (Fehler + Treffer + 1) − min(Trefferserie, 5) / 10`. Bei Gleichstand wird die am längsten nicht bearbeitete gewählt.
-4. **Weiter festigen.** Fehlt noch ein Nachweis, bleibt die Kompetenz aktiv. Die erste Aufgabe ist leicht, nach einem Treffer folgt die mittlere Stufe. Ab zwei Treffern in Folge und mindestens dreimal so vielen richtigen wie falschen Antworten wird die höhere Stufe genutzt. Je nach Konzept ändern sich Wertebereiche, Anzahl von Schritten, Anzahl verwendeter Namen oder Kombinationen. Bei einfachen Konzepten bleiben die drei Stufen bewusst ähnlich.
-5. **Wiederholen oder aufsteigen.** Erst nach Sicherung wird eine fällige Wiederholung eingeschoben oder die erste offene, nicht ausgelassene Kompetenz aus der Lernreihenfolge mit sicheren oder manuell übersprungenen Voraussetzungen gewählt. Es gibt keine zufällige Freischaltung. Sind alle Kompetenzen sicher, bleibt freies Weiterlernen über fällige oder am längsten nicht gesehene Kompetenzen möglich.
+4. **Weiter festigen.** Fehlt noch ein Nachweis, bleibt die Kompetenz aktiv. Die gewählte Einstiegsstufe und der bisherige Verlauf bestimmen die Schwierigkeit. Ein Treffer im Thema oder drei richtige Antworten in Folge führen mindestens zur mittleren Stufe. Nach zwei Treffern im Thema oder zehn richtigen Antworten in Folge ist die hohe Stufe erreicht. Je nach Konzept ändern sich Wertebereiche, Anzahl von Schritten, verwendete Namen oder Kombinationen.
+5. **Wiederholen oder aufsteigen.** Nach der Sicherung haben fällige Wiederholungen mit genügend Abstand Vorrang. Danach gelten die gewählten Schwerpunkte. Im ganzen Kurs bevorzugt der Anfängerweg nach fünf Treffern in Folge anspruchsvollere, bereits erreichbare Themen. Die beiden höheren Einstiege können direkt zu schwierigeren Themen springen. Offene Grundlagen bleiben nachholbar.
 
 Der Generator bevorzugt noch fehlende Pflichtfälle. Sind alle Pflichtfälle abgedeckt, sucht er bereits nach dem ersten Treffer nach einem anderen Ergebnis. Er versucht bis zu 256 Startwerte und meidet die letzten Aufgaben und bisherigen Nachweise. Bei kleinen Aufgabenräumen darf ein älteres Beispiel zurückkehren. Die direkte Vorgängeraufgabe desselben Konzepts ist ausgeschlossen. Ein Anfangswert von 32 Bit, Kompetenz und Stufe reproduzieren das aktuelle Beispiel nach dem Laden.
 
@@ -76,9 +80,9 @@ Bei einer falschen regulären Wiederholung wird die Kompetenz wieder offen, die 
 
 ## Grenzen und Überprüfung
 
-Freies Üben rotiert in Katalogreihenfolge durch die ausgewählten Kompetenzen und lässt die Kompetenzstatistik und die aktuelle reguläre Aufgabe unverändert. Im Lernmodus kannst du die Lösung anzeigen und neue Aufgaben anfordern. Die Übersicht und die exportierten Daten sind für das Lernen gedacht. Sie sind lokal veränderbar und eignen sich nicht als manipulationssicherer Leistungsnachweis.
+Freies Üben rotiert in Katalogreihenfolge durch die ausgewählten Kompetenzen und lässt die Kompetenzstatistik und die aktuelle reguläre Aufgabe unverändert. Je drei Treffer in Folge erhöhen die Stufe, Fehler erleichtern das jeweilige Thema. Im Lernmodus kannst du die Lösung anzeigen und neue Aufgaben anfordern. Die Übersicht und die exportierten Daten sind für das Lernen gedacht. Sie sind lokal veränderbar und eignen sich nicht als manipulationssicherer Leistungsnachweis.
 
-Das freiwillige Haustier hat keinen Einfluss auf Aufgabenwahl oder Aufstieg im Kurs. Jeder Treffer bringt je nach Aufgabenstufe 1, 2 oder 3 Münzen, auch nach Fehlern. Für eine erstmals gesicherte Kompetenz kommen 5 Münzen hinzu. Ein späterer Fehler bei einer Wiederholung löscht das Wiederholungsintervall nicht. Daran erkennt die Anwendung, dass der Bonus bereits vergeben wurde. Im freien Üben gibt es nach jeweils fünf richtigen Antworten weitere 2 Münzen. Der Zähler bleibt bei Fehlern und Unterbrechungen erhalten. Wer im freien Üben auf der leichten Stufe bei null anfängt und alle Münzen spart, kann nach 22 Treffern eine Regenbogenfrucht oder nach 72 Treffern Sternenfutter kaufen.
+**Münzen.** Die erste richtige Antwort merkt je nach Stufe 1, 2 oder 3 Münzen vor. Die nächste richtige Antwort mit einem anderen Ergebnis zahlt beide Beträge aus. Maßgeblich ist der Lösungswert, sodass etwa `7` und `07` gleich zählen. Dieselbe Antwort auf weitere Aufgaben erhöht die Vormerkung und die Serie nicht. Bei einem Fehler endet die Serie und die Vormerkung bleibt bestehen. Für fünf Treffer gibt es 5 zusätzliche Münzen, für zehn weitere 10. Dann beginnt die Serie neu. Kurs und freies Üben teilen sich diese Werte. Das erste Sichern des unmittelbar geprüften Kursthemas bringt 10 zusätzliche Münzen. Weitere im Mix gesicherte Grundlagen zählen für den Lernfortschritt und die Erfahrungspunkte des Tiers. Die aktuelle Musterlösung beendet die Serie und nimmt die Aufgabe aus der Wertung. Das separate gelöste Beispiel bleibt ohne Abzug verfügbar.
 
 **Zauberfutter.** Die fünf Sorten haben fest zugeordnete Wirkungen. Jede Portion verwandelt das Tier für fünf Minuten und verändert die Landschaft hinter den Aufgaben. Wer in dieser Zeit mehr Aufgaben löst, kann den Effekt genauso lange sehen. Die Anzeige wechselt nur einmal pro Minute. Die Bewegungen bleiben im Hintergrund und entfallen bei reduzierter Bewegung. Die gewählte Einrichtung bleibt erhalten.
 

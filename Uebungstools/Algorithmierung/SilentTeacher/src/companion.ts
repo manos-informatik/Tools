@@ -31,6 +31,7 @@ export function companion(knownTricks: () => Trick[]) {
   let animal: Animal | null = null
   let name = ''
   let x = 0
+  let home: number | null = null
   let altitude = 0
   let direction = 1
   let animation = 0
@@ -127,6 +128,14 @@ export function companion(knownTricks: () => Trick[]) {
   }
   new ResizeObserver(() => place()).observe(trail)
 
+  function bed(center: number | null) {
+    home = center
+    if (home !== null && button.dataset.state === 'sleep') {
+      x = home - button.offsetWidth / 2
+      place()
+    }
+  }
+
   function land() {
     if (!altitude) return
     altitude = 0
@@ -142,6 +151,9 @@ export function companion(knownTricks: () => Trick[]) {
       const rise = lift + (12 - lift) * ease(elapsed / 1800)
       altitude = rise * ease((awakeFor - elapsed) / (awakeFor - settleAt))
       x = origin + drift * ease(elapsed / awakeFor)
+      if (home !== null && elapsed > settleAt) {
+        x += (home - button.offsetWidth / 2 - x) * ease((elapsed - settleAt) / (awakeFor - settleAt))
+      }
       place()
     }
   }
@@ -184,6 +196,7 @@ export function companion(knownTricks: () => Trick[]) {
     cancelAnimationFrame(animation)
     window.clearTimeout(timer)
     button.dataset.state = 'sleep'
+    bed(home)
     if (!animal) return
     const kind = animal
     button.setAttribute('aria-label', name + ' schläft. Zum Streicheln antippen.')
@@ -276,6 +289,7 @@ export function companion(knownTricks: () => Trick[]) {
     const trick = known.length && Math.random() < .5 ? pick(known) : undefined
     const moves = trick ? performances[trick] : activities[pick(pastimes[kind])].moves
     const playAt = 42 + Math.floor(Math.random() * 16)
+    let returnFrom: number | undefined
     let previous = start
     let lastFrame = -1
     function tick(now: number) {
@@ -319,6 +333,13 @@ export function companion(knownTricks: () => Trick[]) {
           if (look.effect === 'star' && frame !== lastFrame && frame % 3 === 0) leaveStar()
         }
       }
+      if (home !== null && elapsed > settleAt - 2200 && !floating) {
+        returnFrom ??= x
+        const destination = home - button.offsetWidth / 2
+        direction = destination < returnFrom ? -1 : 1
+        x = returnFrom + (destination - returnFrom) * ease((elapsed - settleAt + 2200) / 2200)
+        place()
+      }
       previous = now
       if (lastFrame !== frame) {
         if (trick && playing) perform(trick, playFrame)
@@ -337,5 +358,5 @@ export function companion(knownTricks: () => Trick[]) {
   }
   button.onpointerdown = (event) => button.setPointerCapture(event.pointerId)
   button.onclick = () => interact()
-  return { show, interact, update, react, difficulty(value: boolean) { hard = value } }
+  return { show, interact, update, react, bed, difficulty(value: boolean) { hard = value } }
 }

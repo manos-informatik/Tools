@@ -36,3 +36,12 @@
 - [x] Münzen für richtige Antworten, erstmals gesicherte Themen und freie Übungsrunden vergeben. Ältere Lernstände übernehmen.
 - [x] Sechs Pixeltiere, Streicheln, Futterladen und Einschlafen nach 15 Sekunden ohne Kontakt umsetzen.
 - [x] Tastatur, Touch, reduzierte Bewegung, Einkauf und Dateitransfer in Web- und Offline-Version geprüft. 13 Logiktests, 2.592 Java-Vergleiche und 20 Browsertests in Chromium und Firefox bestanden.
+
+## Schülertest am 16.12.2026
+
+- [x] Einstieg nach Kenntnisstand und Schwerpunkt, kombinierte Aufgaben und schnellere Lernwege.
+- [x] Münzen mit unterschiedlichen Ergebnissen bestätigen, Lösungshilfe berücksichtigen, Testguthaben entfernen.
+- [x] Käufe auf der Spielwiese zeigen, einrichten und zwischen Geräten übertragen.
+- [x] Hintergrund absichern und Browserprüfungen um den Schul-PC-Fall erweitern.
+- [x] Web- und Offline-Fassung abgeglichen. 35 Logiktests, 2.556 Java-Vergleiche und 82 Browsertests in Chromium und Firefox bestanden.
+- [ ] Auf einem Windows-Schul-PC mit installiertem Microsoft Edge direkt gegenprüfen. Die sieben Prüfungen dafür stehen in der Playwright-Gruppe „Schul-PC“.

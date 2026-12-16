@@ -42,6 +42,13 @@
     </header>
     <main class="container">
       <div class="workspace">
+        <div id="courseSettings">
+          <div id="planControls">
+            <div id="levels" role="group" aria-label="Einstiegsniveau"></div>
+            <button id="focusTopics" aria-label="Themen wählen" title="Übungsschwerpunkte wählen" aria-haspopup="dialog"></button>
+          </div>
+          <div id="focusSummary" hidden></div>
+        </div>
         <div id="banner" hidden><span>Freies Üben</span><button id="end">Beenden</button></div>
         <article class="card" aria-labelledby="topic">
           <div class="card-head">
@@ -97,6 +104,11 @@
         <p id="warning" role="status"></p>
       </div>
     </main>
+    <div id="arrange" class="actions" hidden>
+      <span>Ziehen oder mit ← und → verschieben</span>
+      <button id="arrangeReset">Standardplätze</button>
+      <button id="arrangeDone" class="primary">Fertig</button>
+    </div>
     <section id="petBar" aria-label="Haustier">
       <canvas id="shore" aria-hidden="true"></canvas>
       <button id="petMenu" aria-haspopup="dialog">
@@ -105,6 +117,7 @@
         <span id="purse" class="coins" hidden></span>
       </button>
       <div id="trail" hidden>
+        <div id="meadow"></div>
         <button id="companion">
           <canvas width="32" height="34" aria-hidden="true"></canvas>
           <span id="reaction" aria-hidden="true"></span>

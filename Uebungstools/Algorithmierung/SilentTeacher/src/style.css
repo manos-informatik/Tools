@@ -63,6 +63,16 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  /* Keep the landscape above the body fill even with a browser-supplied html colour. */
+  isolation: isolate;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('./lake.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: -2;
 }
 #scene {
   position: fixed;
@@ -1044,11 +1054,6 @@ label {
     padding: 2px;
   }
 }
-@media (min-width: 821px) and (max-height: 850px) {
-  body:has(#exercise pre) .container {
-    padding-block: 14px 28px;
-  }
-}
 @media (max-height: 620px) {
   .hero {
     padding-block: 6px;
@@ -1155,4 +1160,117 @@ label {
   #confirm .actions button {
     width: 100%;
   }
+}
+
+#planControls, #levels, .focus-group label, .focus-group summary {
+  display: flex;
+  align-items: center;
+}
+#planControls {
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  color: var(--ice);
+  font-size: .9rem;
+}
+#levels, #focusTopics {
+  border-radius: 14px;
+  border: 1px solid #415573;
+  background: #0b152aeb;
+}
+#levels { padding: 2px; }
+#levels button { font-weight: 500; }
+#levels [aria-pressed="true"], #focusTopics:hover {
+  background: #153449;
+  color: #70ebff;
+  box-shadow: inset 0 0 0 1px #22d3ee69;
+}
+#focusTopics { min-height: 50px; }
+#focusTopics svg { width: 17px; color: var(--primary); }
+#focusSummary {
+  text-align: center;
+  font-size: .85rem;
+  color: #b6f5fd;
+  background: #102139ee;
+  border-radius: 12px;
+  padding: 5px 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 10px;
+}
+#focusList { display: grid; gap: 6px; }
+#modal:has(#focusList) { width: min(94vw, 540px); }
+.focus-group {
+  position: relative;
+  background: #101e34;
+  border-radius: 12px;
+  font-size: .94rem;
+}
+.focus-group > label {
+  position: absolute;
+  width: calc(100% - 86px);
+  inset: 0 auto auto 0;
+  font-weight: 600;
+}
+.focus-group label { gap: 10px; min-height: 48px; padding: 4px 12px; }
+.focus-group input { flex: none; width: 18px; height: 18px; accent-color: var(--primary); margin: 0; }
+.focus-group:has(input:checked) { background: #143247; }
+.focus-group details { border: none; }
+.focus-group summary {
+  margin-left: auto;
+  width: 86px;
+  height: 48px;
+  justify-content: end;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: .8rem;
+  color: var(--ice);
+  list-style: none;
+}
+.focus-group summary::-webkit-details-marker { display:none; }
+.focus-group details[open] svg { transform: rotate(90deg); }
+.focus-group details label { padding-left: 32px; border-top: 1px solid #ffffff13; }
+.focus-actions { position: sticky; bottom: -24px; padding-block: 12px; background: #16243b; }
+#number small { text-align: right; margin-top: 2px; font-size: .78rem; }
+@media (max-width: 600px) {
+  #planControls { font-size: .81rem; gap: 5px; }
+  #levels button { padding: 0 9px; }
+  #focusTopics { min-height: 44px; }
+  .focus-actions { bottom: -12px; font-size: .85rem; }
+  .focus-group label { font-size: .84rem; }
+  .focus-actions .primary { padding: 0 12px; }
+}
+@media (max-width: 450px) {
+  #levels { flex: 1; }
+  #levels button { padding-inline: 5px; flex: 1; }
+  #focusTopics { min-height: 48px; padding-inline: 8px; }
+  #focusTopics svg, #focusTopics span span { display: none; }
+}
+@media (max-width: 370px) {
+  #levels button { font-size: .76rem; padding-inline: 4px; }
+  #focusTopics { padding-inline: 6px; font-size: .76rem; }
+}
+/* Keep the meadow in view on classroom laptops. Longer programs scroll with the page. */
+@media (min-width: 821px) and (max-height: 920px) {
+  .hero { padding-block: 6px; }
+  body .container { padding-block: 6px 12px; }
+  #planControls, #focusSummary { margin-bottom: 8px; }
+  .card { padding-block: 14px 6px; }
+  .card-foot { margin-top: 2px; }
+  #exercise pre { padding-block: 10px; margin-top: 12px; line-height: 1.4; font-size: 1.125rem; }
+  #exercise .expression.compact { min-height: 64px; padding-block: 12px; }
+  #feedback.success { padding: 8px 12px; margin-top: 8px; }
+  #transfer { margin-top: 8px; }
+  .footer { padding-bottom: 10px; }
+}
+@media (min-width: 1280px) and (max-height: 730px) {
+  #planControls {
+    position: absolute;
+    top: 3px;
+    left: 46%;
+    transform: translateX(-50%);
+  }
+  .hero { min-height: 56px; }
+  body .container { padding-block: 4px; }
 }

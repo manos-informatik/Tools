@@ -2,8 +2,9 @@ import { byId, catalog, concept } from './catalog'
 import { defaults, limits, storageKey, type Policy } from './config'
 import { advance, materialize, resumeCourse, start, type Progress, type Stats } from './learning'
 import { check } from './check'
-import { animals, durationMinutes, menu, minute, reward, roundSize } from './pet'
-import { items, petProgress, slot, unlocked, type Item } from './pet-items'
+import { animals, durationMinutes, menu, minute } from './pet'
+import { items, petProgress, slot, unlocked, movable, type Item } from './pet-items'
+import { isMix } from './mix'
 import { achievements } from './achievements'
 
 function insist(ok: unknown): asserts ok {
@@ -38,6 +39,7 @@ function stats(s: Stats): Stats {
     streak: number(s.streak),
     misses: number(s.misses),
     mastered: flag(s.mastered),
+    mixed: s.mixed === undefined ? false : flag(s.mixed),
     last: number(s.last),
     due: number(s.due),
     dueTurn: number(s.dueTurn),
@@ -122,11 +124,11 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   if (data.pet === undefined) {
     // Older files earn the same coins for work already completed.
     for (const s of Object.values(p.stats)) {
-      p.pet.coins += s.right * reward.correct[0] + (s.interval ? reward.topic : 0)
+      p.pet.coins += s.right + (s.interval ? 5 : 0)
     }
     number(p.pet.coins)
   } else {
-    const { kind, name, hidden, coins, practiceHits, inventory } = data.pet
+    const { kind, name, hidden, coins, inventory, wallet } = data.pet
     insist(kind === null || (typeof kind === 'string' && Object.hasOwn(animals, kind)))
     const nickname = str(name, 20).trim()
     insist(kind ? nickname.length > 0 : !nickname)
@@ -140,7 +142,10 @@ export function deserialize(raw: string, now = Date.now()): Progress {
       if (Object.hasOwn(oldStock, food)) balance += number(oldStock[food]) * price
     }
     p.pet.coins = number(balance)
-    p.pet.practiceHits = number(practiceHits, roundSize - 1)
+    if (wallet !== undefined) {
+      p.pet.wallet = { pending: number(wallet.pending, 3), result: str(wallet.result, 80), run: number(wallet.run, 9) }
+      insist(Boolean(wallet.pending) === Boolean(wallet.result))
+    }
     const effect = data.pet.transformation
     for (const food of menu) {
       // These four foods did not exist in saves without a transformation field.
@@ -164,13 +169,14 @@ export function deserialize(raw: string, now = Date.now()): Progress {
       }
     }
     // Older versions only saved the unfinished practice round.
-    p.pet.life.practice = p.pet.practiceHits
+    const oldHits = (data.pet as { practiceHits?: number }).practiceHits
+    if (oldHits !== undefined) p.pet.life.practice = number(oldHits, 4)
     const life = data.pet.life
     if (life !== undefined) {
       const state = p.pet.life
       if (life.foodXp !== undefined) state.foodXp = number(life.foodXp)
       state.practice = number(life.practice)
-      insist(state.practice % roundSize === p.pet.practiceHits)
+      if (oldHits !== undefined) insist(state.practice % 5 === oldHits)
       const { learned, hits } = petProgress(p)
       number(hits)
       state.gold = number(life.gold, sum)
@@ -184,11 +190,25 @@ export function deserialize(raw: string, now = Date.now()): Progress {
       state.active = list(life.active)
       insist(state.active.every(k => state.owned.includes(k) || unlocked(k, learned)))
       insist(new Set(state.active.map(slot)).size === state.active.length)
+      if (life.spots !== undefined) {
+        insist(life.spots && typeof life.spots === 'object' && !Array.isArray(life.spots))
+        for (const [key, x] of Object.entries(life.spots)) {
+          const item = key as Item
+          insist(movable(item) && state.owned.includes(item))
+          state.spots[item] = number(x, 100)
+        }
+      }
     }
   }
   p.turns = number(data.turns)
   insist(sum === p.turns)
   p.sinceReview = number(data.sinceReview, p.turns)
+  if (data.plan !== undefined) {
+    const { level, focus, streak } = data.plan
+    number(level, 2)
+    insist(Array.isArray(focus) && focus.length <= catalog.length && focus.every(key => byId.has(key)))
+    p.plan = { level, focus: [...new Set(focus)], streak: number(streak, p.turns) }
+  }
   p.checked = flag(data.checked)
   p.draft = str(data.draft, 80)
   const { id, level, seed, mode, resume } = data.current
@@ -198,6 +218,12 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   insist(mode === 'foundation' ? known(resume) && (obsolete || concept(resume).requires.includes(id)) : resume === '')
   number(level, 2)
   p.current = { id, level, seed: number(seed, 4294967295), mode, resume }
+  function flags(key: string, round: Pick<Progress['current'], 'mix' | 'revealed'>) {
+    if (round.mix !== undefined) insist(flag(round.mix) && isMix(key))
+    if (round.revealed !== undefined) flag(round.revealed)
+    return { ...(round.mix && { mix: true }), ...(round.revealed && { revealed: true }) }
+  }
+  Object.assign(p.current, flags(id, data.current))
   // Earlier version 1 files have no manually skipped or paused topics.
   if (data.skipped !== undefined) {
     insist(Array.isArray(data.skipped) && data.skipped.length <= Object.keys(p.stats).length)
@@ -210,7 +236,7 @@ export function deserialize(raw: string, now = Date.now()): Progress {
       if (retired.includes(key)) continue
       insist(byId.has(key) && (key !== id || mode === 'foundation'))
       number(task.level, 2)
-      p.paused[key] = { level: task.level, seed: number(task.seed, 4294967295), draft: str(task.draft, 80) }
+      p.paused[key] = { level: task.level, seed: number(task.seed, 4294967295), draft: str(task.draft, 80), ...flags(key, task) }
     }
   }
   updateSymbols(p, now)
@@ -232,7 +258,7 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   if (obsolete) resumeCourse(p, now)
   if (p.checked) {
     const result = check(materialize(p.current), p.draft)
-    insist(result.valid && result.correct === p.stats[id].streak > 0)
+    insist(result.valid && (p.current.revealed || result.correct === p.stats[p.current.id].streak > 0))
   }
   return p
 }

@@ -927,3 +927,55 @@
   #store { height: auto; }
   #modal:has(#store) header { background: #17283e; border-radius: 9px; }
 }
+
+#meadow {
+  position: absolute;
+  inset: auto 0 0;
+  height: 74px;
+}
+#meadow .prop {
+  position: absolute;
+  bottom: 1px;
+  padding: 0;
+  align-items: end;
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  background: transparent;
+  filter: drop-shadow(0 3px 1px #050f2280);
+}
+#meadow .prop:active { cursor: grabbing; }
+.prop svg { width: 100%; pointer-events: none; }
+#meadow .prop:hover { filter: brightness(1.18); }
+#meadow .bedding { width: 48px; }
+#trail:not(.editing):has(#companion[data-state="sleep"]) .bedding,
+#trail.editing #companion { visibility: hidden; }
+#trail.editing .prop { outline: 1px dashed var(--primary); }
+#trail.editing .prop:focus-visible { outline: 2px solid white; }
+.garland {
+  position: absolute;
+  width: min(212px, 42%);
+  right: 0;
+  bottom: 62px;
+  display: flex;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 5px #ffe29566);
+}
+.garland svg { width: 25%; }
+#arrange {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  font-size: .86rem;
+  padding: 5px 12px;
+  background: #101e34;
+  border-radius: 12px;
+}
+#petBar:has(.editing) #petMenu { display: none; }
+#arrangeStart { width: 100%; margin-bottom: 12px; }
+@media (max-width: 640px) {
+  #petBar:has(.decorated) { flex-direction: column; align-items: stretch; }
+  #petBar:has(.decorated) #petMenu { align-self: center; }
+  #trail.decorated { flex: auto; }
+}

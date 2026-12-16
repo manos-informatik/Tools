@@ -1,3 +1,4 @@
+import type { Item } from './pet-items'
 import { durationMinutes, minute, type Pet } from './pet'
 
 // Keep the scenery and the decorative details on independent random sequences.
@@ -12,7 +13,8 @@ function shoreline(canvas: HTMLCanvasElement) {
     if (!canvas.clientWidth) return
     const w = canvas.width = Math.ceil(canvas.clientWidth / 2)
     canvas.height = 18
-    const g = canvas.getContext('2d')!
+    const g = canvas.getContext('2d')
+    if (!g) return
     const rand = generator(58)
     const mark = (x: number, y: number, width: number, height: number, color: string) => {
       g.fillStyle = color
@@ -43,6 +45,7 @@ function shoreline(canvas: HTMLCanvasElement) {
       mark(x, 11 + Math.floor(rand()*3), 1, 3, '#0b2036')
     }
   }
+  canvas.addEventListener('contextrestored', draw)
   new ResizeObserver(draw).observe(canvas)
   draw()
   return (snow: boolean) => {
@@ -83,7 +86,10 @@ function sleigh(g: CanvasRenderingContext2D, x: number, y: number) {
 // Keep the expensive terrain in a still layer. Only the sky effects need a clock.
 export function landscape(canvas: HTMLCanvasElement) {
   const setSnow = shoreline(document.querySelector<HTMLCanvasElement>('#shore')!)
-  const screen = canvas.getContext('2d')!
+  const context = canvas.getContext('2d')
+  if (!context) return () => {}
+  const screen = context
+  let theme: Item | undefined
   const still = document.createElement('canvas')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let timer: number | undefined
@@ -96,12 +102,16 @@ export function landscape(canvas: HTMLCanvasElement) {
     const start = active ? active.expiresAt - durationMinutes * minute : 0
     const width = canvas.clientWidth,
       height = canvas.clientHeight
+    if (!width || !height || screen.isContextLost?.()) return
+    const autumn = theme === 'dusk', city = theme === 'city', snow = theme === 'snow'
     const scale = Math.max(2, Math.round(width / 540))
     const w = (canvas.width = Math.ceil(width / scale)),
       h = (canvas.height = Math.ceil(height / scale))
     still.width = w
     still.height = h
-    const background = still.getContext('2d')!
+    const layerContext = still.getContext('2d')
+    if (!layerContext) return
+    const background = layerContext
     let g = background
     const layers: ((time: number) => void)[] = []
     const lake = Math.floor(h * 0.815)
@@ -119,7 +129,11 @@ export function landscape(canvas: HTMLCanvasElement) {
       box(x - r, y - r, 2 * r, 2 * r, grad)
     }
     const sky = g.createLinearGradient(0, 0, 0, lake)
-    ;['#090f23', '#101b39', '#142b50', '#214978', '#407e9d', '#71bace'].forEach((c, i) =>
+    const palette = city ? ['#100e29','#201540','#46246d','#834897','#ea6699','#ffafae']
+      : autumn ? ['#1f1938','#432753','#814260','#b95856','#ec9259','#ffd792']
+      : snow ? ['#101734','#192b53','#18536e','#297a8a','#59b8c5','#cdf3ff']
+      : ['#090f23', '#101b39', '#142b50', '#214978', '#407e9d', '#71bace']
+    palette.forEach((c, i) =>
       sky.addColorStop([0, 0.27, 0.54, 0.75, 0.91, 1][i], c),
     )
     box(0, 0, w, h, sky)
@@ -127,6 +141,14 @@ export function landscape(canvas: HTMLCanvasElement) {
 
     // Narrow screens leave less sky above the exercise.
     const high = width < 800 ? 0.135 : 0.23
+    if (snow) for (let x = 0; x < w; x++) {
+      const y = h * (.22 + .06 * Math.sin(x * 13/w) + .025 * Math.cos(x * 28/w))
+      const light = g.createLinearGradient(0, y - h*.18, 0, y + h*.08)
+      light.addColorStop(0, '#39ebb800')
+      light.addColorStop(.64, '#74ffc575')
+      light.addColorStop(1, '#81a9fd00')
+      box(x, y - h*.18, 1, h*.26, light)
+    }
     if (effect === 'rainbow') {
       const ribbon = document.createElement('canvas')
       ribbon.width = w
@@ -221,7 +243,8 @@ export function landscape(canvas: HTMLCanvasElement) {
     for (let x = -radius; x <= radius; x++)
       for (let y = -radius; y <= radius; y++) {
         const d = Math.hypot(x, y)
-        if (d < radius && Math.hypot(x - radius * 0.42, y + radius * 0.33) > radius * 0.91)
+        if (autumn && d < radius) box(mx + x, my + y, 1, 1, '#ffefaf')
+        else if (d < radius && Math.hypot(x - radius * 0.42, y + radius * 0.33) > radius * 0.91)
           box(mx + x, my + y, 1, 1, d > radius - 1.6 ? '#88cce4' : '#dcfaff')
       }
     if (effect === 'cloud') {
@@ -320,7 +343,7 @@ export function landscape(canvas: HTMLCanvasElement) {
           for (let d = 0; d < length; d++)
             if (d < length * 0.45 || rand() > 0.35) box(x + Math.floor(d * 0.47), top + d, 1, 1, light)
         }
-        if (effect === 'ice') {
+        if (snow || effect === 'ice') {
           const cap = Math.floor((h * .61 - top) * (.39 + .06 * Math.sin(x*.45) + .09 * detail()))
           if (cap > 0) {
             box(x, top, 1, cap, side > 0 ? '#b5e3fcab' : '#81b5df8c')
@@ -347,8 +370,20 @@ export function landscape(canvas: HTMLCanvasElement) {
         if (flight > 0 && flight < 1) sleigh(screen, (w+48)*flight-48, h*.145 + 3*Math.sin(time*.9))
       })
     }
+    if (city) {
+      const skyline = generator(847)
+      for (let x = 0; x < w; x += 16) {
+        const roof = Math.floor(h * (.46 + .25 * skyline()))
+        const light = ['#fa74c2','#89e9ff','#a799ff'][Math.floor(skyline() * 3)]
+        box(x, roof, 14, lake - roof, '#171639')
+        box(x, roof, 14, 1, light)
+        box(x + 12, roof, 2, lake - roof, '#43326b')
+        for (let y = roof + 4; y < lake; y += 5)
+          for (let j = 2; j <= 10; j += 4) if (skyline() > .38) box(x + j, y, 2, 2, light)
+      }
+    }
     const water = g.createLinearGradient(0, lake, 0, h)
-    water.addColorStop(0, '#2c7494')
+    water.addColorStop(0, city ? '#974d9e' : autumn ? '#d17b55' : '#2c7494')
     water.addColorStop(0.24, '#17436a')
     water.addColorStop(1, '#09162d')
     box(0, lake, w, h - lake, water)
@@ -378,6 +413,7 @@ export function landscape(canvas: HTMLCanvasElement) {
         if (rand() < 0.45) pine(x, y + 1, 3 + Math.floor((1 - i / (w * 0.39)) * int(23)), '#091c35')
       }
     }
+    if (autumn) box(0, h * .49, w, lake - h * .49, '#b937232e')
     // Warm cabin windows on the far shore.
     const cx = Math.floor(w * 0.79),
       cy = lake - 2
@@ -457,14 +493,23 @@ export function landscape(canvas: HTMLCanvasElement) {
     }
     frame()
   }
+  canvas.addEventListener('contextlost', () => {
+    clearTimeout(timer)
+    canvas.style.visibility = 'hidden'
+  })
+  canvas.addEventListener('contextrestored', () => { canvas.style.visibility = '' })
+  still.addEventListener('contextrestored', draw)
+  window.addEventListener('pageshow', draw)
   reduced.addEventListener('change', draw)
   document.addEventListener('visibilitychange', draw)
+  canvas.addEventListener('contextrestored', draw)
   new ResizeObserver(draw).observe(canvas)
   draw()
-  return (next: Pet['transformation']) => {
-    if (active === next) return
+  return (next: Pet['transformation'], sky?: Item) => {
+    if (active === next && sky === theme) return
+    theme = sky
     active = next
-    setSnow(active?.food === 'ice')
+    setSnow(theme === 'snow' || active?.food === 'ice')
     draw()
   }
 }

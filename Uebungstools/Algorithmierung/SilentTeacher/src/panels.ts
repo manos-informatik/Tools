@@ -59,7 +59,7 @@ function topics(p: Progress, activeId: string, select = false, checked: string[]
           let status = s.right + s.wrong ? 'In Arbeit' : 'Offen'
           if (p.skipped.includes(c.id)) status = 'Übersprungen'
           if (active === c) status = 'Aktuell'
-          if (s.mastered) status = 'Sicher'
+          if (s.mastered) status = s.mixed ? 'Im Mix gelöst' : 'Sicher'
           const badge = `<small class="${s.mastered ? 'ok' : active === c ? 'active' : ''}">${status}</small>`
           if (!select) {
             return `<button class="row topic-link" data-id="${c.id}" ${active === c ? 'aria-current="step"' : ''}>
@@ -198,8 +198,8 @@ export function teacherPanel(
   panel(
     'Lernmodus',
     `
-    <p>Pro Treffer gibt es je nach Schwierigkeit 1, 2 oder 3 Münzen. Dein Themenfortschritt bleibt gleich.</p>
-    <details><summary>Aktuelle Musterlösung</summary><div class="example">${problem(t, true)}${steps(t)}</div></details>
+    <p>Freies Üben zählt für Münzen. Der Themenfortschritt bleibt gleich. Die Schwierigkeit passt sich nach dem Start an.</p>
+    <details id="reveal"><summary>Aktuelle Musterlösung · ohne Wertung</summary><div class="example">${problem(t, true)}${steps(t)}</div></details>
     <details><summary>Lernkriterien</summary>
       <form id="criteria">
       ${Object.entries(fields)
@@ -215,7 +215,7 @@ export function teacherPanel(
     ${summary(p)}
     <div class="selection">
       <select aria-label="Schwierigkeit" id="level">
-        ${['Leicht', 'Mittel', 'Schwer'].map((l, i) => `<option value="${i}" ${i === (practice?.level ?? 1) ? 'selected' : ''}>${l}</option>`).join('')}
+        ${['Leicht', 'Mittel', 'Schwer'].map((l, i) => `<option value="${i}" ${i === (practice?.level ?? p.plan.level) ? 'selected' : ''}>${l}</option>`).join('')}
       </select>
       <button id="clear">Leeren</button>
       <button id="begin" class="primary"></button>

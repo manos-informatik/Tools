@@ -1,3 +1,5 @@
+import { meadow } from './meadow'
+import { slot, type Item } from './pet-items'
 import { companion } from './companion'
 import type { Progress } from './learning'
 import { close, panel } from './panels'
@@ -9,8 +11,9 @@ import { el, escape, icon } from './view'
 
 const preview = '<canvas width="32" height="26" aria-hidden="true"></canvas>'
 
-export function petPanel(progress: () => Progress, persist: () => void, setScenery: (effect: Pet['transformation']) => void) {
+export function petPanel(progress: () => Progress, persist: () => void, setScenery: (effect: Pet['transformation'], sky?: Item) => void) {
   const friend = companion(() => petProgress(progress()).known)
+  const yard = meadow(persist, friend.bed, () => friend.interact())
   const open = el('petMenu')
   const purse = el('purse')
   const modal = el<HTMLDialogElement>('modal')
@@ -45,7 +48,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
     const effect = pet.transformation
     // Only wake the clock at the next visible minute boundary, including expiry.
     if (effect) timer = window.setTimeout(tick, effect.expiresAt - now - (minutes - 1) * minute)
-    setScenery(pet.hidden ? null : effect)
+    setScenery(pet.hidden ? null : effect, pet.hidden ? undefined : pet.life.active.find(key => slot(key) === 'sky'))
     const look = { stage, active: pet.life.active, effect: effect?.food }
     const changed = pet !== current
     if (changed) {
@@ -68,6 +71,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
     if (changed) el('petLabel').innerHTML = !pet.kind ? 'Haustier wählen'
       : icon('paw') + (pet.hidden ? 'Haustier zeigen' : 'Haustier')
     el('trail').style.setProperty('--pet-size', [72, 77, 82, 87, 92, 96][stage] + 'px')
+    yard.sync(pet)
     purse.hidden = pet.hidden || (!pet.kind && !pet.coins)
     updateBalance(purse, pet.coins, !changed && !modal.open)
   }
@@ -133,7 +137,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
         if (pet === current) showChange(purse, pet.coins - before)
       }, { once: true })
     }
-    refreshShop = petStore(progress(), () => { persist(); sync() }, friend.interact, () => {
+    refreshShop = petStore(progress(), () => { persist(); sync() }, friend.interact, yard.arrange, () => {
       refreshShop = undefined
       choose(pet)
     }, () => {
