@@ -1,4 +1,5 @@
 import { section, task, type Params } from '../model'
+import { truthValue } from './boolean'
 
 const cmp = section('Vergleiche')
 function comparison(p: Params, sign: string, test: (a: number, b: number) => boolean) {
@@ -52,11 +53,7 @@ function binary(p: Params, and: boolean) {
   )
 }
 export const operators = [
-  logic('not', 'Negation', 'bool', (p) => {
-    const x = p.pick('aktiv', 'hell', 'fertig', 'sichtbar', 'offen', 'bereit', 'leer', 'laut'),
-      a = p.flip
-    return task(`!${x}`, !a, `boolean ${x} = ${a};`, `!${a} → ${!a}`, { Unverändert: a })
-  }),
+  logic('not', 'Negation', 'bool', p => truthValue(p, true)),
   logic('and', 'Logisches Und', 'bool pair', (p) => binary(p, true), ['0', '1', '2', '3']),
   logic('or', 'Logisches Oder', 'and', (p) => binary(p, false), ['0', '1', '2', '3']),
   logic('range', 'Bereich prüfen', 'and le gt', (p) => {

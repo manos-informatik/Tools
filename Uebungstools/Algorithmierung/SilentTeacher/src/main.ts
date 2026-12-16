@@ -16,10 +16,15 @@ import {
   type Round,
 } from './learning'
 import { signature } from './model'
-import { coinUnit, rewardPractice } from './pet'
+import { coinUnit } from './pet'
+import { recordAnswer, different } from './rewards'
+import { planControls } from './plan'
+import { isMix, mixes } from './mix'
+import type { Level } from './model'
 import { petPanel } from './pet-panel'
 import { petProgress, stages, tricks } from './pet-items'
 import { achievements } from './achievements'
+import { mainAwards } from './award-view'
 import { loadPanel, progressPanel, saveFile, solution, teacherPanel, type Practice } from './panels'
 import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
@@ -30,18 +35,30 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-icon]'))
   b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon!))
 const loaded = restore()
 let p = loaded.state
-type Session = Practice & { index: number; current: Round; checked: boolean; draft: string }
+type Session = Practice & {
+  index: number
+  streak: number
+  current: Round
+  checked: boolean
+  draft: string
+  recent: Map<string, string[]>
+}
 let practice: Session | undefined
 const state = () => practice ?? p
 const item = () => materialize(state().current)
 const input = el<HTMLInputElement>('answer')
+const form = el<HTMLFormElement>('form')
 const binary = el('binary')
 let options: HTMLButtonElement[] = []
 const feedback = el('feedback')
 const button = el<HTMLButtonElement>('submit')
 const exercise = el('exercise')
 el('warning').textContent = loaded.warning
-const friend = petPanel(() => p, persist, setScenery)
+// The exercise remains usable even on devices without a 2D canvas.
+const graphics = el<HTMLCanvasElement>('kitten').getContext('2d')
+el('petBar').hidden = !graphics
+const friend = graphics ? petPanel(() => p, persist, setScenery) : { sync() {}, react() {} }
+const syncPlan = planControls(() => p, () => replaceProgress(p))
 const practiceMisses = new Map<string, number>()
 
 function persist() {
@@ -66,9 +83,9 @@ function setOptions(labels: string[], truth: boolean) {
     opt.textContent = label
     opt.value = truth ? String(index === 0) : label
     opt.onclick = () => {
-      write(opt.value)
-      choose(opt.value)
-      button.focus()
+      if (state().checked) return
+      state().draft = opt.value
+      form.requestSubmit()
     }
     return opt
   })
@@ -86,6 +103,9 @@ binary.onkeydown = (e) => {
 }
 input.oninput = () => write(input.value)
 function render(focus = true, earned = 0) {
+  mainAwards(p, el('mainAwards'))
+  el('courseSettings').hidden = !!practice
+  if (!practice) syncPlan()
   friend.sync(state().current.level === 2)
   const r = state().current,
     t = item(),
@@ -96,8 +116,13 @@ function render(focus = true, earned = 0) {
   el('symbol').innerHTML = icon(c.group === catalog[0].group ? 'math' : 'code')
   el('topicGroup').textContent =
     r.mode === 'review' ? 'Wiederholung' : r.mode === 'foundation' ? 'Grundlagen' : c.group
-  el('topic').textContent = c.title
-  el('number').textContent = `Aufgabe ${practice ? practice.index + 1 : p.turns + Number(!checked)}`
+  el('topic').textContent = r.mix && isMix(r.id) ? mixes[r.id].title : c.title
+  if (r.mix) el('topicGroup').textContent = 'Kombiaufgabe'
+  el('number').textContent = `Aufgabe ${practice ? practice.index + 1 : p.turns + Number(!checked || !!r.revealed)}`
+  if (!practice) {
+    const ids = p.plan.focus.length ? p.plan.focus : catalog.map(c => c.id)
+    el('number').innerHTML += `<small>${ids.filter(id => p.stats[id].mastered).length} / ${ids.length} sicher</small>`
+  }
   el('banner').hidden = el('practiceTools').hidden = !practice
   el('transfer').hidden = !!practice
   el('transferStatus').textContent = ''
@@ -116,8 +141,13 @@ function render(focus = true, earned = 0) {
   input.readOnly = checked
   binary.hidden = !input.hidden
   choose(state().draft)
-  for (const opt of options) opt.disabled = checked
-  button.innerHTML = checked ? 'Weiter' + icon('next') : 'Prüfen' + icon('enter')
+  for (const opt of options) {
+    opt.disabled = checked
+    if (checked && opt.value === String(t.answer)) opt.classList.add('correct')
+    else if (checked && opt.value === state().draft) opt.classList.add('incorrect')
+  }
+  button.hidden = input.hidden && !checked
+  button.innerHTML = button.hidden ? '' : checked ? 'Weiter' + icon('next') : 'Prüfen' + icon('enter')
   el('promptActions').hidden = true
   feedback.replaceChildren()
   feedback.className = ''
@@ -132,18 +162,25 @@ function render(focus = true, earned = 0) {
     else if (!practice && remaining === p.skipped.length) {
       success = 'Richtig! Unter „Fortschritt“ kannst du übersprungene Themen nachholen.'
     }
-    if (earned && p.pet.kind && !p.pet.hidden) success += ` · +${earned} ${coinUnit(earned)}`
+    if (r.revealed) success = 'Richtig! Mit Musterlösung · ohne Wertung'
+    else if (p.pet.kind && !p.pet.hidden) {
+      if (earned) success += ` · +${earned} ${coinUnit(earned)}`
+      if (p.pet.wallet.pending) {
+        success += ` · ${p.pet.wallet.pending} ${coinUnit(p.pet.wallet.pending)} vorgemerkt`
+        if (!p.pet.coins) success += ' · Löse noch eine Aufgabe mit anderem Ergebnis.'
+      }
+    }
     feedback.innerHTML = ok
       ? icon('check') + success
       : `<div><span class="correction"><span class="sr-only">Deine Antwort </span><s>${escape(attempt)}</s> → <span class="sr-only">Richtig ist </span><b>${escape(answerText(t))}</b></span>${steps(t)}</div>`
   }
-  const { distinct } = requirements(p.policy, t, stats, c.id)
+  const { distinct } = requirements(p.policy, stats, c.id)
   const n = stats.mastered ? distinct : Math.min(stats.evidence.length, distinct)
   const meter = el('meter')
   meter.title = `${c.title} · ${n} von ${distinct} verschiedenen Treffern · Serie ${stats.streak}`
   meter.setAttribute('aria-label', meter.title)
   meter.innerHTML = practice
-    ? ['Leicht', 'Mittel', 'Schwer'][practice.level]
+    ? ['Leicht', 'Mittel', 'Schwer'][r.level]
     : Array.from({ length: distinct }, (_, i) => `<i class="${i < n ? 'filled' : ''}"></i>`).join('')
   el('hint').classList.toggle('emphasis', stats.misses >= 2 && !practice)
   el('hint').innerHTML =
@@ -157,15 +194,18 @@ function render(focus = true, earned = 0) {
 
 function practiceNext() {
   if (!practice) return
-  const { ids, level } = practice
+  const { ids, level, streak, current, recent } = practice
+  recent.set(current.id, [signature(item()), ...(recent.get(current.id) ?? [])].slice(0, 5))
   const id = ids[++practice.index % ids.length]
-  practice.current = freshRound(id, level, [signature(item())])
+  const difficulty = Math.max(0, Math.min(2, level + Math.floor(streak / 3) - (practiceMisses.get(id) ?? 0))) as Level
+  practice.current = freshRound(id, difficulty, recent.get(id) ?? [], 'learn', '',
+    t => !p.pet.wallet.pending || different(p.pet, t))
   practice.checked = false
   practice.draft = ''
   render()
 }
 
-el('form').onsubmit = (e) => {
+form.onsubmit = (e) => {
   e.preventDefault()
   const before = p.pet.coins
   if (state().checked) {
@@ -174,13 +214,12 @@ el('form').onsubmit = (e) => {
   } else {
     const raw = state().draft
     if (!input.hidden && raw === 'Lehrkraft') {
-      const testCoins = 1_000_000
-      p.pet.coins += testCoins
+      p.pet.coins += 1_000_000
       state().draft = ''
       persist()
       render()
       feedback.className = 'success'
-      feedback.textContent = `Testguthaben · +${testCoins.toLocaleString('de-DE')} Münzen`
+      feedback.textContent = 'Testguthaben · +1.000.000 Münzen'
       return
     }
     const result = check(item(), raw)
@@ -201,11 +240,15 @@ el('form').onsubmit = (e) => {
     const previous = petProgress(p)
     if (practice) {
       practice.checked = true
-      practiceMisses.set(round.id, result.correct ? 0 : misses + 1)
-      if (result.correct) rewardPractice(p.pet, round.level)
+      if (!round.revealed) {
+        practiceMisses.set(round.id, result.correct ? 0 : misses + 1)
+        practice.streak = result.correct ? practice.streak + 1 : 0
+        recordAnswer(p.pet, round.level, item(), result.correct, true)
+      }
     } else submit(p, raw)
-    if (!practice || result.correct) persist()
+    persist()
     render(true, p.pet.coins - before)
+    if (round.revealed) return
     const award = !earnedBefore && stats.interval > 0
       ? achievements(p).find(a => a.earned && a.section === section)
       : undefined
@@ -243,6 +286,7 @@ el('hint').onclick = () => {
     'learn',
     '',
     variant ? (ex) => ex.variant === variant : undefined,
+    r.mix,
   )
   solution(materialize(alternative), 'Beispiel · ' + concept(r.id).title)
 }
@@ -259,6 +303,12 @@ el('progress').onclick = () =>
     replaceProgress(p)
   }, persist)
 el('saveFile').onclick = () => saveFile(p, el('transferStatus'))
+el('mainAwards').onclick = () => {
+  el('progress').click()
+  el<HTMLDetailsElement>('achievements').open = true
+  el('achievements').querySelector('summary')!.focus()
+}
+el('modal').addEventListener('close', () => mainAwards(p, el('mainAwards')))
 const picker = el<HTMLInputElement>('file')
 el('loadFile').onclick = () => picker.click()
 picker.onchange = () => {
@@ -269,7 +319,15 @@ picker.onchange = () => {
     el('transferStatus').textContent = 'Lernstand geladen. Du kannst direkt weiterarbeiten.'
   })
 }
-el('teacher').onclick = () =>
+function reveal() {
+  if (state().checked) return
+  state().current.revealed = true
+  p.pet.wallet.run = 0
+  if (practice) practice.streak = 0
+  else p.plan.streak = 0
+  persist()
+}
+el('teacher').onclick = () => {
   teacherPanel(
     p,
     state().current.id,
@@ -277,8 +335,9 @@ el('teacher').onclick = () =>
     practice,
     (settings) => {
       practiceMisses.clear()
-      const current = freshRound(settings.ids[0], settings.level, [signature(item())])
-      practice = { ...settings, current, index: 0, checked: false, draft: '' }
+      const current = freshRound(settings.ids[0], settings.level, [signature(item())], 'learn', '',
+        t => !p.pet.wallet.pending || different(p.pet, t))
+      practice = { ...settings, current, streak: 0, index: 0, checked: false, draft: '', recent: new Map() }
       render()
     },
     () => {
@@ -286,12 +345,20 @@ el('teacher').onclick = () =>
       render(false)
     },
   )
+  const details = el<HTMLDetailsElement>('reveal')
+  details.ontoggle = () => {
+    if (details.open && details.isConnected) reveal()
+  }
+}
 el('end').onclick = () => {
   practice = undefined
   render()
 }
 el('skip').onclick = practiceNext
-el('solution').onclick = () => solution(item(), 'Musterlösung')
+el('solution').onclick = () => {
+  reveal()
+  solution(item(), 'Musterlösung · ohne Wertung')
+}
 const screenButton = el('fullscreen')
 screenButton.hidden = !document.fullscreenEnabled
 screenButton.onclick = async () => {

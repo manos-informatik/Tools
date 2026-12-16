@@ -15,6 +15,7 @@
   </head>
   <body>
     <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="skyGlow" aria-hidden="true"></div>
     <header class="hero">
       <div class="brand">
         <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" shape-rendering="crispEdges">
@@ -39,9 +40,17 @@
         <button id="music" aria-label="Hintergrundmusik" aria-pressed="false"></button>
         <button id="fullscreen" title="Vollbild" aria-label="Vollbild" data-icon="expand"></button>
       </nav>
+      <button id="mainAwards" hidden aria-haspopup="dialog"></button>
     </header>
     <main class="container">
       <div class="workspace">
+        <div id="courseSettings">
+          <div id="planControls">
+            <div id="levels" role="group" aria-label="Einstiegsniveau"></div>
+            <button id="focusTopics" aria-label="Themen wählen" title="Übungsschwerpunkte wählen" aria-haspopup="dialog"></button>
+          </div>
+          <div id="focusSummary" hidden></div>
+        </div>
         <div id="banner" hidden><span>Freies Üben</span><button id="end">Beenden</button></div>
         <article class="card" aria-labelledby="topic">
           <div class="card-head">
@@ -97,6 +106,11 @@
         <p id="warning" role="status"></p>
       </div>
     </main>
+    <div id="arrange" class="actions" hidden>
+      <span>Anheben und absetzen oder mit ← und → verschieben</span>
+      <button id="arrangeReset">Standardplätze</button>
+      <button id="arrangeDone" class="primary">Fertig</button>
+    </div>
     <section id="petBar" aria-label="Haustier">
       <canvas id="shore" aria-hidden="true"></canvas>
       <button id="petMenu" aria-haspopup="dialog">
@@ -105,10 +119,14 @@
         <span id="purse" class="coins" hidden></span>
       </button>
       <div id="trail" hidden>
+        <div id="meadow"></div>
+        <div id="landing" hidden aria-hidden="true"></div>
         <button id="companion">
           <canvas width="32" height="34" aria-hidden="true"></canvas>
           <span id="reaction" aria-hidden="true"></span>
         </button>
+        <canvas id="yardEffects" hidden aria-hidden="true"></canvas>
+        <button id="roast" hidden><span></span><i aria-hidden="true"></i></button>
       </div>
       <span class="sr-only" id="petStatus" role="status"></span>
     </section>

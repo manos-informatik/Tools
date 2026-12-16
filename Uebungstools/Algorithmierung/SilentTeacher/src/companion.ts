@@ -4,6 +4,7 @@ import { activities, celebration, frameMs, pastimes, performances, recline, sequ
 import { tricks, type Look, type Trick } from './pet-items'
 import { drawTrick } from './pet-scene'
 import { el } from './view'
+import { approach, yardPlay, type Visit } from './yard-play'
 
 const awakeFor = 15_000
 const pick = <T>(options: readonly T[]) => options[Math.floor(Math.random() * options.length)]
@@ -28,9 +29,11 @@ export function companion(knownTricks: () => Trick[]) {
   signal.setAttribute('aria-hidden', 'true')
   button.append(signal)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const game = yardPlay()
   let animal: Animal | null = null
   let name = ''
   let x = 0
+  let home: number | null = null
   let altitude = 0
   let direction = 1
   let animation = 0
@@ -72,7 +75,11 @@ export function companion(knownTricks: () => Trick[]) {
   function draw(next: Pose, frame = 0) {
     pose = next
     step = frame
-    if (animal && !signal.firstChild) drawPet(canvas, animal, pose, step, look)
+    if (!animal || signal.firstChild) return
+    const away = look.effect === 'cloud' && button.dataset.state === 'awake'
+    // The empty bed stays at home when the pet floats away on a cloud.
+    const style = away ? { ...look, active: look.active.filter(k => !['basket','pillow','quilt'].includes(k)) } : look
+    drawPet(canvas, animal, pose, step, style)
   }
   function update(next: Look) {
     if (next.stage === look.stage && next.active === look.active && next.effect === look.effect) return
@@ -127,6 +134,14 @@ export function companion(knownTricks: () => Trick[]) {
   }
   new ResizeObserver(() => place()).observe(trail)
 
+  function bed(center: number | null) {
+    home = center
+    if (home !== null && button.dataset.state === 'sleep') {
+      x = home - button.offsetWidth / 2
+      place()
+    }
+  }
+
   function land() {
     if (!altitude) return
     altitude = 0
@@ -142,6 +157,9 @@ export function companion(knownTricks: () => Trick[]) {
       const rise = lift + (12 - lift) * ease(elapsed / 1800)
       altitude = rise * ease((awakeFor - elapsed) / (awakeFor - settleAt))
       x = origin + drift * ease(elapsed / awakeFor)
+      if (home !== null && elapsed > settleAt) {
+        x += (home - button.offsetWidth / 2 - x) * ease((elapsed - settleAt) / (awakeFor - settleAt))
+      }
       place()
     }
   }
@@ -177,6 +195,7 @@ export function companion(knownTricks: () => Trick[]) {
   }
 
   function sleep() {
+    endVisit()
     land()
     endTrick()
     clearSignal()
@@ -184,6 +203,7 @@ export function companion(knownTricks: () => Trick[]) {
     cancelAnimationFrame(animation)
     window.clearTimeout(timer)
     button.dataset.state = 'sleep'
+    bed(home)
     if (!animal) return
     const kind = animal
     button.setAttribute('aria-label', name + ' schläft. Zum Streicheln antippen.')
@@ -238,8 +258,18 @@ export function companion(knownTricks: () => Trick[]) {
     el('petStatus').textContent = ''
   }
 
+  function stroll(dt: number, elapsed: number, distance: number) {
+    if (distance <= 0) return
+    const speed = Math.max(24, Math.min(90, distance / 11))
+    const pace = Math.min(1, (settleAt - elapsed) / 650)
+    x += direction * speed * pace * Math.min(dt, 80) / 1000
+    if (x >= distance) direction = -1
+    else if (x <= 0) direction = 1
+  }
+
   function interact(food?: Food, levelUp?: string) {
     if (!animal) return
+    endVisit()
     endTrick()
     stars.replaceChildren()
     clearSignal()
@@ -276,6 +306,7 @@ export function companion(knownTricks: () => Trick[]) {
     const trick = known.length && Math.random() < .5 ? pick(known) : undefined
     const moves = trick ? performances[trick] : activities[pick(pastimes[kind])].moves
     const playAt = 42 + Math.floor(Math.random() * 16)
+    let returnFrom: number | undefined
     let previous = start
     let lastFrame = -1
     function tick(now: number) {
@@ -311,13 +342,17 @@ export function companion(knownTricks: () => Trick[]) {
         if (reaction.firstChild) reaction.replaceChildren()
         const distance = trail.clientWidth - button.offsetWidth
         if (distance > 0) {
-          const speed = Math.max(24, Math.min(90, distance / 11))
-          const pace = Math.min(1, (settleAt - elapsed) / 650)
-          x += direction * speed * pace * Math.min(now - previous, 80) / 1000
-          if (x >= distance || x <= 0) direction *= -1
+          stroll(now - previous, elapsed, distance)
           place()
           if (look.effect === 'star' && frame !== lastFrame && frame % 3 === 0) leaveStar()
         }
+      }
+      if (home !== null && elapsed > settleAt - 2200 && !floating) {
+        returnFrom ??= x
+        const destination = home - button.offsetWidth / 2
+        direction = destination < returnFrom ? -1 : 1
+        x = returnFrom + (destination - returnFrom) * ease((elapsed - settleAt + 2200) / 2200)
+        place()
       }
       previous = now
       if (lastFrame !== frame) {
@@ -335,7 +370,127 @@ export function companion(knownTricks: () => Trick[]) {
     }
     animation = requestAnimationFrame(tick)
   }
+  function endVisit() {
+    game.stop()
+    if (button.dataset.visit) el('petStatus').textContent = ''
+    delete button.dataset.visit
+    canvas.style.scale = ''
+  }
+
+  function visit(target: Visit) {
+    if (!animal || (target.id === 'fire' && game.take())) return
+    const waking = button.dataset.state === 'sleep'
+    const kind = animal
+    endVisit()
+    endTrick()
+    clearSignal()
+    land()
+    cancelAnimationFrame(animation)
+    window.clearTimeout(timer)
+    stars.replaceChildren()
+    reaction.classList.remove('dreaming', 'left')
+    reaction.replaceChildren()
+    button.dataset.state = 'awake'
+    button.dataset.visit = target.id
+    button.setAttribute('aria-label', name + ' spielt. Zum Streicheln antippen.')
+    timer = window.setTimeout(sleep, awakeFor)
+    const start = performance.now()
+    const still = reduced.matches
+    const nest = target.node.classList.contains('bedding')
+    let playing = false, finished = false
+    let previous = start, lastFrame = -1
+    let returning: number | undefined
+    let destination: ReturnType<typeof approach> | undefined
+
+    function tick(now: number) {
+      if (!target.node.isConnected || document.hidden) return sleep()
+      const elapsed = Math.max(0, now - start)
+      if (elapsed >= awakeFor) return sleep()
+      const dt = Math.max(0, now - previous)
+      if (dt < (still ? 100 : 16) && lastFrame >= 0) {
+        animation = requestAnimationFrame(tick)
+        return
+      }
+      previous = now
+      const frame = still ? 0 : Math.floor(elapsed / (finished ? frameMs : 80))
+      const size = button.offsetWidth
+      const width = trail.clientWidth
+      const center = target.node.offsetLeft
+      const floating = look.effect === 'cloud'
+      let next: Pose = 'idle', offset = 0, scale = 1
+      if (waking && !still && elapsed < 240) {
+        next = stretchFrames[Math.floor(elapsed / 80) * 2]
+      } else if (!playing && !finished) {
+        if (!destination || destination.center !== center || destination.width !== width || destination.size !== size)
+          destination = approach(target, x, size, width)
+        const { goal, facing } = destination
+        const delta = goal - x
+        const stride = Math.max(360, width * .88) * dt / 1000
+        if (still || Math.abs(delta) <= stride) {
+          x = goal
+          direction = facing
+          if (!target.airborne()) {
+            playing = true
+            game.start(target, name, still)
+          }
+        } else {
+          direction = Math.sign(delta)
+          x += direction * stride
+          next = 'walk'
+        }
+      }
+      if (playing) {
+        const action = game.frame({ kind, look, center: x + size/2, direction, size })
+        if (action) {
+          next = action.pose
+          offset = action.shift ?? 0
+          scale = action.scale ?? 1
+        } else {
+          endVisit()
+          button.setAttribute('aria-label', name + ' ist wach. Erneut streicheln.')
+          playing = false
+          finished = true
+          lastFrame = -1
+          if (nest) return sleep()
+          // Leave the toy accessible for another click as the pet walks away.
+          if (!still) direction = x + size/2 < center ? -1 : 1
+        }
+      }
+      if (finished && !still) {
+        if (home !== null && elapsed > settleAt - 2300) {
+          returning ??= x
+          const destination = home - size/2
+          direction = destination < returning ? -1 : 1
+          x = returning + (destination - returning) * ease((elapsed - settleAt + 2300)/2300)
+        } else if (elapsed < settleAt) {
+          stroll(dt, elapsed, width - size)
+        }
+        next = 'walk'
+      }
+      if (!still && elapsed >= settleAt) {
+        button.dataset.state = 'settling'
+        next = settleFrames[Math.floor((elapsed - settleAt) / frameMs)]
+      }
+      if (floating) {
+        altitude = still ? 0 : 10 * ease(elapsed/480) * ease((awakeFor-elapsed)/1400)
+        next = recline(typeof next === 'object' ? next : next === 'eat' ? { face: 'lick' } : undefined)
+      }
+      place(offset)
+      canvas.style.transform = `scaleX(${direction})`
+      canvas.style.scale = String(scale)
+      if (frame !== lastFrame || (still && playing)) {
+        if (next === 'walk' && look.effect === 'star' && frame%2 === 0) leaveStar()
+        draw(next, frame)
+        lastFrame = frame
+      }
+      if (!finished || !still) animation = requestAnimationFrame(tick)
+    }
+    tick(start)
+  }
+  function interruptVisit() {
+    if (button.dataset.visit) sleep()
+  }
   button.onpointerdown = (event) => button.setPointerCapture(event.pointerId)
   button.onclick = () => interact()
-  return { show, interact, update, react, difficulty(value: boolean) { hard = value } }
+  return { show, interact, update, react, bed, visit, interruptVisit, difficulty(value: boolean) { hard = value } }
 }

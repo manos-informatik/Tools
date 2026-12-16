@@ -3,10 +3,10 @@ import { achievements } from './achievements'
 import { awardList, showcase } from './award-view'
 import type { Progress } from './learning'
 import { panel, close } from './panels'
-import { animals, buy, coinUnit, durationMinutes, feed, foods, menu, minutesLeft, reward, roundSize,
+import { animals, buy, coinUnit, durationMinutes, feed, foods, menu, minutesLeft,
   transformations, type Food } from './pet'
 import { pixels, type Sprite } from './pet-art'
-import { itemKeys, items, petProgress, stages, topicXp, trickKeys, tricks, unlocked, useItem, wearable,
+import { itemKeys, items, petProgress, stages, topicXp, trickKeys, tricks, unlocked, useItem, wearable, movable,
   type Trick } from './pet-items'
 import { petScene } from './pet-scene'
 import { el, escape, icon } from './view'
@@ -44,7 +44,7 @@ const trickIcons: Record<Trick, Sprite> = {
   choose: 'apple', jump: 'spark', collect: 'comet', dance: 'note', route: 'flow', finale: 'crown',
 }
 
-export function petStore(p: Progress, save: () => void, eat: (food: Food, levelUp?: string) => void, edit: () => void, hide: () => void) {
+export function petStore(p: Progress, save: () => void, eat: (food: Food, levelUp?: string) => void, arrange: () => void, edit: () => void, hide: () => void) {
   const { pet } = p
   if (!pet.kind) return
   const { life } = pet
@@ -115,8 +115,9 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
     goods.innerHTML = menu.map(row).join('') + `
       <details>
       <summary>Wie verdiene ich Münzen?</summary>
-      <p>Leicht bringt ${reward.correct[0]} Münze, Mittel ${reward.correct[1]} und Schwer ${reward.correct[2]} Münzen. Für ein erstmals sicheres Thema gibt es ${reward.topic} Münzen extra.</p>
-      <p>Im freien Üben gibt es nach ${roundSize} richtigen Antworten ${reward.practice} Münzen zusätzlich. Du hast ${pet.practiceHits} von ${roundSize} geschafft.</p>
+      <p>Eine richtige Antwort merkt 1, 2 oder 3 Münzen vor. Löse eine Aufgabe mit einem anderen Ergebnis, um beide Beträge zu bekommen.</p>
+      <p>Beim fünften Treffer in Folge erhältst du 5 Münzen extra, beim zehnten 10. Das erste Sichern eines Themas bringt 10 Münzen. Mit Musterlösung zählt die Aufgabe nicht.</p>
+      <p>Vorgemerkt · ${pet.wallet.pending} · Serie ${pet.wallet.run} / 10</p>
       <p>Fehler kosten nichts. Dein Tier kann jederzeit ohne Futter schlafen.</p>
     </details>`
     function stock() {
@@ -161,10 +162,11 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
 
   function outfit(gear: boolean) {
     receipt.textContent = gear ? 'Gekauftes Zubehör kannst du jederzeit an- und ablegen.'
-      : 'Tippe zum Spielen auf dein Tier oder auf einen Gegenstand in der Landschaft.'
+      : 'Tippe unten auf der Wiese einen Gegenstand an. Ziehe ihn zum Umstellen oder wirf den Ball mit Schwung.'
     const keys = itemKeys.filter(key => wearable(key) === gear)
     function list() {
-      goods.innerHTML = '<div class="pet-grid">' + keys.map(key => {
+      const movableItems = !gear && life.active.some(movable)
+      goods.innerHTML = (movableItems ? '<button id="arrangeStart" class="secondary">Spielwiese einrichten</button>' : '') + '<div class="pet-grid">' + keys.map(key => {
         const item = items[key]
         const owned = life.owned.includes(key) || unlocked(key, learned)
         const on = life.active.includes(key)
@@ -175,6 +177,10 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
           ${pixels(key)}<strong>${item.name}</strong><span>${action}</span>
         </button>`
       }).join('') + '</div>'
+      if (movableItems) el('arrangeStart').onclick = () => {
+        close()
+        arrange()
+      }
       for (const key of keys) {
         el('item-' + key).onclick = () => {
           if (!useItem(pet, key, learned)) return

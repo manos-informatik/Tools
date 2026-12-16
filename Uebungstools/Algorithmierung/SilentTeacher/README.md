@@ -1,21 +1,23 @@
 # Java – Silent Learning
 
-Eine deutschsprachige Lernanwendung ab Klasse 8 mit 71 Kompetenzen, 71 Aufgabengeneratoren und zehn Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
+Eine deutschsprachige Lernanwendung ab Klasse 8 mit 70 Kompetenzen, zwei Arten von Kombiaufgaben und zehn Themenbereichen. Läuft im Browser ohne Konto, Backend, Tracking, externe Schriften oder weitere Dienste.
 
 ## Unterricht
 
 - Nach der Veröffentlichung [GitHub Pages](https://manos-informatik.github.io/Tools/Uebungstools/Algorithmierung/SilentTeacher/) oder die lokale `index.html` öffnen. Die erste Aufgabe erscheint direkt.
-- Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Wahrheitswerten mit den Pfeiltasten auswählen und mit Enter bestätigen. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
+- Wähle **Anfänger** für einen Einstieg mit Java-Variablen, **Fortgeschritten** für Kombinationen aus mehreren Anweisungen oder **Profi** für Verzweigungen und Schleifen. Du kannst jederzeit wechseln. Mit sicheren Antworten werden die Aufgaben anspruchsvoller. Bei Schwierigkeiten kommen wieder kleinere Schritte.
+- Unter **Themen wählen** kannst du ganze Bereiche markieren oder über den Pfeil einzelne Themen aufklappen. Die Auswahl zählt für deinen Kurs und bleibt beim Speichern erhalten. Mit **Ganzer Kurs** kehrst du zur allgemeinen Reihenfolge zurück.
+- Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Auswahlaufgaben genügt ein Klick oder ein Antippen. Mit der Tastatur wählst du über die Pfeiltasten und bestätigst mit Enter oder der Leertaste. Die Rückmeldung erscheint sofort. „Weiter“ bringt dich zur nächsten Aufgabe. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
 - Nach einem Fehler wählst du **Hilfsprompt für KI-Hilfe kopieren**. Füge den Text in den Chat deiner KI-Hilfe ein und sende ihn ab. Er enthält das Thema, die Aufgabe mit dem vollständigen Java-Code und deine Eingabe. Falls das Kopieren blockiert ist, erscheint der markierte Text zum manuellen Kopieren. Mit **Als Bild exportieren** speicherst du die Aufgabe und deinen Versuch als PNG. Die Seite verschickt nichts.
 - Der Lautsprecher schaltet **Am stillen See** ein und aus. Das Instrumentalstück mit 62 Schlägen pro Minute läuft in einer Schleife. Der Browser erzeugt die Musik lokal. Beim Öffnen der Seite bleibt sie aus.
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
-- „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär.
+- „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär. Öffnest du die Lösung der aktuellen Aufgabe vor dem Prüfen, bleibt diese Aufgabe ohne Wertung. Ein anderes gelöstes Beispiel darfst du jederzeit ansehen.
 
-Nach der Addition als kurzem Einstieg arbeitest du direkt mit Variablen. Nach einer kurzen Übung zur Multiplikation vergleichst du `int`- und `float`-Division und bestimmst mit `%` den Rest. Bei [`random()` in Processing](https://processing.org/reference/random_) bestimmst du die kleinste und größte mögliche ganze Zahl nach der Umwandlung mit `(int)`.
+Beim Einstieg für Anfänger liest du zuerst den Wert einer Variablen aus einer Java-Anweisung ab. Nach einer kurzen Übung zur Multiplikation vergleichst du `int`- und `float`-Division und bestimmst mit `%` den Rest. Bei [`random()` in Processing](https://processing.org/reference/random_) bestimmst du die kleinste und größte mögliche ganze Zahl nach der Umwandlung mit `(int)`.
 
-Bei einfachen Themen reichen in der Standardeinstellung zwei verschiedene Aufgaben mit unterschiedlichen Ergebnissen, die du direkt hintereinander richtig löst. Eine davon muss mindestens mittelschwer sein. Zwischen `++` und `--` übst du das Kopieren und Tauschen von Variablenwerten. Im regulären Kurs folgen auf die Schleifen die Flussdiagramme, danach Funktionen und Arrays.
+Bei einfachen Themen reichen in der Standardeinstellung zwei verschiedene Aufgaben mit unterschiedlichen Ergebnissen, die du direkt hintereinander richtig löst. Eine davon muss mindestens mittelschwer sein. Zwei richtig gelöste Kombiaufgaben können mehrere Grundlagen auf einmal sichern. Im Fortschritt erkennst du sie an „Im Mix gelöst“. Später werden sie einzeln überprüft. Im regulären Kurs folgen auf die Schleifen die Flussdiagramme, danach Funktionen und Arrays.
 
 ## Flussdiagramme
 
@@ -28,8 +30,8 @@ Nach einer falschen Antwort siehst du die beiden Ausgabefolgen und den entscheid
 Über **Haustier wählen** am unteren Rand kannst du eine Katze, einen Hund, ein Kaninchen, einen Fuchs, einen Pinguin oder einen Drachen auswählen und dem Tier einen Namen geben. Die Auswahl ist freiwillig.
 
 - Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. Beim Streicheln schnurrt die Katze lautlos und knetet mit den Vorderpfoten. Der Hund wedelt und das Kaninchen hoppelt.
-- Dein Tier wird langsamer, gähnt und legt den Kopf ab. 15 Sekunden nach dem letzten Streicheln oder Füttern schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
-- Für eine richtige Antwort erhältst du auf der leichten Stufe 1 Münze, auf der mittleren 2 und auf der schweren 3. Für ein erstmals sicheres Thema gibt es 5 Münzen extra. Beim freien Üben erhältst du nach jeweils fünf richtigen Antworten 2 Münzen zusätzlich. Fehler kosten nichts.
+- Dein Tier wird langsamer, gähnt und legt den Kopf ab. Spätestens 15 Sekunden nach dem letzten Streicheln, Füttern oder Spielen schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
+- Die erste richtige Antwort merkt je nach Schwierigkeit 1, 2 oder 3 Münzen vor. Sobald du eine weitere Aufgabe mit einem anderen Ergebnis richtig löst, bekommst du beide Beträge. Ein Fehler lässt vorgemerkte Münzen stehen und beendet deine Serie. Nach fünf Treffern in Folge gibt es 5 Münzen extra, nach zehn weitere 10. Das erste Sichern des gerade bearbeiteten Themas bringt 10 Münzen. Diese Regeln gelten auch beim freien Üben, dort entfällt der Themenbonus.
 - Am Münzzähler steigt der gewonnene Betrag kurz in Grün auf. Beim Einkaufen siehst du jede Ausgabe in Orange. Wenn du den Laden schließt, zeigt der untere Zähler die Summe deiner Ausgaben. Bei reduzierter Bewegung erscheinen die Beträge ohne Animation.
 - Während du übst, reagiert dein schlafendes Tier mit kleinen Zeichen. Nach jedem dritten Treffer siehst du kurz seinen Lieblingstraum. Wenn du eine schwierige Aufgabe nach mehreren Versuchen löst, freut es sich besonders.
 
@@ -37,11 +39,31 @@ Nach einer falschen Antwort siehst du die beiden Ausgabefolgen und den entscheid
 
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
 - **Zubehör** enthält unter anderem Rennkappe, Gaming-Headset, Neonvisier, Schleife, Krone und Sternenumhang. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz.
-- **Zuhause** lässt dich die Landschaft wechseln und das Zuhause einrichten. Tippe in der Neonstadt auf den Rennwagen oder den Spielautomaten, um mit deinem Tier zu spielen. Auf dem Platz des Rennwagens kann auch der Spielball stehen, auf dem des Automaten die Waldhütte. Zubehör und Einrichtung kaufst du nur einmal.
-- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Addition kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Für alle fünf gesicherten Flussdiagramm-Themen lernt es „Wegweiser“ und folgt an einer Raute dem Weg zum Stern. Insgesamt gibt es zwölf Tricks. Nach Addition und Multiplikation kann dein Haustier Pfötchen geben. Für das „Große Finale“ brauchst du die 65 Themen des Java-Grundkurses. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
+- **Zuhause** lässt dich die Landschaft wechseln und Gegenstände auf der Spielwiese aufstellen. Du kannst zwischen Spielball und Rennwagen sowie zwischen Waldhütte und Spielautomat wechseln. Zubehör und Einrichtung kaufst du nur einmal.
+- **Tricks** zeigt dir, welche Themen dein Tier schon gelernt hat. Nach der Initialisierung kann es winken. Sichere die Schleifen, um drei Sprünge vorführen zu lassen. Für alle fünf gesicherten Flussdiagramm-Themen lernt es „Wegweiser“ und folgt an einer Raute dem Weg zum Stern. Insgesamt gibt es zwölf Tricks. Nach Initialisierung und Multiplikation kann dein Haustier Pfötchen geben. Für das „Große Finale“ brauchst du die 64 Themen des Java-Grundkurses. Weckst du dein Haustier durch Streicheln, zeigt es mit 50 % Wahrscheinlichkeit einen seiner erlernten Tricks. Sonst zeigt es eine seiner drei typischen Aktivitäten.
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
 Du musst dein Tier nie versorgen. Unter **Haustier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Erfahrungspunkte, Abzeichen und Tricks bleiben erhalten.
+
+## Auf der Spielwiese
+
+Tippe unter der Aufgabe einen Gegenstand an oder wähle ihn mit Tab und Enter aus. Schläft dein Tier, streckt es sich kurz. Ist es schon wach, läuft es sofort los.
+
+| Gegenstand | Was passiert? |
+| --- | --- |
+| Spielball | Tippe ihn an oder wirf ihn mit Schwung. Dein Tier läuft zum Ball und schießt ihn einmal. Der Ball rollt aus und bleibt am neuen Platz liegen. |
+| Rennwagen | Er gibt kurz Gas und bleibt an seinem neuen Platz stehen. |
+| Spielautomat | Kleine Pixelroboter, Asteroiden, Raketen und Edelsteine fliegen heraus. |
+| Sonnenblume | Dein Tier schnuppert an der Blüte. Die Sonne oder der Mond leuchtet heller. |
+| Laterne | Im Licht erscheint der Schatten deines Tiers mit seinem Zubehör. |
+| Lagerfeuer | Dein Tier röstet einen Marshmallow. Tippe auf das Feuer oder auf **Nehmen**, wenn er goldbraun ist. Dein Tier isst ihn und zeigt drei Herzen. Wartest du zu lange, verkohlt er. Du kannst es gleich noch einmal versuchen. |
+| Lichterkette | Die Lichter schaukeln und funkeln. |
+| Waldhütte | Dein Tier geht hinein, schaut zum Fenster heraus und kommt wieder zurück. |
+| Schlafplatz | Dein Tier kuschelt sich ein und schläft. |
+
+Halte einen Gegenstand fest und hebe ihn an. Die Markierung am Boden zeigt, wo er Platz hat. Beim Loslassen rücken die Gegenstände so zusammen, dass keiner auf einem anderen steht. Die Lichterkette hängt darüber. Mit Escape brichst du das Verschieben ab. Mit den Pfeiltasten ← und → kannst du einen ausgewählten Gegenstand ebenfalls verschieben.
+
+Über **Haustier → Zuhause → Spielwiese einrichten** kannst du auch den Schlafplatz verschieben und den Ball gezielt ablegen. **Standardplätze** setzt die Positionen zurück. Mit **Fertig** kannst du wieder spielen. Die Positionen reisen mit dem gespeicherten Lernstand mit.
 
 ## Erfahrung und Zauberfutter
 
@@ -54,10 +76,10 @@ Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfütter
 | Regenbogenfrucht | 30 | +3 | Dein Tier schillert in Regenbogenfarben. | Wogendes Polarlicht und farbige Reflexe im See |
 | Wolkenkeks | 40 | +4 | Dein Haustier bleibt auf der Wolke liegen. Beim Aufwachen steigt die Wolke auf, gleitet über das Ufer und sinkt zum Einschlafen wieder ab. Automatische Tricks pausieren. | Langsam ziehende Wolken und Nebel über dem Wasser |
 | Zauberbeere | 60 | +6 | Deinem Tier wachsen helle Zauberflügel. | Glühwürmchen schweben am Waldrand. |
-| Schneekristall | 75 | +8 | Beim Schlafen träumt dein Tier von verschneiten Bergen. | Das Ufer ist schneebedeckt. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
+| Schneekristall | 75 | +8 | Eine Schneeflocke begleitet dein Tier. Beim Schlafen träumt es von verschneiten Bergen. | Eiskristalle leuchten über dem verschneiten Ufer. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
 | Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und gelegentliche Sternschnuppen |
 
-Dein Tier läuft auf einem eigenen Uferstreifen vor dem See. Bei reduzierter Bewegung bleiben die Landschaften still.
+Jede Sorte wirkt in allen vier Landschaften. Den Zauber siehst du am Tier, hinter der Aufgabe und in der Vorschau im Zuhause. Bei reduzierter Bewegung bleiben die Landschaften still.
 
 Mit **Wechseln** ersetzt du die aktuelle Verwandlung durch eine andere. Mit **Erneuern** behältst du sie. Beides kostet eine Portion, gibt XP und startet die fünf Minuten neu. Wenn du das Tier ausblendest, siehst du die normale Landschaft. Die Einrichtung im Zuhause bleibt unverändert.
 
@@ -67,7 +89,7 @@ Beim Laden älterer Spielstände erhältst du für noch vorhandene Portionen des
 
 Für jeden der zehn Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jedes Thema eines Bereichs einmal gesichert hast, erhältst du es automatisch. Ein späterer Fehler bei einer Wiederholung ändert daran nichts.
 
-Öffne **Fortschritt → Erfolge** oder **Haustier → Erfolge**. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause deines Tiers auf. Mit **Abnehmen** nimmst du es wieder herunter. Du kannst alle zehn gleichzeitig zeigen. Die Reihenfolge bestimmst du beim Aufhängen. Tippe auf die ausgestellten Abzeichen in der Landschaft, um die Auswahl zu ändern. Die Fortschrittsübersicht funktioniert auch ohne Haustier.
+Auf der Hauptseite erscheinen alle verdienten Abzeichen unter **Erfolge**, auch wenn du kein Haustier hast. Tippe darauf, um die Übersicht zu öffnen. Mit **Ausstellen** hängst du ein Abzeichen in der Fortschrittsübersicht und im Zuhause auf. Auf der Hauptseite stehen ausgestellte Abzeichen vorne und sind türkis unterstrichen. Mit **Abnehmen** hebst du die Hervorhebung auf. Das Abzeichen bleibt dir erhalten.
 
 ## Themen wechseln und überspringen
 
@@ -85,7 +107,7 @@ Für jeden der zehn Themenbereiche gibt es ein eigenes Abzeichen. Sobald du jede
 3. Klicke auf **Fortschritt laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Zubehör, Vorräten und Münzen. Die Auswahl im freien Üben bleibt temporär. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks. Ältere Lernstände mit den bisherigen Standardkriterien wechseln automatisch von drei auf zwei verschiedene Treffer. Individuell abweichende Kriterien bleiben erhalten.
+Die Dateien enthalten Einstiegsniveau, Schwerpunkte, Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Positionen, Zubehör, Vorräten, Münzen und Vormerkungen. Die Auswahl im freien Üben bleibt temporär. Alte Additionsaufgaben entfallen beim Laden. Bereits verdiente Münzen, XP und Tricks bleiben erhalten. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks. Ältere Lernstände mit den bisherigen Standardkriterien wechseln automatisch von drei auf zwei verschiedene Treffer. Individuell abweichende Kriterien bleiben erhalten.
 
 ## Offline weitergeben
 
@@ -108,15 +130,16 @@ npm run dev
 | --- | --- |
 | `src/catalog.ts`, `src/model.ts` | Kompetenzkatalog, Voraussetzungen, Reihenfolge und Aufgabenformat |
 | `src/generators/` | Parameter, Java-Code, Lösung, Rechenweg und typische Fehler |
-| `src/learning.ts`, `src/config.ts` | Lernsteuerung, Schwellen und Wiederholungen |
+| `src/learning.ts`, `src/config.ts`, `src/plan.ts`, `src/mix.ts` | Lernsteuerung, Einstiegsniveau, Kombiaufgaben und Wiederholungen |
 | `src/check.ts`, `src/storage.ts` | Eingabeprüfung und validierter lokaler Zustand |
 | `src/main.ts`, `src/panels.ts`, `src/view.ts` | Aufgabenablauf, Dialoge und Syntaxfarben |
-| `src/landscape.ts`, `src/style.css` | Pixelgrafik und responsives Layout |
+| `src/landscape.ts`, `src/lake.svg`, `src/style.css` | Pixelgrafik, eingebettetes Ersatzbild und responsives Layout |
 | `src/achievements.ts`, `src/award-view.ts` | Lernabschnitte, Abzeichen und Ausstellung |
-| `src/pet.ts`, `src/pet-items.ts` | Münzen, Vorräte, Ausstattung, Entwicklung und Tricks |
+| `src/rewards.ts`, `src/pet.ts`, `src/pet-items.ts` | Münzen, Vorräte, Ausstattung, Entwicklung und Tricks |
 | `src/pet-panel.ts`, `src/pet-store.ts`, `src/pet.css` | Haustierwahl, Kauf, Einrichtung und Erfolge |
 | `src/pet-art.ts`, `src/pet-sprites.ts`, `src/pet-motion.ts` | Pixelgrafiken und Bewegungsabläufe |
-| `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und interaktive Landschaft |
+| `src/meadow.ts`, `src/yard-play.ts` | Einrichtung, Ballwurf und Spielszenen auf der Hauptseite |
+| `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und Vorschau im Zuhause |
 | `src/music.ts`, `src/task-prompt.ts` | Musik mit Web Audio und Textprompt für die KI-Hilfe |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
@@ -136,11 +159,19 @@ npm run verify
 
 Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 unter Linux.
 
-- `npm test` erzeugt 1.000 Aufgaben je Generator, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert fünf Lernverläufe.
+- `npm test` erzeugt 1.000 Aufgaben je Einzelthema, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert verschiedene Lernverläufe.
 - `npm run test:java` prüft standardmäßig 36 Beispiele je Java-Generator mit kompiliertem Java. Bei den drei Diagrammvergleichen prüft der Test die tatsächliche Ausgabefolge gegen die des Diagramms. Die beiden Symbolübungen kommen ohne Code aus. Für Processing simuliert der Test die Untergrenze und den letzten darstellbaren `float` vor der Obergrenze.
-- `npm run test:browser` verwendet den letzten Build. 68 Tests in Chromium und Firefox prüfen unter anderem Musiksteuerung, Hilfsprompts, alle 71 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle zwölf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die zehn Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. Die Tests in Chromium und Firefox prüfen unter anderem Einstiegsniveau, Schwerpunktwahl, wiederholte Eingabe von 7, Ausfall der Grafik, Spielwiese, Musiksteuerung, Hilfsprompts, alle 70 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle zwölf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die zehn Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
-Die Browserprüfungen liefen unter Linux und Windows, die neuen Haustieranimationen unter Windows. Edge wurde nicht separat getestet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
+Die Schul-PCs verwenden Microsoft Edge. Auf einem Gerät mit installiertem Edge startet der folgende Befehl in PowerShell die gezielten Prüfungen. Ohne `-g Schul-PC` läuft die gesamte Testsuite in Edge.
+
+```powershell
+$env:TEST_EDGE = "1"
+npm run test:browser -- --project=edge -g Schul-PC
+Remove-Item Env:TEST_EDGE
+```
+
+Der Hintergrund hat eine eigene Zeichenebene. Bei Verlust des 2D-Kontexts bleibt ein eingebettetes Seebild sichtbar. Wenn der Browser gar keine 2D-Grafik anbietet, bleibt das Lernen möglich und die Haustierleiste wird ausgeblendet. Zur didaktischen Herleitung siehe [ANALYSE.md](ANALYSE.md).
 
 ## Veröffentlichung
 

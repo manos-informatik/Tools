@@ -1,5 +1,5 @@
 import { newLife } from './pet-items'
-import type { Level } from './model'
+import { wallet } from './rewards'
 
 export const animals = {
   cat: 'Katze',
@@ -35,9 +35,6 @@ export const transformations = {
   ice: { name: 'Wintertraum', description: 'Winterträume und ein verschneites Ufer' },
   star: { name: 'Sternenspur', description: 'Sternenspur und leuchtende Sternbilder' },
 } satisfies Record<Food, { name: string, description: string }>
-export const roundSize = 5
-export const reward = { correct: [1, 2, 3], topic: 5, practice: 2 }
-
 export function coinUnit(count: number) {
   return count === 1 ? 'Münze' : 'Münzen'
 }
@@ -49,25 +46,12 @@ export function newPet() {
     hidden: false,
     coins: 0,
     life: newLife(),
-    practiceHits: 0,
+    wallet: wallet(),
     inventory: Object.fromEntries(menu.map(key => [key, 0])) as Record<Food, number>,
     transformation: null as Transformation | null,
   }
 }
 export type Pet = ReturnType<typeof newPet>
-
-export function rewardCorrect(pet: Pet, level: Level) {
-  pet.coins += reward.correct[level]
-}
-
-export function rewardPractice(pet: Pet, level: Level = 0) {
-  pet.life.practice++
-  rewardCorrect(pet, level)
-  if (++pet.practiceHits === roundSize) {
-    pet.coins += reward.practice
-    pet.practiceHits = 0
-  }
-}
 
 export function buy(pet: Pet, food: Food) {
   const { price } = foods[food]

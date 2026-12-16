@@ -63,6 +63,25 @@ export const extras = {
   scarf: ['.cccccccccc.','cvvvvvvvvvvc','.mccccccccm.','..vcv.......','.vcv........','cvc.........'],
   laurel: ['.g.........g.','gt.........tg','.tg.......gt.','gttg..y..gttg','.gttgglggttg.','...tttyttt...'],
   ball: ['..wwrr..','.wuurrd.','wwurrddr','wwrrddrr','wrrddraw','rrddraaw','.ddraaa.','..raaa..'],
+  meteor: [
+    '...aaa...', '.aauuuaa.', '.auaavvva', 'auavvamma', 'aaavaavma',
+    'avaaavvmm', '.vvavvmm.', '..vvmmm..', '...mmm...',
+  ],
+  cometBot: [
+    '...p...p...', '...r...r...', '..ggggggg..', '.guttggttg.', 'ggkukggkukg',
+    'ggggggggggg', 't.ggggggg.t', '..tt...tt..', '.gg.....gg.',
+  ],
+  starFerry: [
+    '....l....','...lyl...','...www...','..wccuw..','.rwvcvwr.',
+    'rdwwwwwdr','rr.aaa.rr','...oyo...','....l....',
+  ],
+  jewel: [
+    '..ppppp..','.puwppvr.','puuppvvvr','rrrrrrrrd','.rppvvvd.','..rpvvd..','...rvd...','....d....',
+  ],
+  flake: [
+    '...cuc...', '.c..u..c.', '..c.u.c..', 'c..cuc..c', 'cuuuwuuuc',
+    'c..cuc..c', '..c.u.c..', '.c..u..c.', '...cuc...',
+  ],
   plant: ['...yy.yy...','..yloyoly..','..yobbboy..','.lyobbboyl.','..yobbboy..','..yyoyoyy..','...yygyy...','.gg..g.....','..gg.g..gg.','...ttgggt..','.ooooooooo.','..brrrrrb..','..borrrrb..','...bbbbb...'],
   pillow: ['.vvv......vvv.','vpppvvvvvvpppv','vpwwppppppwppv','vppppppppppprv','.vrrrrrrrrrrv.','..mmmmmmmmmm..'],
   basket: ['.bbbbbbbbbbbbbb.','boyyyoooooyyyyob','boowwwppppwwwoob','booppppppppppoob','byooooooooooooyb','.bbybybybybybbb.','.bybybybybybybb.','..bbbbbbbbbbbb..'],
@@ -85,4 +104,5 @@ export const extras = {
   puff: ['..aaa..','.a...a.','a.....a','a.....a','.a...a.','..aaa..'],
   spark: ['..l..','..y..','lyuyl','..y..','..l..'],
 } satisfies Record<Item | Award | 'medal' | 'ruby' | 'crystal' | 'comet' | 'gold' | 'question'
+  | 'meteor' | 'cometBot' | 'starFerry' | 'jewel' | 'flake'
   | 'butterfly' | 'yarn' | 'note' | 'grass' | 'puff' | 'spark', string[]>

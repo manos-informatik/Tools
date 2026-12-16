@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#090f23"/><stop offset="1" stop-color="#407e9d"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#2c7494"/><stop offset="1" stop-color="#050f22"/>
+    </linearGradient>
+    <pattern id="stars" width="93" height="51" patternUnits="userSpaceOnUse">
+      <path fill="#d2eeff" opacity=".6" d="M12 14h1v1h-1zm26 12h1v1h-1zM77 3h1v1h-1zM62 43h1v1h-1z"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v360H0z"/>
+  <path fill="url(#stars)" d="M0 0h640v210H0z"/>
+  <path fill="#aff7ff" d="M538 60a15 15 0 1 0 10 22a14 14 0 0 1-10-22"/>
+  <path fill="#21446d" d="M0 230l56-47 60 41 35-19 142 59 113-44 66 8 81-60 87 49v143H0z"/>
+  <path fill="#0c2543" d="M0 243l95 10 96 24 126-8 94 18 153-36 76-25v134H0z"/>
+  <path fill="url(#lake)" d="M0 294h640v66H0z"/>
+  <path fill="#050f22" d="M0 267l110 38 134 34 104 8 160-30 132-49v92H0z"/>
+</svg>

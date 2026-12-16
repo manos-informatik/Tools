@@ -9,6 +9,9 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
     { name: 'firefox', use: { browserName: 'firefox' } },
+    ...(process.env.TEST_EDGE === '1' ? [
+      { name: 'edge', use: { browserName: 'chromium' as const, channel: 'msedge' } },
+    ] : []),
   ],
   webServer: { command: 'node scripts/preview.mjs', url: baseURL },
   workers: 2,

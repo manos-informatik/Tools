@@ -71,12 +71,7 @@ function randomBounds(p: Params) {
 }
 
 export const numbers = [
-  op('add', 'Addition', '', (p) => {
-    const a = p.int(),
-      b = p.int()
-    return task(`${a} + ${b}`, a + b, '', `${a} + ${b} = ${a + b}`)
-  }),
-  op('mul', 'Multiplikation mit *', 'add pair', (p) => {
+  op('mul', 'Multiplikation mit *', 'pair', (p) => {
     const a = p.int(2, p.level + 3),
       b = p.int()
     const code = `int reihen = ${a};` + (p.level === 2 ? `\nint spalten = ${b};` : '')

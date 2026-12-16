@@ -1,6 +1,6 @@
-import type { Pet } from './pet'
+import type { Food, Pet } from './pet'
 import { drawPet, paint, type Pose, type Sprite } from './pet-art'
-import { activities, frameMs, pastimes, performances, recline, sequence, settleFrames, type Pastime } from './pet-motion'
+import { activities, ballKick, frameMs, pastimes, performances, recline, sequence, settleFrames, type Pastime } from './pet-motion'
 import { items, tricks, type Item, type Trick } from './pet-items'
 
 type Action = Pastime | Trick | Item
@@ -14,7 +14,7 @@ const targets: Partial<Record<Item, [number, number, number]>> = {
 }
 
 // Paint the still scenery once. The pet and its props move in front of this layer.
-function clearing(g: CanvasRenderingContext2D, active: Item[]) {
+function clearing(g: CanvasRenderingContext2D, active: Item[], effect?: Food) {
   const dusk = active.includes('dusk'), snow = active.includes('snow'), city = active.includes('city')
   let seed = 113
   const rand = (max: number) => Math.floor(((seed = seed * 16807 % 2147483647) / 2147483647) * max)
@@ -83,6 +83,26 @@ function clearing(g: CanvasRenderingContext2D, active: Item[]) {
       const h = 2 + rand(4)
       rect(x, 54-h, 1, h, '#13283b')
       rect(x, 54-h, 1, 1, ['#ffcc6a','#ff8994','#a5f7ff'][rand(3)])
+    }
+  }
+  // Keep the enchantment in the sky, behind the lights and clear of the furniture.
+  if (effect === 'rainbow') {
+    const bands = ['#ff96caaa', '#ffcc76bb', '#96ffccbb', '#8cbeffaa']
+    for (let x = 0; x < width; x++) {
+      const top = Math.round(6 + 4*Math.sin(x/17))
+      bands.forEach((color, i) => rect(x, top+i, 1, 1, color))
+    }
+  } else if (effect) {
+    for (const [x, y] of [[11, 6], [60, 9], [83, 4], [113, 8], [165, 6], [181, 11]]) {
+      if (effect === 'cloud') {
+        rect(x-6, y+1, 14, 3, '#def7ff')
+        rect(x-3, y-1, 7, 3, '#fff')
+        rect(x-4, y+4, 10, 1, '#a3c8ed')
+      } else if (effect === 'magicBerry') {
+        rect(x-2, y-2, 5, 5, '#eb80ff66')
+        rect(x-1, y-1, 3, 3, '#f790ff')
+        rect(x, y, 1, 1, '#fff')
+      } else paint(g, effect === 'ice' ? 'flake' : 'spark', x-3, y-3)
     }
   }
   if (active.includes('hut')) paint(g, 'hut', 18, 14, 2)
@@ -174,6 +194,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
   g.imageSmoothingEnabled = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let timer = 0
+  let ballX = 130, kickStart = ballX
   let last: Pastime | undefined
   let remaining: Pastime[] = []
   const live = () => canvas.isConnected && !!canvas.closest('dialog[open]') && !document.hidden
@@ -193,7 +214,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       show('fire', 159, 33)
       show('spark', 162 + tick % 3, 30 - tick % 6)
     }
-    if (has('ball') && action !== 'ball' && action !== 'compare') show('ball', 125, 38)
+    if (has('ball') && action !== 'ball' && action !== 'compare') show('ball', ballX-5, 38)
     if (has('car')) {
       const drive = action === 'car' ? 45 * Math.sin(t*2*Math.PI) : 0
       show('car', 121 + drive, 37 + (action === 'car' ? 6*arc : 0))
@@ -216,7 +237,17 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       case 'lantern': to(73); break
       case 'plant': to(130); break
       case 'fire': to(145); break
-      case 'yarn': case 'ball':
+      case 'ball': {
+        const left = kickStart > 96
+        to(left ? kickStart + 13 : 16)
+        const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (t-.28)/.56))
+        const kick = ballKick(progress)
+        ballX = kickStart + ((left ? 9 : 130) - kickStart) * kick.distance
+        if (t >= .25 && t < .8) flip = left
+        show('ball', ballX-5, 38 - 26*kick.height)
+        break
+      }
+      case 'yarn':
         x += 14 * arc
         show(action, x + 14 + 14 * Math.abs(Math.cos(t*9)), 38 - 9 * Math.abs(Math.sin(t*9)))
         break
@@ -283,6 +314,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
   }
   function play(action: Action) {
     window.clearTimeout(timer)
+    if (action === 'ball') kickStart = ballX
     const activity = Object.hasOwn(activities, action) ? activities[action as Pastime] : undefined
     const trick = Object.hasOwn(tricks, action) ? action as Trick : undefined
     if (activity) label.textContent = activity.label
@@ -325,13 +357,13 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       const y = (event.clientY - box.top) * height / box.height
       for (const key of pet.life.active) {
         const target = targets[key]
-        if (target && Math.hypot(x - target[0], y - target[1]) <= target[2]) return play(key)
+        if (target && Math.hypot(x - (key === 'ball' ? ballX : target[0]), y - target[1]) <= target[2]) return play(key)
       }
     }
     nextActivity()
   }
   function refresh() {
-    clearing(bg.getContext('2d')!, pet.life.active)
+    clearing(bg.getContext('2d')!, pet.life.active, pet.transformation?.food)
     rest()
   }
   function pause() {
