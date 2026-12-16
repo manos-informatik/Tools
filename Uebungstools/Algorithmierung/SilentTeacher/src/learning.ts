@@ -75,6 +75,9 @@ export function freshRound(
   mix = false,
 ): Round {
   const seed = Math.floor(Math.random() * 4294967296)
+  // A new name or a swapped truth value alone does not make a new exercise format.
+  const structure = (key: string) => key.replace(/[a-zA-Z]+/g, '_')
+  const previous = (id === 'bool' || id === 'not') && avoid[0] ? structure(avoid[0]) : ''
   // Prefer a new variant even for small sets of possible introductory questions.
   let fallback: Round | undefined, unused: Round | undefined
   for (let i = 0; i < 256; i++) {
@@ -82,7 +85,7 @@ export function freshRound(
     const candidate = materialize(r)
     const key = signature(candidate)
     if (!avoid.includes(key)) {
-      if (!prefer || prefer(candidate)) return r
+      if ((!previous || structure(key) !== previous) && (!prefer || prefer(candidate))) return r
       unused ??= r
     }
     if (key !== avoid[0]) fallback ??= r
@@ -100,7 +103,7 @@ export function start(): Progress {
     plan: { level: 0, focus: [], streak: 0 },
     displayed: [],
     stats: Object.fromEntries(catalog.map((c) => [c.id, blankStats()])),
-    current: freshRound(catalog[0].id, 0, []),
+    current: freshRound(course[0].id, 0, []),
     draft: '',
     checked: false,
     turns: 0,
@@ -131,10 +134,9 @@ export function due(p: Progress, now: number) {
 function missing(id: string, s: Stats) {
   return concept(id).cases.filter((tag) => !s.evidence.some((e) => e.variant === tag))
 }
-export function requirements(policy: Policy, item: Task, s: Stats, id: string) {
-  const binary = typeof item.answer === 'boolean'
+export function requirements(policy: Policy, s: Stats, id: string) {
   const recovering = s.interval > 0
-  const streak = Math.max(binary ? 4 : 2, policy.streak)
+  const streak = policy.streak
   const distinct = Math.max(recovering ? 2 : policy.required, streak, concept(id).cases.length)
   const proof = new Set(s.evidence.map((e) => e.result)).size >= 2 && s.evidence.some((e) => e.level > 0)
   return {
@@ -180,7 +182,7 @@ export function submit(p: Progress, input: string, now = Date.now()) {
       { key, result: String(item.answer), level: r.level, variant: item.variant },
       ...s.evidence.filter((e) => e.key !== key),
     ].slice(0, 10)
-    const criteria = requirements(p.policy, item, s, r.id)
+    const criteria = requirements(p.policy, s, r.id)
     if (r.mode !== 'foundation' && (s.mastered || criteria.ready)) {
       // A missed review clears mastery but keeps the scheduling interval.
       if (!s.interval) p.pet.coins += reward.topic
@@ -241,7 +243,7 @@ function foundation(p: Progress, id: string): string | undefined {
     Anzahl: 'count',
     Startwert: 'overwrite',
     Index: 'index',
-    Addition: 'add',
+    Addition: 'pair',
     Quotient: 'divide',
     Ganzzahldivision: 'divide',
   }
@@ -317,7 +319,7 @@ function chooseTopic(p: Progress, now: number) {
     const target = pending.sort(oldest)[0] ?? candidates.sort(oldest)[0]
     return setRound(p, target.id, now, p.stats[target.id].mastered ? 'review' : 'learn')
   }
-  if (level || streak >= 5) {
+  if (level || streak >= 4) {
     const path = level === 2 ? proPath : fastPath
     const id = path.find(key => !p.stats[key].mastered && !p.skipped.includes(key) &&
       (level || open.some(c => c.id === key)))
@@ -375,9 +377,9 @@ export function resumeSkipped(p: Progress) {
 
 // Resume a saved course when the active topic or its foundation was retired.
 export function resumeCourse(p: Progress, now: number) {
-  const resume = p.current.resume
-  const target = course.find(c => c.id === resume) ?? eligible(p)[0] ?? mastered(p)[0] ?? course[0]
-  p.skipped = p.skipped.filter(id => id !== target.id)
+  const resume = course.find(c => c.id === p.current.resume)
+  if (!resume && p.plan.focus.length) return chooseTopic(p, now)
+  const target = resume ?? eligible(p)[0] ?? mastered(p)[0] ?? course[0]
   setRound(p, target.id, now, p.stats[target.id].mastered ? 'review' : 'learn')
 }
 

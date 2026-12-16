@@ -26,9 +26,8 @@ export function concept(id: string): Concept {
   return item
 }
 
-// Introduce variables after one short warm-up, then use them with Java operators.
+// Start with a Java assignment, then read and change variables.
 const opening = [
-  'add',
   'init',
   'use',
   'pair',

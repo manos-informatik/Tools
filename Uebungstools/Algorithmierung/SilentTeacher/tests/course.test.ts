@@ -31,8 +31,8 @@ function practiceHit(pet: Pet, level: Level = 0) {
 
 test('Kurzer Rechenteil und Flussdiagramme zwischen Schleifen und Funktionen', () => {
   const arithmetic = catalog.filter(c => c.group === 'Zahlen & Rechnen')
-  assert.deepEqual(arithmetic.map(c => c.id), ['add', 'mul', 'divide', 'fraction', 'mod', 'randomBounds'])
-  for (const c of arithmetic.slice(1)) assert.match(c.generate(new Params(0, random(80))).code, /int /)
+  assert.deepEqual(arithmetic.map(c => c.id), ['mul', 'divide', 'fraction', 'mod', 'randomBounds'])
+  for (const c of arithmetic) assert.match(c.generate(new Params(0, random(80))).code, /int /)
   const first = course.findIndex(c => c.id === 'flowSymbols')
   assert.equal(course[first - 1].group, 'Schleifen')
   assert.deepEqual(course.slice(first, first + 6).map(c => c.id),
@@ -42,8 +42,8 @@ test('Kurzer Rechenteil und Flussdiagramme zwischen Schleifen und Funktionen', (
 
 test('Entfallene Rechenaufgaben behalten im alten Lernstand ihre Treffer, XP und Freischaltungen', () => {
   const p = start()
-  for (const id of ['sub', 'exact', 'brackets', 'signed', 'order', 'negative', 'signedMod']) {
-    p.stats[id] = structuredClone(p.stats.add)
+  for (const id of ['add', 'sub', 'exact', 'brackets', 'signed', 'order', 'negative', 'signedMod']) {
+    p.stats[id] = structuredClone(p.stats.init)
   }
   for (const id of ['add', 'sub', 'mul', 'exact', 'order']) {
     Object.assign(p.stats[id], { interval: 1, right: 3, mastered: true })
@@ -139,7 +139,7 @@ test('Zwei verschiedene Treffer genügen für ++ und --, dazwischen kommen ander
   reply(custom)
   reply(custom)
   assert.equal(deserialize(JSON.stringify(custom)).policy.required, 3)
-  assert.ok(!custom.stats.add.mastered)
+  assert.ok(!custom.stats.init.mastered)
 })
 
 test('Division, Modulo und random() verlangen jeweils beide Fälle', () => {
@@ -182,6 +182,7 @@ test('Processing fragt nach erreichbaren Grenzen für einen oder zwei Parameter'
 
 test('Alte Lernstände behalten das Rechenabzeichen und eigene Lernkriterien', () => {
   const p = start()
+  p.stats.add = structuredClone(p.stats.init)
   delete p.stats.randomBounds
   p.policy.required = 3
   for (const id of ['add', 'mul', 'divide', 'mod']) p.stats[id].interval = 1
@@ -254,7 +255,7 @@ test('Gleiche falsche Strategie, Vereinfachung und gezielte Rückkehr', () => {
   assert.equal(p.current.level, Math.max(0, level - 1))
   wrong()
   assert.equal(p.current.mode, 'foundation')
-  assert.equal(p.current.id, 'add')
+  assert.equal(p.current.id, 'pair')
   reply(p)
   assert.equal(p.current.id, 'mul')
   assert.equal(p.current.level, 0)
@@ -321,7 +322,7 @@ test('Themensprung behält Nachweise, zählt neue Antworten und überspringt off
   jumpTo(p, 'for')
   assert.equal(p.current.id, 'for')
   assert.equal(p.draft, '')
-  assert.ok(p.skipped.includes('add') && p.skipped.includes('count'))
+  assert.ok(p.skipped.includes('init') && p.skipped.includes('count'))
   assert.deepEqual(p.stats, first.stats)
   assert.equal(p.turns, first.turns)
   assert.deepEqual(deserialize(JSON.stringify(p)), p)
@@ -336,7 +337,7 @@ test('Themensprung behält Nachweise, zählt neue Antworten und überspringt off
   assert.deepEqual(p.skipped, [])
   assert.deepEqual(p.current, first.current)
   assert.equal(p.draft, first.draft)
-  assert.equal(p.stats.add.right, 1)
+  assert.equal(p.stats.init.right, 1)
   assert.equal(p.stats.for.wrong, 3)
 })
 
@@ -344,21 +345,21 @@ test('Einzelnes Überspringen, Zurückspringen und erneutes Öffnen sicherer The
   const p = start()
   const original = p.current
   jumpTo(p, nextTopic(p)!.id)
-  assert.deepEqual(p.skipped, ['add'])
-  assert.equal(p.current.id, 'init')
+  assert.deepEqual(p.skipped, ['init'])
+  assert.equal(p.current.id, 'use')
   p.draft = '5'
   const second = p.current
-  jumpTo(p, 'add')
+  jumpTo(p, 'init')
   assert.deepEqual(p.current, original)
   assert.deepEqual(p.skipped, [])
-  for (let i = 0; i < 10 && !p.stats.add.mastered; i++) reply(p)
+  for (let i = 0; i < 10 && !p.stats.init.mastered; i++) reply(p)
   assert.deepEqual(p.current, second)
   assert.equal(p.draft, '5')
   const turns = p.turns
-  jumpTo(p, 'add')
+  jumpTo(p, 'init')
   assert.equal(p.current.mode, 'review')
   assert.equal(p.turns, turns)
-  assert.equal(p.stats.add.mastered, true)
+  assert.equal(p.stats.init.mastered, true)
   reply(p)
   assert.deepEqual(p.current, second)
   assert.equal(p.draft, '5')
@@ -371,7 +372,7 @@ test('Am Kursende bleiben ausgelassene Themen nachholbar, alte Dateien lesbar', 
   delete legacy.skipped
   delete legacy.paused
   assert.deepEqual(deserialize(JSON.stringify(legacy)), p)
-  for (const invalid of [{ skipped: ['add'] }, { skipped: ['fake'] }, { paused: { init: {} } }])
+  for (const invalid of [{ skipped: ['init'] }, { skipped: ['fake'] }, { paused: { init: {} } }])
     assert.throws(() => deserialize(JSON.stringify({ ...p, ...invalid })))
   jumpTo(p, course.at(-1)!.id)
   assert.equal(nextTopic(p), undefined)
@@ -380,7 +381,7 @@ test('Am Kursende bleiben ausgelassene Themen nachholbar, alte Dateien lesbar', 
   assert.equal(p.skipped.length, course.length - 1)
   assert.equal(mastered(p).length, 1)
   resumeSkipped(p)
-  assert.equal(p.current.id, 'add')
+  assert.equal(p.current.id, 'init')
   assert.equal(p.skipped.length, 0)
 })
 
@@ -408,23 +409,23 @@ test('Münzen nur einmal pro Treffer und erstmaliger Sicherung, auch nach Fehler
   assert.equal(p.pet.wallet.pending, 1)
   advance(p)
   let earned = 1
-  function secureAddition() {
-    for (let i = 0; i < 10 && !p.stats.add.mastered; i++) {
+  function secureInitialization() {
+    for (let i = 0; i < 10 && !p.stats.init.mastered; i++) {
       earned += 1 + p.current.level
       reply(p)
     }
   }
-  secureAddition()
-  assert.ok(p.stats.add.mastered)
+  secureInitialization()
+  assert.ok(p.stats.init.mastered)
   assert.equal(p.pet.coins, earned + 10)
   const { pet, ...legacy } = p
-  assert.deepEqual(deserialize(JSON.stringify(legacy)).pet, { ...pet, wallet: start().pet.wallet, coins: p.stats.add.right + 5 })
+  assert.deepEqual(deserialize(JSON.stringify(legacy)).pet, { ...pet, wallet: start().pet.wallet, coins: p.stats.init.right + 5 })
   assert.equal(p.pet.life.gold, 0)
-  jumpTo(p, 'add')
+  jumpTo(p, 'init')
   reply(p, false)
   assert.ok(petProgress(p).known.includes('hello'))
-  secureAddition()
-  assert.ok(p.stats.add.mastered)
+  secureInitialization()
+  assert.ok(p.stats.init.mastered)
   assert.equal(p.pet.coins, earned + 10)
   assert.equal(p.pet.life.gold, 1)
   assert.deepEqual(deserialize(JSON.stringify(p)).pet, p.pet)
@@ -705,7 +706,7 @@ test('Ungültige Haustierdaten nicht übernehmen', () => {
 })
 
 test('Drei Einstiege und schneller Weg bis zur ersten Verzweigung', () => {
-  for (const [level, first, limit] of [[0, 'add', 26], [1, 'pair', 20], [2, 'if', 1]] as const) {
+  for (const [level, first, limit] of [[0, 'init', 26], [1, 'pair', 20], [2, 'if', 1]] as const) {
     const p = start()
     changePlan(p, level, [])
     assert.equal(p.current.id, first)
@@ -725,15 +726,15 @@ test('Kombiaufgaben sichern mehrere Teilfähigkeiten und zählen jede Antwort nu
   assert.equal(mastered(p).length, 0)
   reply(p)
   assert.equal(p.turns, 2)
-  assert.equal(mastered(p).length, 7)
-  assert.equal(p.stats.add.right, 0)
-  assert.ok(p.stats.add.mixed)
+  assert.equal(mastered(p).length, 6)
+  assert.equal(p.stats.init.right, 0)
+  assert.ok(p.stats.init.mixed)
   assert.equal(p.pet.coins, 14)
   assert.deepEqual(deserialize(JSON.stringify(p)), p)
-  jumpTo(p, 'add')
+  jumpTo(p, 'init')
   reply(p, false)
-  assert.ok(!p.stats.add.mixed && !p.stats.add.mastered)
-  assert.equal(p.current.id, 'add')
+  assert.ok(!p.stats.init.mixed && !p.stats.init.mastered)
+  assert.equal(p.current.id, 'init')
   const q = start()
   changePlan(q, 1, [])
   reply(q, false)
@@ -768,6 +769,7 @@ test('Schwerpunkte werden gezielt wiederholt und passen sich der Leistung an', (
 
 test('Ständig 7 bringt weder den Kursabschluss eines Themas noch Münzen im freien Üben', () => {
   const p = start()
+  changePlan(p, 1, ['use'])
   for (let i = 0; i < 500; i++) {
     submit(p, '7')
     advance(p)
@@ -795,8 +797,57 @@ test('Überspringen im Schwerpunkt lässt die übrigen Kursbereiche offen', () =
     assert.equal(p.current.id, 'sum')
   }
   assert.deepEqual(deserialize(JSON.stringify(p)), p)
-  jumpTo(p, 'add')
+  jumpTo(p, 'init')
   assert.deepEqual(p.plan.focus, [])
   resumeSkipped(p)
   assert.deepEqual(p.skipped, [])
+})
+
+test('Alte Addition aus Wiederholung und Themenauswahl entfernen, Guthaben und Nachweise behalten', () => {
+  const p = start()
+  p.stats.add = { ...structuredClone(p.stats.init), interval: 1, right: 2, streak: 2, mastered: true }
+  p.turns = 2
+  p.pet.coins = 47
+  p.current = { ...p.current, id: 'add', mode: 'review' }
+  p.draft = '18'
+  p.checked = true
+  p.plan.focus = ['add', 'not']
+  const restored = deserialize(JSON.stringify(p))
+  assert.equal(restored.current.id, 'not')
+  assert.deepEqual(restored.plan.focus, ['not'])
+  assert.equal(restored.draft, '')
+  assert.ok(!restored.checked)
+  assert.equal(restored.turns, 2)
+  assert.equal(restored.pet.coins, 47)
+  assert.equal(restored.stats.add.right, 2)
+  assert.ok(petProgress(restored).known.includes('hello'))
+  assert.ok(!due(restored, Date.now()).some(c => c.id === 'add'))
+  p.plan.focus = ['add']
+  const beginner = deserialize(JSON.stringify(p))
+  assert.equal(beginner.current.id, 'init')
+  assert.deepEqual(beginner.plan.focus, [])
+  assert.deepEqual(deserialize(JSON.stringify(beginner)), beginner)
+})
+
+test('Wahrheitswerte und Negation wechseln die Aufgabenform und brauchen beide Ergebnisse', () => {
+  const shape = (key: string) => key.replace(/[a-zA-Z]+/g, '_')
+  for (const id of ['bool', 'not']) {
+    for (const level of [0, 1, 2] as const) {
+      for (let i = 0; i < 30; i++) {
+        const p = start()
+        changePlan(p, level, [id, 'and'])
+        const first = materialize(p.current)
+        reply(p)
+        const second = materialize(p.current)
+        assert.equal(p.current.id, id)
+        assert.notEqual(shape(signature(first)), shape(signature(second)))
+        assert.notEqual(first.answer, second.answer)
+        reply(p)
+        assert.ok(p.stats[id].mastered)
+        assert.equal(p.current.id, 'and')
+        for (let j = 0; j < 4; j++) reply(p)
+        assert.equal(new Set(p.stats.and.evidence.map(e => e.variant)).size, 4)
+      }
+    }
+  }
 })

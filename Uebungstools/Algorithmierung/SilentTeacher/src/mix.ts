@@ -4,7 +4,7 @@ import { task, type Params } from './model'
 export const mixes = {
   pair: {
     title: 'Variablen kombinieren',
-    also: ['add', 'init', 'use', 'assign', 'overwrite', 'self'],
+    also: ['init', 'use', 'assign', 'overwrite', 'self'],
     generate(p: Params) {
       const [x, y] = p.names
       const a = p.int(), b = p.int(), c = p.int(1, 5)

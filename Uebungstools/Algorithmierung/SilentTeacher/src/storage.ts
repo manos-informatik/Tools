@@ -83,7 +83,7 @@ function updateSymbols(p: Progress, now: number) {
 }
 
 // Preserve previous answers and earned XP without scheduling these topics again.
-const retired = ['sub', 'order', 'brackets', 'negative', 'exact', 'signed', 'signedMod']
+const retired = ['add', 'sub', 'order', 'brackets', 'negative', 'exact', 'signed', 'signedMod']
 
 export function deserialize(raw: string, now = Date.now()): Progress {
   insist(raw.length < 2_000_000)
@@ -112,7 +112,7 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   }
   const sum = Object.values(p.stats).reduce((total, s) => total + s.right + s.wrong, 0)
   if ((oldNumbers || data.legacyNumbersAward === true) &&
-      ['add', 'mul', 'divide', 'mod'].every(key => p.stats[key].interval > 0)) {
+      ['add', 'mul', 'divide', 'mod'].every(key => p.stats[key]?.interval > 0)) {
     p.legacyNumbersAward = true
   }
   if (data.displayed !== undefined) {
@@ -206,8 +206,9 @@ export function deserialize(raw: string, now = Date.now()): Progress {
   if (data.plan !== undefined) {
     const { level, focus, streak } = data.plan
     number(level, 2)
-    insist(Array.isArray(focus) && focus.length <= catalog.length && focus.every(key => byId.has(key)))
-    p.plan = { level, focus: [...new Set(focus)], streak: number(streak, p.turns) }
+    insist(Array.isArray(focus) && focus.length <= Object.keys(p.stats).length &&
+      focus.every(key => byId.has(key) || (retired.includes(key) && Object.hasOwn(p.stats, key))))
+    p.plan = { level, focus: [...new Set(focus.filter(key => byId.has(key)))], streak: number(streak, p.turns) }
   }
   p.checked = flag(data.checked)
   p.draft = str(data.draft, 80)

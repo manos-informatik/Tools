@@ -44,4 +44,12 @@
 - [x] Käufe auf der Spielwiese zeigen, einrichten und zwischen Geräten übertragen.
 - [x] Hintergrund absichern und Browserprüfungen um den Schul-PC-Fall erweitern.
 - [x] Web- und Offline-Fassung abgeglichen. 35 Logiktests, 2.556 Java-Vergleiche und 82 Browsertests in Chromium und Firefox bestanden.
-- [ ] Auf einem Windows-Schul-PC mit installiertem Microsoft Edge direkt gegenprüfen. Die sieben Prüfungen dafür stehen in der Playwright-Gruppe „Schul-PC“.
+- [ ] Auf einem Windows-Schul-PC mit installiertem Microsoft Edge direkt gegenprüfen. Die Prüfungen dafür stehen in der Playwright-Gruppe „Schul-PC“.
+
+## Nach dem Schülertest
+
+- [x] Reine Addition auch aus Wiederholungen und freiem Üben entfernt. Alte Lernstände behalten ihre Ergebnisse und Belohnungen.
+- [x] Antworten per Klick, Touch oder Tastatur sofort auswerten. „Weiter“ erscheint nach der Auswahl.
+- [x] Bei Wahrheitswerten und Negation die Aufgabenform wechseln und beide Ergebnisse abfragen.
+- [x] Eingabe für das Testguthaben im Kurs und beim freien Üben wiederhergestellt.
+- [x] 37 Logiktests, 2.520 Java-Vergleiche, 88 Browsertests und den lokalen Test des Veröffentlichungspfads bestanden.

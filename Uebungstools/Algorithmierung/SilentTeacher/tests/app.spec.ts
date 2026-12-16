@@ -16,12 +16,21 @@ const scenery = (page: Page, selector = '#scene') => page.locator(selector).eval
   const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
   return data.reduce((hash, value) => Math.imul(hash ^ value, 16777619), 2166136261)
 })
+async function solve(page: Page, task: ReturnType<typeof materialize>) {
+  if (typeof task.answer === 'boolean') {
+    await page.locator('#binary button').nth(task.answer ? 0 : 1).press('Enter')
+  } else if (task.flow) {
+    await page.locator('#binary button').nth(task.flow.choices.indexOf(String(task.answer))).press('Enter')
+  } else {
+    await page.locator('#answer').fill(display(task.answer))
+    await enter(page)
+  }
+}
 async function saveForFood(page: Page, price: number) {
   for (let i = 0; i < price; i++) {
     const p = await saved(page)
     if (p.pet.coins >= price) return
-    await page.locator('#answer').fill(display(materialize(p.current).answer))
-    await enter(page)
+    await solve(page, materialize(p.current))
     await enter(page)
   }
 }
@@ -133,8 +142,10 @@ test('Flussdiagramme im Lernmodus mit Symbolauswahl, Java, Hilfsprompt und Bild'
   await expect(page.locator('.example .steps')).toContainText('Diagramm →')
   const answer = await page.locator('.example .flow-answer').innerText()
   await page.keyboard.press('Escape')
+  await expect(page.locator('#submit')).toBeHidden()
   await page.locator('#binary button').nth(answer === 'Ja' ? 1 : 0).click()
-  await enter(page)
+  await expect(page.locator('#binary .incorrect')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#binary .correct')).toHaveText(answer)
   await expect(page.locator('.correction b')).toHaveText(answer)
   const prompt = await page.locator('#taskPrompt').inputValue()
   expect(prompt).toContain('System.out.println')
@@ -168,21 +179,21 @@ test('Tastatur, Korrektur, Neuladen und Aufstieg', async ({ page }) => {
   await expect(page.locator('#submit')).toBeFocused()
   await enter(page)
   const next = await saved(page)
-  expect(next.current.id).toBe('add')
-  expect(materialize(next.current).query).not.toBe(materialize(wrong.current).query)
+  expect(next.current.id).toBe('init')
+  expect(materialize(next.current).code).not.toBe(materialize(wrong.current).code)
   await page.locator('#hint').click()
   await expect(page.locator('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.locator('#hint')).toBeFocused()
   for (let i = 0; i < 8; i++) {
     const current = (await saved(page)).current
-    if (current.id !== 'add') break
+    if (current.id !== 'init') break
     await answer.fill(display(materialize(current).answer))
     await enter(page)
     await expect(page.locator('#feedback.success')).toBeVisible()
     await enter(page)
   }
-  expect((await saved(page)).stats.add.mastered).toBeTruthy()
+  expect((await saved(page)).stats.init.mastered).toBeTruthy()
 })
 test('Fortschritt erlaubt Themenwechsel mit Tastatur, Überspringen und Nachholen', async ({ page }) => {
   await page.goto('./')
@@ -193,7 +204,7 @@ test('Fortschritt erlaubt Themenwechsel mit Tastatur, Überspringen und Nachhole
   await expect(page.locator('#content details[open]')).toHaveCount(0)
   await expect(page.locator('summary .current-group')).toHaveText('Aktuell')
   await page.getByRole('button', { name: 'Thema überspringen' }).click()
-  await expect(page.locator('#topic')).toHaveText('Initialisierung')
+  await expect(page.locator('#topic')).toHaveText('Rechnen mit Variablen')
   expect((await saved(page)).turns).toBe(0)
   await progress.click()
   await page.locator('summary').filter({ hasText: 'Schleifen' }).click()
@@ -328,12 +339,12 @@ test('Lernmodus, Auswahl, Lösungen, Kriterien und isolierte Übung', async ({ p
   expect(normal.policy.required).toBe(5)
   await page.locator('#level').selectOption('2')
   await page.locator('summary:has(.current-group)').press('Enter')
-  await page.locator('[name=topics][value=add]').check()
-  await page.locator('[name=topics][value=mul]').check()
+  await page.locator('[name=topics][value=init]').check()
+  await page.locator('[name=topics][value=use]').check()
   await page.locator('#begin').click()
-  await expect(page.locator('#topic')).toHaveText('Addition')
+  await expect(page.locator('#topic')).toHaveText('Initialisierung')
   await page.locator('#skip').click()
-  await expect(page.locator('#topic')).toHaveText('Multiplikation mit *')
+  await expect(page.locator('#topic')).toHaveText('Rechnen mit Variablen')
   await page.locator('#solution').click()
   await expect(page.locator('.example strong')).not.toHaveText('?')
   await page.keyboard.press('Escape')
@@ -345,10 +356,10 @@ test('Lernmodus, Auswahl, Lösungen, Kriterien und isolierte Übung', async ({ p
   await expect(page.locator('#content details[open]')).toHaveCount(0)
   await expect(page.locator('summary:has(.current-group)')).toContainText('Datentypen')
   await page.keyboard.press('Escape')
+  await expect(page.locator('#submit')).toBeHidden()
   await page.locator('#binary button').first().focus()
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('#binary button').last()).toHaveAttribute('aria-pressed', 'true')
-  await enter(page)
   await enter(page)
   await expect(page.locator('#feedback')).toBeVisible()
   const correct = await page.locator('#feedback.success').isVisible()
@@ -411,14 +422,7 @@ test('Alle Kompetenzen im regulären Browserdurchlauf', async ({ page }) => {
     const t = materialize(p.current)
     seen.add(p.current.id)
     for (const c of catalog) if (p.stats[c.id].mixed) seen.add(c.id)
-    if (typeof t.answer === 'boolean') {
-      await page
-        .locator('#binary button')
-        .nth(t.answer ? 0 : 1)
-        .press('Enter')
-    } else if (t.flow) await page.locator('#binary button').nth(t.flow.choices.indexOf(String(t.answer))).press('Enter')
-    else await page.locator('#answer').fill(display(t.answer))
-    await enter(page)
+    await solve(page, t)
     await expect(page.locator('#feedback.success')).toBeVisible()
     const text = await page.locator('#feedback').innerText()
     const award = text.match(/Abzeichen für „([^“]+)“/)
@@ -445,12 +449,32 @@ async function fundTestAccount(page: Page) {
   await page.reload()
 }
 
-test('Keine Testgutschrift über die Antwort', async ({ page }) => {
+test('Lehrkraft schreibt im Kurs und beim freien Üben genau eine Million gut', async ({ page }) => {
   await page.goto('./')
-  await page.locator('#answer').fill('Lehrkraft')
-  await enter(page)
-  await expect(page.locator('#feedback.error')).toBeVisible()
+  const before = await saved(page)
+  const answer = page.locator('#answer')
+  for (const other of ['lehrkraft', 'LEHRKRAFT', 'Lehrkraft ']) {
+    await answer.fill(other)
+    await enter(page)
+    expect((await saved(page)).pet.coins).toBe(0)
+  }
+  await answer.fill('Lehrkraft')
   expect((await saved(page)).pet.coins).toBe(0)
+  await enter(page)
+  await expect(page.locator('#feedback')).toContainText('+1.000.000 Münzen')
+  await expect(answer).toHaveValue('')
+  await expect(answer).toBeFocused()
+  await page.reload()
+  await expect(page.locator('#purse')).toHaveAttribute('data-value', '1000000')
+  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 1_000_000 } })
+  await page.locator('#teacher').click()
+  await page.locator('summary:has(.current-group)').click()
+  await page.locator('.jump[data-id=init]').click()
+  await answer.fill('Lehrkraft')
+  await page.locator('#submit').click()
+  await expect(answer).toBeEditable()
+  await expect(answer).toHaveValue('')
+  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 2_000_000 } })
 })
 
 test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen des Ladens', async ({ page }) => {
@@ -463,7 +487,7 @@ test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen
   p.pet.kind = 'cat'
   p.pet.name = 'Momo'
   p.pet.coins = 99
-  p.pet.wallet = { pending: 1, result: '0', run: 1 }
+  p.pet.wallet = { pending: 1, result: '37', run: 1 }
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
   await page.reload()
   const purse = page.locator('#purse')
@@ -555,8 +579,7 @@ test('Träume und Ermutigung ohne Zufallsbelohnungen nach zehn Treffern', async 
         await enter(page)
       }
     }
-    await page.locator('#answer').fill(display(materialize((await saved(page)).current).answer))
-    await enter(page)
+    await solve(page, materialize((await saved(page)).current))
     if (i === 1) await expect(pet.locator('.feeling .pixel-heart')).toHaveCount(1)
     if (i % 3 === 0) await expect(pet.locator('.feeling .pixel-fish')).toHaveCount(1)
     await expect(page.locator('#feedback')).not.toContainText('Truhe')
@@ -721,7 +744,7 @@ test('Beim Aufwecken wechselt die Auswahl bei 50 % zwischen erlernten Tricks und
   await stroke(0, 0)
   await expect(props).toBeHidden()
   await page.clock.fastForward(9500)
-  p.stats.add.interval = 1
+  p.stats.init.interval = 1
   await loadPet()
   await stroke(.499)
   await expect(page.locator('#petStatus')).toContainText('Winken')
@@ -743,8 +766,14 @@ test('Beim Aufwecken wechselt die Auswahl bei 50 % zwischen erlernten Tricks und
     await page.clock.fastForward(2100)
     await expect(pet).toHaveAttribute('data-state', 'sleep')
   }
+  // Wait for the change event on existing listeners, which Firefox delivers asynchronously.
+  await page.evaluate(() => {
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
+      document.body.dataset.reducedMotion = String(event.matches)
+    }, { once: true })
+  })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect.poll(() => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
+  await expect(page.locator('body')).toHaveAttribute('data-reduced-motion', 'true')
   await stroke(0, 0)
   await expect(props).toBeHidden()
   await expect(page.locator('#petStatus')).toContainText('schnurrt')
@@ -893,10 +922,9 @@ test('Regenbogenfrucht hält auch mit vielen Antworten und Neuladen genau fünf 
   await expect(effect).toHaveText('4 Min.')
   await page.locator('#teacher').click()
   await page.locator('summary:has(.current-group)').click()
-  await page.locator('.jump[data-id=add]').click()
+  await page.locator('.jump[data-id=init]').click()
   for (let i = 0; i < 12; i++) {
-    const [a, b] = (await page.locator('#exercise code').innerText()).split('+').map(Number)
-    await answer.fill(String(a+b))
+    await answer.fill(await page.locator('#exercise .tok-number').innerText())
     await enter(page)
     await enter(page)
   }
@@ -1146,7 +1174,7 @@ test('Die Wolke trägt das wache Haustier im Liegen und sinkt beim Einschlafen w
   p.pet.name = 'Momo'
   p.pet.inventory.cloud = 1
   p.pet.life.owned = p.pet.life.active = ['basket']
-  p.stats.add.interval = 1
+  p.stats.init.interval = 1
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
   await page.reload()
   const pet = page.locator('#companion')
@@ -1304,10 +1332,9 @@ test('Haustier ändern, ausblenden und ohne Bewegung füttern', async ({ page })
   await page.locator('#teacher').click()
   await page.locator('#level').selectOption('0')
   await page.locator('summary:has(.current-group)').click()
-  await page.locator('.jump[data-id=add]').click()
+  await page.locator('.jump[data-id=init]').click()
   for (let i = 0; i < 26; i++) {
-    const [a, b] = (await page.locator('#exercise code').innerText()).split('+').map(Number)
-    await page.locator('#answer').fill(String(a + b))
+    await page.locator('#answer').fill(await page.locator('#exercise .tok-number').innerText())
     await enter(page)
     await expect(page.locator('#feedback')).toContainText('Richtig!')
     await enter(page)
@@ -1358,7 +1385,7 @@ test('Schul-PC · Einstiegsniveau, einzelne Schwerpunkte und ganzer Kurs', async
   await expect(page.locator('#focusSummary')).toContainText('Modulo')
   await page.locator('#focusTopics').click()
   await section.locator('input[data-section-index]').check()
-  await expect(page.locator('#applyFocus')).toHaveText('Üben (6)')
+  await expect(page.locator('#applyFocus')).toHaveText('Üben (5)')
   await page.locator('#wholeCourse').click()
   await expect(page.locator('#focusSummary')).toBeHidden()
   expect((await saved(page)).plan.focus).toEqual([])
@@ -1385,7 +1412,7 @@ test('Schul-PC · wiederholt 7 und Enter beim freien Üben ergibt keine Münzen'
   await page.goto('./')
   await page.locator('#teacher').click()
   await page.locator('summary:has(.current-group)').click()
-  await page.locator('[data-id=add]').click()
+  await page.locator('[data-id=use]').click()
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('7')
     await enter(page)
@@ -1503,4 +1530,82 @@ test('Schul-PC · das Tier läuft zurück zum selbst eingerichteten Schlafplatz'
   await expect(pet).toHaveAttribute('data-state', 'sleep')
   expect(Math.abs(await x() - rest)).toBeLessThan(2)
   await expect(page.locator('#place-pillow')).toBeHidden()
+})
+
+test('Schul-PC · true/false direkt beim Klick werten, nach zwei Varianten weitergehen', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#focusTopics').click()
+  await page.locator('.focus-group').filter({ hasText: 'Negation' }).locator('summary').click()
+  for (const id of ['not', 'and']) await page.locator('#focusList input[value=' + id + ']').check()
+  await page.locator('#applyFocus').click()
+  const answers = new Set<boolean>()
+  const formats = new Set<string>()
+  for (let i = 1; i <= 2; i++) {
+    await expect(page.locator('#topic')).toHaveText('Negation')
+    const t = materialize((await saved(page)).current)
+    answers.add(Boolean(t.answer))
+    formats.add((t.code + t.query).replace(/[a-zA-Z]+/g, '_'))
+    await expect(page.locator('#submit')).toBeHidden()
+    const option = page.locator('#binary button').filter({ hasText: String(t.answer) })
+    await option.click()
+    await expect(page.locator('#feedback.success')).toBeVisible()
+    await expect(option).toBeDisabled()
+    await expect(page.locator('#submit')).toHaveText('Weiter')
+    await expect(page.locator('#submit')).toBeFocused()
+    expect((await saved(page)).turns).toBe(i)
+    await page.reload()
+    await expect(page.locator('#binary .correct')).toHaveText(String(t.answer))
+    await enter(page)
+  }
+  expect(answers.size).toBe(2)
+  expect(formats.size).toBe(2)
+  await expect(page.locator('#topic')).toHaveText('Logisches Und')
+  const t = materialize((await saved(page)).current)
+  await page.locator('#binary button').filter({ hasText: String(!t.answer) }).click()
+  await expect(page.locator('#feedback.error')).toBeVisible()
+  await expect(page.locator('#binary .incorrect')).toHaveText(String(!t.answer))
+  await expect(page.locator('#binary .correct')).toHaveText(String(t.answer))
+  expect((await saved(page)).stats.and.wrong).toBe(1)
+})
+
+test('Schul-PC · Symbolauswahl per Touch sofort auswerten', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 720 }, hasTouch: true, offline: true })
+  try {
+    await page.goto(pathToFileURL(resolve('dist/Java-Silent-Learning.html')).href)
+    await page.locator('#teacher').tap()
+    await page.locator('summary').filter({ hasText: 'Flussdiagramme' }).tap()
+    await page.locator('.jump[data-id=flowSymbols]').tap()
+    await expect(page.locator('#submit')).toBeHidden()
+    await page.locator('#binary button').first().tap()
+    await expect(page.locator('#feedback')).toBeVisible()
+    await expect(page.locator('#binary .correct')).toHaveCount(1)
+    await expect(page.locator('#binary button:disabled')).toHaveCount(5)
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(360)
+    await page.locator('#submit').tap()
+    await expect(page.locator('#number')).toHaveText('Aufgabe 2')
+    await expect(page.locator('#submit')).toBeHidden()
+  } finally {
+    await page.close()
+  }
+})
+
+test('Freies Üben wechselt bei Negation die Aufgabenform auch nach Fehlern und Überspringen', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#teacher').click()
+  await page.locator('summary').filter({ hasText: 'Logik' }).click()
+  await page.locator('.jump[data-id=not]').click()
+  const recent: string[] = []
+  for (let i = 0; i < 12; i++) {
+    const current = await page.locator('#exercise').innerText()
+    expect(recent).not.toContain(current)
+    if (i) expect(current.replace(/[a-zA-Z]+/g, '_')).not.toBe(recent[0].replace(/[a-zA-Z]+/g, '_'))
+    recent.unshift(current)
+    recent.length = Math.min(5, recent.length)
+    if (i % 3 === 0) await page.locator('#skip').click()
+    else {
+      await page.locator('#binary button').first().click()
+      await expect(page.locator('#feedback')).toBeVisible()
+      await page.locator('#submit').click()
+    }
+  }
 })

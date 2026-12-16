@@ -1,4 +1,5 @@
 import { section, task, type Params } from '../model'
+import { truthValue } from './boolean'
 
 const v = section('Variablen')
 function change(p: Params, sign: 1 | -1, short: boolean) {
@@ -14,7 +15,7 @@ function change(p: Params, sign: 1 | -1, short: boolean) {
 }
 
 export const variables = [
-  v('init', 'Initialisierung', 'add', (p) => {
+  v('init', 'Initialisierung', '', (p) => {
     const x = p.name,
       a = p.int(0)
     return task(x, a, `int ${x} = ${a};`, `${x} → ${a}`)
@@ -24,7 +25,7 @@ export const variables = [
       a = p.int(0)
     return task(x, a, `int ${x};\n${x} = ${a};`, `${x} → ${a}`)
   }),
-  v('use', 'Rechnen mit Variablen', 'init add', (p) => {
+  v('use', 'Rechnen mit Variablen', 'init', (p) => {
     const x = p.name,
       a = p.int(),
       b = p.int()
@@ -135,7 +136,7 @@ export const types = [
       { Reihenfolge: b + a },
     )
   }),
-  t('digits', 'Ziffern als Text', 'concat add', (p) => {
+  t('digits', 'Ziffern als Text', 'concat', (p) => {
     const a = p.int(),
       b = p.int(0, 9)
     return task(`"${a}" + "${b}"`, `${a}${b}`, '', `"${a}${b}"`, { Addition: String(a + b) })
@@ -171,9 +172,5 @@ export const types = [
     },
     ['string', 'number'],
   ),
-  t('bool', 'Wahrheitswerte', 'init', (p) => {
-    const x = p.pick('aktiv', 'hell', 'fertig', 'sichtbar', 'offen', 'bereit', 'leer', 'laut'),
-      a = p.flip
-    return task(x, a, `boolean ${x} = ${a};`, `${x} → ${a}`)
-  }),
+  t('bool', 'Wahrheitswerte', 'init', p => truthValue(p, false)),
 ]

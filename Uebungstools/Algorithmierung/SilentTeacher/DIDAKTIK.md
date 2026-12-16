@@ -2,7 +2,7 @@
 
 ## Was die Lernenden sehen
 
-Beim Einstieg „Anfänger“ steht am Anfang eine kleine Addition. Danach erhält ein Summand einen Namen. „Fortgeschritten“ beginnt mit mehreren Variablen in einem gemeinsamen Programm. „Profi“ setzt bei Verzweigungen und Schleifen an. Die Einstiegswahl lässt bisherige Nachweise erhalten. Sie stellt eine Ausgangsschwierigkeit ein und gewährt für sich allein keine Freischaltungen.
+Der Einstieg „Anfänger“ beginnt mit einer Java-Anweisung wie `int punkte = 3;`. Darauf folgen Ausdrücke mit Variablen. „Fortgeschritten“ beginnt mit mehreren Variablen in einem gemeinsamen Programm. „Profi“ setzt bei Verzweigungen und Schleifen an. Die Einstiegswahl lässt bisherige Nachweise erhalten. Sie stellt eine Ausgangsschwierigkeit ein und gewährt für sich allein keine Freischaltungen.
 
 Bei der Division vergleichen die Lernenden zwei Ausdrücke mit denselben Zahlen. `float x = 7 / 2;` speichert `3.0`, weil bereits die ganzzahlige Division die Nachkommastellen abschneidet. `float y = 7 / 2.0f;` speichert `3.5`. Bei Modulo gehört auch eine Division mit Rest null zu den Pflichtfällen. Die Aufgaben zu [`random()` in Processing](https://processing.org/reference/random_) fragen nach der kleinsten und größten möglichen ganzen Zahl. Zum Beispiel kann `(int) random(1, 7)` die Werte 1 bis 6 liefern. Die Untergrenze ist eingeschlossen, die Obergrenze ausgeschlossen.
 
@@ -10,11 +10,11 @@ Der eingerückte Block enthält Java-Anweisungen oder Methoden. Darunter steht d
 
 ## Modell und Progression
 
-[Der Katalog](src/catalog.ts) gruppiert 71 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Auf dem regulären Anfängerweg müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
+[Der Katalog](src/catalog.ts) gruppiert 70 Kompetenzen. Jede hat eine stabile ID, eine Liste direkter Voraussetzungen, einen Generator und bei Bedarf Pflichtfälle. In den [Generatoren](src/generators) steht zum Beispiel bei der Summenbildung `for plusEq le`. Auf dem regulären Anfängerweg müssen zuerst die for-Schleife, die Kurzschreibweise für Addition und der Vergleich mit eingeschlossener Grenze sicher sein. Die Tests prüfen, dass alle Voraussetzungen in der Lernreihenfolge früher erreichbar sind.
 
 | Bereich | Anzahl | Entwicklung |
 | --- | ---: | --- |
-| Zahlen & Rechnen | 6 | Addition, Multiplikation, Ganzzahldivision, Vergleich mit float, Modulo und Grenzen von random() |
+| Zahlen & Rechnen | 5 | Multiplikation, Ganzzahldivision, Vergleich mit float, Modulo und Grenzen von random() |
 | Variablen | 13 | int, getrennte Deklaration, zweite Variable, Überschreiben, Kopie, Tausch, Selbstbezug und Kurzformen |
 | Datentypen | 7 | float, Cast, String, Verkettung und boolean |
 | Vergleiche | 6 | Gleichheit, Ungleichheit und vier Ordnungsvergleiche |
@@ -39,7 +39,7 @@ Beim manuellen Wechsel merkt sich die Anwendung je Kompetenz die bisherige ungep
 
 ## Was eine Antwort verändert
 
-1. [Die Prüfung](src/check.ts) akzeptiert eine Zahl mit Punkt oder Komma, exakten Text mit oder ohne äußere doppelte Anführungszeichen oder einen der beiden Wahrheitswerte. Leere und formal ungültige Antworten zählen nicht. Eine geprüfte Aufgabe kann nur einmal gewertet werden.
+1. [Die Prüfung](src/check.ts) akzeptiert eine Zahl mit Punkt oder Komma, exakten Text mit oder ohne äußere doppelte Anführungszeichen oder einen der beiden Wahrheitswerte. Klick und Touch auf eine Antwort lösen die Prüfung unmittelbar aus. Mit der Tastatur wird erst bei Enter oder Leertaste gewertet. Leere und formal ungültige Antworten zählen nicht. Eine geprüfte Aufgabe kann nur einmal gewertet werden.
 2. Pro Kompetenz werden Treffer, Fehler, aktuelle Treffer- und Fehlerserie, letzte Bearbeitung, Fälligkeit, Intervall und Fehlerkategorien gespeichert. Die letzten fünf unterschiedlichen Aufgaben und höchstens zehn unterschiedliche richtig gelöste Aufgaben bleiben für die Auswahl verfügbar. Eine Aufgabe wird durch Methoden, Anweisungen und Abfrage identifiziert. Ein wiederholter Treffer ersetzt den alten Eintrag.
 3. Bei einem Fehler endet die Trefferfolge. Manche Generatoren liefern zusätzlich typische falsche Ergebnisse. Entspricht die Antwort etwa dem alten Variablenwert, erfasst die Anwendung „Startwert“. Sonst unterscheidet sie bei Zahlen eine Abweichung um eins und übrige Fehler. Diese Zuordnung ist eine Arbeitshypothese. Bei mehreren passenden Mustern zählt das erste.
 4. Eine richtige Antwort beendet die Fehlerfolge. Die Musterhäufigkeiten bleiben erhalten. Die nächste Auswahl erfolgt erst nach der Rückmeldung.
@@ -51,7 +51,7 @@ Für eine einzeln geprüfte Kompetenz müssen **alle** Bedingungen gleichzeitig 
 - Mindestens zwei unterschiedliche Aufgaben wurden richtig beantwortet, darunter mindestens eine auf mittlerer oder höherer Stufe.
 - Mindestens zwei Antworten derselben Kompetenz waren zuletzt in Folge richtig. Eingeschobene Grundlagen werden separat gezählt.
 - Mindestens zwei unterschiedliche Ergebniswerte kommen in den gespeicherten Treffern vor.
-- Bei Wahrheitswerten sind mindestens vier Treffer in Folge erforderlich. Beide Wahrheitswerte müssen vorkommen.
+- Bei Wahrheitswerten und Ja/Nein müssen beide Ergebnisse vorkommen. Für einfache Aufgaben reichen standardmäßig zwei richtige Antworten hintereinander. Bei Wahrheitswerten und Negation wechselt auch die Form der Aufgabe, etwa zwischen einer negierten Zuweisung und der negierten Abfrage einer Variablen.
 - Alle definierten Pflichtfälle müssen richtig gelöst worden sein. Das umfasst bei den vier Ordnungsvergleichen kleiner, gleich und größer, bei Und und Oder die vier Kombinationen, bei Verzweigungen die möglichen Wege, beim Cast beide Vorzeichen, bei gemischten Summen Text und Zahl am Anfang und beim neuen Array gesetzte und voreingestellte Elemente.
 
 Über „Lernmodus → Lernkriterien“ lassen sich die Anzahl verschiedener Treffer von 2 bis 7, die Trefferfolge von 2 bis 6 und der früheste Abstand für Wiederholungen von 3 bis 20 Aufgaben ändern. Die effektive Mindestzahl unterschiedlicher Beispiele ist das Maximum aus Sollzahl, Serienlänge und Zahl der Pflichtfälle. Die Balken zeigen gesammelte unterschiedliche Treffer. Für den Aufstieg gelten zusätzlich die anderen Bedingungen. Änderungen werden bei den folgenden Wertungen wirksam. Vorher gesicherte Kompetenzen bleiben erhalten.
@@ -66,7 +66,7 @@ Für eine einzeln geprüfte Kompetenz müssen **alle** Bedingungen gleichzeitig 
 2. **Fehler.** Beim ersten Fehler sinkt die Schwierigkeit nach Möglichkeit um eine Stufe. Nach zwei Fehlern folgt eine leichte Aufgabe. Kombiaufgaben werden wieder in Einzelschritte zerlegt. Bei zweimal demselben erkennbaren Fehlermuster und nach jedem dritten Fehler folgt, soweit vorhanden, eine leichte Aufgabe aus den Voraussetzungen. Das Beispiel wird ab dem zweiten Fehler hervorgehoben.
 3. **Grundlage auswählen.** Sofern sie direkte Voraussetzung ist, passt beispielsweise zu einem Indexfehler der Indexzugriff und zur Verwechslung von Rest und Quotient die ganzzahlige Division. Sonst hat die schwächste direkte Voraussetzung Vorrang. Dafür zählt der höchste Wert von `Fehler / (Fehler + Treffer + 1) − min(Trefferserie, 5) / 10`. Bei Gleichstand wird die am längsten nicht bearbeitete gewählt.
 4. **Weiter festigen.** Fehlt noch ein Nachweis, bleibt die Kompetenz aktiv. Die gewählte Einstiegsstufe und der bisherige Verlauf bestimmen die Schwierigkeit. Ein Treffer im Thema oder drei richtige Antworten in Folge führen mindestens zur mittleren Stufe. Nach zwei Treffern im Thema oder zehn richtigen Antworten in Folge ist die hohe Stufe erreicht. Je nach Konzept ändern sich Wertebereiche, Anzahl von Schritten, verwendete Namen oder Kombinationen.
-5. **Wiederholen oder aufsteigen.** Nach der Sicherung haben fällige Wiederholungen mit genügend Abstand Vorrang. Danach gelten die gewählten Schwerpunkte. Im ganzen Kurs bevorzugt der Anfängerweg nach fünf Treffern in Folge anspruchsvollere, bereits erreichbare Themen. Die beiden höheren Einstiege können direkt zu schwierigeren Themen springen. Offene Grundlagen bleiben nachholbar.
+5. **Wiederholen oder aufsteigen.** Nach der Sicherung haben fällige Wiederholungen mit genügend Abstand Vorrang. Danach gelten die gewählten Schwerpunkte. Im ganzen Kurs bevorzugt der Anfängerweg nach vier Treffern in Folge anspruchsvollere, bereits erreichbare Themen. Die beiden höheren Einstiege können direkt zu schwierigeren Themen springen. Offene Grundlagen bleiben nachholbar.
 
 Der Generator bevorzugt noch fehlende Pflichtfälle. Sind alle Pflichtfälle abgedeckt, sucht er bereits nach dem ersten Treffer nach einem anderen Ergebnis. Er versucht bis zu 256 Startwerte und meidet die letzten Aufgaben und bisherigen Nachweise. Bei kleinen Aufgabenräumen darf ein älteres Beispiel zurückkehren. Die direkte Vorgängeraufgabe desselben Konzepts ist ausgeschlossen. Ein Anfangswert von 32 Bit, Kompetenz und Stufe reproduzieren das aktuelle Beispiel nach dem Laden.
 

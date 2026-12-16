@@ -392,6 +392,7 @@ input::placeholder {
   display: flex;
   flex: 1;
   gap: 10px;
+  min-height: 54px;
 }
 #binary button {
   flex: 1;
@@ -403,6 +404,37 @@ input::placeholder {
   border-color: var(--primary);
   color: var(--primary);
   background: #22d3ee19;
+}
+#binary button.correct {
+  color: #a7f3d0;
+  border-color: #34d399;
+  background: #103c38;
+}
+#binary button.incorrect {
+  color: #fecaca;
+  border-color: #fb7185;
+  background: #4a2336;
+}
+/* Keep the choices at full width when the feedback and next button appear. */
+#form:has(#binary:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: start;
+}
+#form:has(#binary:not([hidden])) .answer-row { display: contents; }
+#binary, #promptActions { grid-column: 1 / -1; }
+#binary:not([hidden]) + #submit {
+  grid-area: 2 / 2;
+  margin-top: 10px;
+  height: 48px;
+  min-width: 126px;
+}
+#form:has(#binary:not([hidden])) #feedback:not(:empty) {
+  grid-area: 2 / 1;
+  min-height: 48px;
+  padding: 10px 12px;
+  margin-top: 10px;
 }
 .card-foot {
   margin-top: 11px;
@@ -810,7 +842,6 @@ label {
 }
 .flow-grid .gutter { width: 2em; padding-right: .55em; margin-right: .55em; }
 .flow-answer { display: block; color: #6ee7b7; margin: 12px; }
-.answer-row:has(.symbols) { flex-wrap: wrap; }
 #binary.symbols {
   flex-wrap: wrap;
   flex-basis: 100%;
@@ -827,7 +858,6 @@ label {
   padding: 7px;
   line-height: 1.25;
 }
-#binary.symbols + #submit { margin-left: auto; height: 48px; }
 @container (min-width: 550px) {
   .flow-grid.compare section { grid-row: 1; }
   .flow-grid.compare section:last-child { grid-column: 2; }
@@ -972,9 +1002,8 @@ label {
     min-width: 100%;
     height: 48px;
   }
-  #binary:not([hidden]) + #submit {
-    flex: 1;
-  }
+  #form:has(#binary:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  #binary:not([hidden]) + #submit { grid-area: 3 / 1; }
   #meter i {
     width: 14px;
   }

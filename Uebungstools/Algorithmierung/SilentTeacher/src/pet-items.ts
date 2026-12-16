@@ -67,8 +67,8 @@ export function newLife() {
 
 const group = (name: string) => catalog.filter(c => c.group === name).map(c => c.id)
 export const tricks = {
-  hello: { name: 'Winken', topic: 'Addition', ids: ['add'] },
-  paw: { name: 'Pfötchen geben', topic: 'Addition und Multiplikation', ids: ['add', 'mul'] },
+  hello: { name: 'Winken', topic: 'Initialisierung', ids: ['init'] },
+  paw: { name: 'Pfötchen geben', topic: 'Initialisierung und Multiplikation', ids: ['init', 'mul'] },
   hide: { name: 'Verstecken & finden', topic: 'Variablen', ids: group('Variablen') },
   transform: { name: 'Zauberwechsel', topic: 'Datentypen', ids: group('Datentypen') },
   compare: { name: 'Der größere Ball', topic: 'Vergleiche', ids: group('Vergleiche') },
@@ -92,7 +92,9 @@ export function petProgress(p: Progress) {
   const xp = learned * topicXp + p.pet.life.foodXp
   const stage = stages.filter(s => s.at <= xp).length - 1
   const hits = Object.values(p.stats).reduce((sum, s) => sum + s.right, p.pet.life.practice)
-  const progress = (key: Trick) => tricks[key].ids.filter(secured).length
+  // Keep the first two tricks for children who already unlocked them with addition.
+  const progress = (key: Trick) => tricks[key].ids.filter(id => secured(id) ||
+    (id === 'init' && (key === 'hello' || key === 'paw') && p.stats.add?.interval > 0)).length
   const known = trickKeys.filter(key => progress(key) === tricks[key].ids.length)
   return { learned, xp, stage, hits, progress, known }
 }

@@ -5,7 +5,7 @@ import { el, icon } from './view'
 import type { Level } from './model'
 
 const levels = ['Anfänger', 'Fortgeschritten', 'Profi']
-const notes = ['Start mit kleinen Rechenaufgaben', 'Einstieg mit mehreren Variablen', 'Direkt zu Verzweigungen und Schleifen']
+const notes = ['Start mit einer Java-Variablen', 'Einstieg mit mehreren Variablen', 'Direkt zu Verzweigungen und Schleifen']
 const sections = groups.map(group => ({ group, rows: catalog.filter(c => c.group === group) }))
 
 export function planControls(get: () => Progress, apply: () => void) {
