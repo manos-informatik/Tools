@@ -21,6 +21,14 @@ export type Motion = {
 
 export const frameMs = 125
 
+// One parabolic flight, then the remaining distance rolls out to a stop.
+export function ballKick(progress: number) {
+  const flight = Math.min(1, progress / .62)
+  const roll = (progress - .62) / .38
+  const distance = flight < 1 ? .76 * flight : 1 - .24 * (1-roll)**2
+  return { distance, height: 4 * flight * (1-flight) }
+}
+
 // Keep the paws tucked in, even during a food celebration or a yawn.
 export function recline(move: Motion = {}): Motion {
   const head = move.head ?? 9

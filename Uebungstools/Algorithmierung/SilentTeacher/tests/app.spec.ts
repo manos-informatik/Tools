@@ -553,6 +553,8 @@ test('Zuhause und Zubehör bleiben auch auf kleinen Bildschirmen benutzbar', asy
   const box = (await scene.boundingBox())!
   await scene.click({ position: { x: box.width * 130/192, y: box.height * 42/54 } })
   await expect(page.locator('#actName')).toHaveText('Spielball')
+  await scene.click({ position: { x: box.width * 9/192, y: box.height * 42/54 } })
+  await expect(page.locator('#actName')).toHaveText('Spielball')
   await scene.click({ position: { x: box.width * 73/192, y: box.height * 40/54 } })
   await expect(page.locator('#actName')).toHaveText('Schlafkörbchen')
   await page.locator('#growth').click()
@@ -1618,6 +1620,31 @@ test('Schul-PC · nach dem Aufwachen direkt zwischen Hütte, Blume, Laterne, Lic
   await expect(pet).toHaveAttribute('data-state', 'sleep')
   await expect(page.locator('#roast')).toBeHidden()
   expect(await saved(page)).toEqual(p)
+})
+
+test('Schul-PC · ein Schuss mit einem Flug und anschließendem Ausrollen ohne Rücksprung', async ({ page }) => {
+  await prepareMeadow(page)
+  const ball = page.locator('#place-ball')
+  const start = (await ball.boundingBox())!
+  const center = async () => {
+    const b = (await ball.boundingBox())!
+    return { x: b.x + b.width/2, y: b.y + b.height/2 }
+  }
+  const origin = await center()
+  await ball.click()
+  let prev = origin, flights = 0
+  for (let i = 0; i < 42; i++) {
+    await page.clock.runFor(100)
+    const pos = await center()
+    expect(pos.x).toBeGreaterThanOrEqual(prev.x - 1)
+    if (pos.y < origin.y - 5 && prev.y >= origin.y - 5) flights++
+    prev = pos
+  }
+  expect(flights).toBe(1)
+  expect(prev.x).toBeGreaterThan(origin.x + 100)
+  expect((await ball.boundingBox())!.y).toBeCloseTo(start.y, 0)
+  await page.reload()
+  expect((await center()).x).toBeCloseTo(prev.x, 0)
 })
 
 test('Schul-PC · Ball werfen, hinterherlaufen und am Ziel damit spielen', async ({ page }) => {

@@ -1,6 +1,6 @@
 import type { Food, Pet } from './pet'
 import { drawPet, paint, type Pose, type Sprite } from './pet-art'
-import { activities, frameMs, pastimes, performances, recline, sequence, settleFrames, type Pastime } from './pet-motion'
+import { activities, ballKick, frameMs, pastimes, performances, recline, sequence, settleFrames, type Pastime } from './pet-motion'
 import { items, tricks, type Item, type Trick } from './pet-items'
 
 type Action = Pastime | Trick | Item
@@ -194,6 +194,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
   g.imageSmoothingEnabled = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let timer = 0
+  let ballX = 130, kickStart = ballX
   let last: Pastime | undefined
   let remaining: Pastime[] = []
   const live = () => canvas.isConnected && !!canvas.closest('dialog[open]') && !document.hidden
@@ -213,7 +214,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       show('fire', 159, 33)
       show('spark', 162 + tick % 3, 30 - tick % 6)
     }
-    if (has('ball') && action !== 'ball' && action !== 'compare') show('ball', 125, 38)
+    if (has('ball') && action !== 'ball' && action !== 'compare') show('ball', ballX-5, 38)
     if (has('car')) {
       const drive = action === 'car' ? 45 * Math.sin(t*2*Math.PI) : 0
       show('car', 121 + drive, 37 + (action === 'car' ? 6*arc : 0))
@@ -236,7 +237,17 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       case 'lantern': to(73); break
       case 'plant': to(130); break
       case 'fire': to(145); break
-      case 'yarn': case 'ball':
+      case 'ball': {
+        const left = kickStart > 96
+        to(left ? kickStart + 13 : 16)
+        const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (t-.28)/.56))
+        const kick = ballKick(progress)
+        ballX = kickStart + ((left ? 9 : 130) - kickStart) * kick.distance
+        if (t >= .25 && t < .8) flip = left
+        show('ball', ballX-5, 38 - 26*kick.height)
+        break
+      }
+      case 'yarn':
         x += 14 * arc
         show(action, x + 14 + 14 * Math.abs(Math.cos(t*9)), 38 - 9 * Math.abs(Math.sin(t*9)))
         break
@@ -303,6 +314,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
   }
   function play(action: Action) {
     window.clearTimeout(timer)
+    if (action === 'ball') kickStart = ballX
     const activity = Object.hasOwn(activities, action) ? activities[action as Pastime] : undefined
     const trick = Object.hasOwn(tricks, action) ? action as Trick : undefined
     if (activity) label.textContent = activity.label
@@ -345,7 +357,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       const y = (event.clientY - box.top) * height / box.height
       for (const key of pet.life.active) {
         const target = targets[key]
-        if (target && Math.hypot(x - target[0], y - target[1]) <= target[2]) return play(key)
+        if (target && Math.hypot(x - (key === 'ball' ? ballX : target[0]), y - target[1]) <= target[2]) return play(key)
       }
     }
     nextActivity()

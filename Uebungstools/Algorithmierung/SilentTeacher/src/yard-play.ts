@@ -2,6 +2,7 @@ import { drawPet, paint, type Pose } from './pet-art'
 import { items, type Look, type Place } from './pet-items'
 import type { Animal } from './pet'
 import { el } from './view'
+import { ballKick } from './pet-motion'
 
 export type Visit = {
   id: Place
@@ -14,7 +15,7 @@ type Frame = { pose: Pose; scale?: number; shift?: number }
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 const ease = (n: number) => (1 - Math.cos(Math.PI * clamp(n))) / 2
 const actions: Record<Place, string> = {
-  ball: 'spielt mit dem Ball', car: 'startet den Rennwagen', arcade: 'spielt am Automaten',
+  ball: 'schießt den Ball', car: 'startet den Rennwagen', arcade: 'spielt am Automaten',
   plant: 'schnuppert an der Sonnenblume', lantern: 'macht ein Schattenspiel',
   fire: 'röstet einen Marshmallow', lights: 'lässt die Lichter tanzen', hut: 'schaut aus der Waldhütte',
   basket: 'kuschelt sich ins Körbchen', pillow: 'kuschelt sich ins Kissen', quilt: 'kuschelt sich in die Decke',
@@ -67,6 +68,7 @@ export function yardPlay() {
   let since = 0, taken = -1, parked = false
   let still = false
   let carFrom = 0, carTo = 0
+  let kickFrom: number | undefined
 
   function stop() {
     if (!visit) return
@@ -101,6 +103,7 @@ export function yardPlay() {
     since = performance.now()
     taken = -1
     parked = false
+    kickFrom = undefined
     trail.dataset.play = id
     node.classList.add('playing')
     status.textContent = name + ' ' + actions[id] + '.'
@@ -160,14 +163,23 @@ export function yardPlay() {
     if (id === 'ball') {
       if (elapsed > 3100) return
       phase('playing')
-      const a = clamp(t / 2800)
-      const bounce = Math.abs(Math.sin(a * Math.PI * 3))
-      const dx = direction * Math.min(62, direction > 0 ? width-x-w/2 : x-w/2) * bounce
-      node.style.translate = dx + 'px ' + (-bounce * (56 - 23*a)) + 'px'
-      node.style.setProperty('--angle', (direction * a * 1080) + 'deg')
-      if (bounce < .32) spark(x, w + 3, 3)
-      return { pose: { paw: bounce < .5 ? 2 : 1, reach: 2, face: 'bright', rise: Math.round(bounce * 3) },
-        shift: dx * .46 }
+      if (!still && elapsed < 180) return { pose: { paw: 2, face: 'open' } }
+      if (kickFrom === undefined) {
+        kickFrom = x / width
+        const room = direction > 0 ? width - x : x
+        const dir = room < Math.min(125, width*.3) ? -direction : direction
+        // Reserve the actual free spot first, so clearing the animation cannot rewind the ball.
+        visit.park(x + dir * Math.min(320, width*.34))
+      }
+      const progress = still ? 1 : clamp((elapsed - 180) / 1350)
+      const kick = ballKick(progress)
+      const offset = (kickFrom * width - node.offsetLeft) * (1-kick.distance)
+      const height = kick.height * Math.min(86, width*.16)
+      node.style.translate = offset + 'px ' + -height + 'px'
+      node.style.setProperty('--angle', (2 * offset / w) + 'rad')
+      if (progress < .1) spark(kickFrom * width, w + 3, 3)
+      if (progress === 1) return { pose: cheer }
+      return { pose: { paw: 1, reach: progress < .24 ? 3 : 1, face: 'bright' } }
     }
     if (id === 'car') {
       if (elapsed > 2150) return

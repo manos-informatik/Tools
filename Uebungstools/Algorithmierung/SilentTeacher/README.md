@@ -51,7 +51,7 @@ Tippe unter der Aufgabe einen Gegenstand an oder wähle ihn mit Tab und Enter au
 
 | Gegenstand | Was passiert? |
 | --- | --- |
-| Spielball | Ziehe ihn mit Schwung und lass los. Dein Tier jagt dem Ball nach und spielt mit ihm. Antippen geht auch. |
+| Spielball | Tippe ihn an oder wirf ihn mit Schwung. Dein Tier läuft zum Ball und schießt ihn einmal. Der Ball rollt aus und bleibt am neuen Platz liegen. |
 | Rennwagen | Er gibt kurz Gas und bleibt an seinem neuen Platz stehen. |
 | Spielautomat | Kleine Pixelroboter, Asteroiden, Raketen und Edelsteine fliegen heraus. |
 | Sonnenblume | Dein Tier schnuppert an der Blüte. Die Sonne oder der Mond leuchtet heller. |

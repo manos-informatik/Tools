@@ -125,7 +125,7 @@ export function meadow(save: () => void, friend: Friend) {
         const wall = field.clientWidth - radius
         if (x < radius || x > wall) {
           x = limit(x, radius, wall)
-          vx *= -.64
+          vx = 0
         }
         if (height > maxY) {
           height = maxY
