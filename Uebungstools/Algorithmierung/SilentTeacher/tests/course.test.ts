@@ -21,10 +21,32 @@ import {
 } from '../src/learning'
 import { deserialize } from '../src/storage'
 import { buy, feed, menu, foods, minutesLeft, type Pet } from '../src/pet'
-import { useItem, petProgress, stages, trickKeys, tricks } from '../src/pet-items'
+import { useItem, petProgress, stages, trickKeys, tricks, itemKeys, slot } from '../src/pet-items'
+import { scores } from '../src/scores'
 import { recordAnswer } from '../src/rewards'
 import { random } from './random'
 import { fitRow } from '../src/meadow'
+
+test('Jede Landschaft hat eine eigene Melodie mit vollständigen Takten', () => {
+  const landscapes = ['lake', ...itemKeys.filter(key => slot(key) === 'sky')]
+  assert.deepEqual(Object.keys(scores).sort(), landscapes.sort())
+  const melodies = new Set<string>()
+  for (const score of Object.values(scores)) {
+    melodies.add(JSON.stringify(score.phrases))
+    for (const chord of score.harmony) assert.equal(chord.length, 5)
+    for (const phrase of score.phrases) {
+      assert.equal(phrase.length, score.harmony.length)
+      for (const bar of phrase) {
+        assert.equal(bar.length % 2, 0)
+        for (let i = 0; i < bar.length; i += 2) {
+          assert.ok(bar[i] >= 0 && bar[i] < score.beats)
+          assert.ok(Number.isInteger(bar[i+1]) && bar[i+1] >= 0 && bar[i+1] <= 127)
+        }
+      }
+    }
+  }
+  assert.equal(melodies.size, landscapes.length)
+})
 
 test('Alle Gegenstände und der Schlafplatz passen auch nach dem Ablegen auf derselben Stelle', () => {
   for (const width of [296, 336, 475, 1050]) {

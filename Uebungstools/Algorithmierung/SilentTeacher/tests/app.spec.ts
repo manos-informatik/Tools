@@ -58,6 +58,45 @@ test('Musik startet nur auf Wunsch und lässt sich wieder ausschalten', async ({
   await expect(music).toHaveAttribute('aria-pressed', 'false')
 })
 
+test('Jede Landschaft hat eigene Musik, Stummschaltung und gespeicherte Auswahl bleiben erhalten', async ({ page }) => {
+  await page.goto('./')
+  const music = page.locator('#music')
+  await expect(music).toHaveAttribute('title', 'Musik einschalten · Am stillen See')
+  await fundTestAccount(page)
+  await page.locator('#petMenu').click()
+  await expect(page.locator('#later')).toHaveText('Ohne Haustier')
+  await expect(page.locator('.animals')).toHaveAccessibleName('Haustier auswählen')
+  await page.locator('#adopt .primary').click()
+  const landscapes = async () => {
+    await page.locator('#petMenu').click()
+    await page.locator('[data-section=home]').click()
+    await page.locator('#landscapes').click()
+  }
+  await landscapes()
+  await page.locator('#item-coast').click()
+  await expect(music).toHaveAttribute('aria-pressed', 'false')
+  await expect(music).toHaveAttribute('title', 'Musik einschalten · Unter Palmen')
+  await page.keyboard.press('Escape')
+  await music.click()
+  await landscapes()
+  for (const [id, title] of [
+    ['orbit', 'Schwerelos'], ['city', 'Letzte Stadtbahn'], ['snow', 'Licht über dem Eis'],
+    ['dusk', 'Blätterwalzer'], ['dusk', 'Am stillen See'], ['coast', 'Unter Palmen'],
+  ]) {
+    await page.locator('#item-' + id).click()
+    await expect(music).toHaveAttribute('title', 'Musik ausschalten · ' + title)
+    await expect(music).toHaveAttribute('aria-pressed', 'true')
+  }
+  await page.locator('#hidePet').click()
+  await expect(music).toHaveAttribute('title', 'Musik ausschalten · Am stillen See')
+  await page.locator('#petMenu').click()
+  await expect(music).toHaveAttribute('title', 'Musik ausschalten · Unter Palmen')
+  await music.click()
+  await page.reload()
+  await expect(music).toHaveAttribute('aria-pressed', 'false')
+  await expect(music).toHaveAttribute('title', 'Musik einschalten · Unter Palmen')
+})
+
 test('Nur eine falsch beantwortete Aufgabe bietet einen fertigen Hilfsprompt an', async ({ page }) => {
   await page.goto('./')
   const actions = page.locator('#promptActions')

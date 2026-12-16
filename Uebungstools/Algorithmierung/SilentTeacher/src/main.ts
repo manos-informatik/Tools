@@ -30,7 +30,7 @@ import { restore, save } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 
 const setScenery = landscape(el<HTMLCanvasElement>('scene'))
-musicButton()
+const setMusic = musicButton()
 for (const b of document.querySelectorAll<HTMLElement>('[data-icon]'))
   b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon!))
 const loaded = restore()
@@ -57,7 +57,10 @@ el('warning').textContent = loaded.warning
 // The exercise remains usable even on devices without a 2D canvas.
 const graphics = el<HTMLCanvasElement>('kitten').getContext('2d')
 el('petBar').hidden = !graphics
-const friend = graphics ? petPanel(() => p, persist, setScenery) : { sync() {}, react() {} }
+const friend = graphics ? petPanel(() => p, persist, (effect, sky) => {
+  setScenery(effect, sky)
+  setMusic(sky)
+}) : { sync() {}, react() {} }
 const syncPlan = planControls(() => p, () => replaceProgress(p))
 const practiceMisses = new Map<string, number>()
 

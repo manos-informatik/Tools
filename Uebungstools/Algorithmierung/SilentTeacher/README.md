@@ -11,7 +11,7 @@ Eine deutschsprachige Lernanwendung ab Klasse 8 mit 70 Kompetenzen, zwei Arten v
 - Antwort eintippen und mit Enter prüfen. Noch einmal Enter führt weiter. Bei Auswahlaufgaben genügt ein Klick oder ein Antippen. Mit der Tastatur wählst du über die Pfeiltasten und bestätigst mit Enter oder der Leertaste. Die Rückmeldung erscheint sofort. „Weiter“ bringt dich zur nächsten Aufgabe. Tab und Umschalt+Tab wechseln den Fokus. Escape schließt Dialoge.
 - „Beispiel anzeigen“ öffnet eine andere, gelöste Aufgabe. Die kleinen Balken zählen unterschiedliche Treffer in der aktuellen Kompetenz. [DIDAKTIK.md](DIDAKTIK.md) erklärt weitere Aufstiegskriterien und Wiederholungen.
 - Nach einem Fehler wählst du **Hilfsprompt für KI-Hilfe kopieren**. Füge den Text in den Chat deiner KI-Hilfe ein und sende ihn ab. Er enthält das Thema, die Aufgabe mit dem vollständigen Java-Code und deine Eingabe. Falls das Kopieren blockiert ist, erscheint der markierte Text zum manuellen Kopieren. Mit **Als Bild exportieren** speicherst du die Aufgabe und deinen Versuch als PNG. Die Seite verschickt nichts.
-- Der Lautsprecher schaltet **Am stillen See** ein und aus. Das Instrumentalstück mit 62 Schlägen pro Minute läuft in einer Schleife. Der Browser erzeugt die Musik lokal. Beim Öffnen der Seite bleibt sie aus.
+- Mit dem Lautsprecher schaltest du die Musik ein und aus. Beim Öffnen bleibt sie ausgeschaltet. Wenn du mit der Maus über den Lautsprecher fährst, siehst du den Titel des Stücks.
 - „Fortschritt“ zeigt Treffer, Fehler und sichere Themen. Dort kannst du deinen Lernstand auch speichern, laden und zurücksetzen.
 - In „Fortschritt“ und „Lernmodus“ sind die Kategorien anfangs zugeklappt. „Aktuell“ kennzeichnet die Kategorie der gerade angezeigten Aufgabe.
 - „Lernmodus“ öffnet die aktuelle Musterlösung, Lernkriterien und alle Kompetenzen. Ein Pfeil startet eine einzelne Übung. Für eine Serie mehrere Häkchen setzen, Schwierigkeit wählen und „Üben“ drücken. „Beenden“ kehrt zur regulären Aufgabe zurück. Dieser Modus ist frei zugänglich. Die Übungsauswahl ist temporär. Öffnest du die Lösung der aktuellen Aufgabe vor dem Prüfen, bleibt diese Aufgabe ohne Wertung. Ein anderes gelöstes Beispiel darfst du jederzeit ansehen.
@@ -25,6 +25,19 @@ Bei einfachen Themen reichen in der Standardeinstellung zwei verschiedene Aufgab
 Unter **Lernmodus → Flussdiagramme** kannst du fünf Themen einzeln oder als Serie üben. Zuerst ordnest du den Formen und Pfeilen ihre Namen und Bedeutungen zu. Danach vergleichst du Anweisungen, Verzweigungen und Schleifen mit Java-Code. Wähle **Ja**, wenn bei den gezeigten Startwerten alle Ausgaben in derselben Reihenfolge übereinstimmen. Achte auf die Schleifengrenze und darauf, wann ein Wert ausgegeben wird.
 
 Nach einer falschen Antwort siehst du die beiden Ausgabefolgen und den entscheidenden Schritt. Der Hilfsprompt beschreibt das Diagramm in Worten. Das exportierte Bild enthält die Grafik und die Antwortmöglichkeiten.
+
+## Musik zu den Landschaften
+
+Jede Landschaft hat ein eigenes Instrumentalstück. Wenn du die Landschaft wechselst, geht die Musik sanft in das nächste Stück über. Ist die Musik aus, bleibt sie aus. Der Browser erzeugt alle Klänge lokal, auch ohne Internet.
+
+| Landschaft | Stück | Klang |
+| --- | --- | --- |
+| Bergsee | Am stillen See | Ruhiges E-Piano mit langen Begleittönen |
+| Herbsttal | Blätterwalzer | Gedämpftes Klavier und Streicher im Dreivierteltakt |
+| Polarlicht | Licht über dem Eis | Helle Glockentöne mit langem Nachhall |
+| Neonstadt | Letzte Stadtbahn | Weicher Synthesizer und ein gleichmäßiger Bass |
+| Palmenbucht | Unter Palmen | Gezupfte Gitarre und warme Holzklänge im Sechsachteltakt |
+| Kristallmond | Schwerelos | Schwebende Glastöne im Fünfvierteltakt |
 
 ## Dein Haustier
 
@@ -142,7 +155,8 @@ npm run dev
 | `src/pet-art.ts`, `src/pet-sprites.ts`, `src/pet-motion.ts` | Pixelgrafiken und Bewegungsabläufe |
 | `src/meadow.ts`, `src/yard-play.ts` | Einrichtung, Ballwurf und Spielszenen auf der Hauptseite |
 | `src/companion.ts`, `src/pet-scene.ts` | Begleiter an der Aufgabe und Vorschau im Zuhause |
-| `src/music.ts`, `src/task-prompt.ts` | Musik mit Web Audio und Textprompt für die KI-Hilfe |
+| `src/music.ts`, `src/scores.ts` | Klangerzeugung mit Web Audio und Kompositionen für die Landschaften |
+| `src/task-prompt.ts` | Textprompt für die KI-Hilfe |
 
 Für ein neues Konzept in der passenden Gruppe einen Eintrag mit stabiler ID, Titel, Voraussetzungen und Generator hinzufügen. Bei besonderen Grenzfällen die möglichen Varianten und die Pflichtfälle angeben. Der Katalog bestimmt die Standardreihenfolge, `opening` legt die ersten Schritte fest. Die Generatoren nutzen nur die übergebenen Zufallsparameter. Bestehende Aufgaben werden aus ID, Stufe und Startwert rekonstruiert. Bei inkompatiblen Änderungen an Generatoren oder Katalog die gespeicherten Zustände versionieren und migrieren.
 

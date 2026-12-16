@@ -88,7 +88,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
     let selected = pet.kind ?? 'cat'
     panel(pet.kind ? 'Haustier ändern' : 'Wähle dein Haustier', `
       <form id="adopt">
-        <div class="animals" role="group" aria-label="Tier auswählen">
+        <div class="animals" role="group" aria-label="Haustier auswählen">
           ${Object.entries(animals).map(([id, label]) => `
             <button type="button" data-animal="${id}" aria-pressed="${selected === id}">${preview}${label}</button>`).join('')}
         </div>
@@ -96,7 +96,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
         <input id="nickname" autocomplete="off" maxlength="20" value="${escape(pet.name)}" />
         <p>Tippe dein Haustier an, um es zu streicheln. Nach 15 Sekunden ohne Kontakt schläft es wieder ein.</p>
         <div class="actions">
-          <button type="button" id="later">${pet.kind ? 'Zurück' : 'Ohne Tier'}</button>
+          <button type="button" id="later">${pet.kind ? 'Zurück' : 'Ohne Haustier'}</button>
           <button class="primary">${pet.kind ? 'Übernehmen' : 'Auswählen'}</button>
         </div>
       </form>`)

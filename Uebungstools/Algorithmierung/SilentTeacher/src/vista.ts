@@ -43,14 +43,28 @@ export function vista(g: CanvasRenderingContext2D, orbit: boolean, w: number, la
   }
   for (const dir of [-1, 1]) {
     const edge = dir === 1 ? 0 : w-1
-    for (let i = 0; i < w*.4; i++) {
-      const y = lake - (.4-i/w) * u * (.21 + .13*Math.sin(28*i/w) + rand()*.06)
-      box(edge+dir*i, y, 1, lake-y+2, orbit ? '#383466' : '#68436a')
+    const reach = dir === 1 ? .435 : .39
+    for (let i = 0; i < w*reach; i++) {
+      const ridge = Math.round((reach-i/w) * u * (.21 + .13*Math.sin(28*i/w + dir*.55) + rand()*.06))
+      const x = edge + dir*i
+      box(x, lake-ridge, 1, ridge, orbit ? '#383466' : '#68436a')
+      if (ridge > 1 && rand() > .36)
+        box(x, lake, 1, Math.min(3, ridge*.2), orbit ? '#38346670' : '#68436a70')
     }
-    const base = Math.round(lake + (bottom-lake)*.42)
-    for (let i = 0; i < w*.33; i++) {
-      const y = base - u * (.33-i/w) * (.44+rand()*.04)
-      box(edge+dir*i, y, 1, bottom-y, orbit ? '#171839' : '#0c2639')
+    // Let each shoreline run out through the bottom of the picture. The
+    // curve scales with water depth, even on very wide or tall screens.
+    const depth = bottom - lake
+    for (let i = 0; i < w/2; i++) {
+      const t = 2*i/w
+      const ripple = .036*Math.sin(16*t + dir) + .019*Math.sin(37*t - dir) + rand()*.025
+      const slope = 1.16*t**3 + t*(1-t)*(.66 + ripple*4)
+      const y = Math.floor(lake - u*.09*(1-t)**2 + depth*slope)
+      if (y >= bottom) continue
+      const x = edge + dir*i
+      box(x, y, 1, bottom-y, orbit ? '#171839' : '#0c2639')
+      box(x, y, 1, 1, orbit ? '#443b70' : '#475069')
+      if (y > lake && rand() < .18)
+        box(x, y-2, 1+rand()*3, 1, orbit ? '#dbc8ff55' : '#ffe7ae55')
     }
     if (orbit) {
       for (let j = 0; j < 11; j++) {

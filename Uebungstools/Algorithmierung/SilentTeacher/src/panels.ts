@@ -146,7 +146,7 @@ export function progressPanel(p: Progress, activeId: string, reset: () => void, 
         <span class="showcase" id="progressAwards">${showcase(p)}</span>
       </summary>
       <p>${all.every(a => a.earned) ? 'Du hast alle Abschnitte geschafft!' : 'Sichere jedes Thema eines Abschnitts einmal, um sein Abzeichen zu erhalten.'}
-        Wähle aus, welche Abzeichen hier und bei deinem Tier zu sehen sind.</p>
+        Wähle aus, welche Abzeichen hier und bei deinem Haustier zu sehen sind.</p>
       <div id="awardList"></div>
     </details>
     <p>Wähle ein Thema, um dort weiterzulernen.</p>

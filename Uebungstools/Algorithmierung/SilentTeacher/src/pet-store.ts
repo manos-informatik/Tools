@@ -58,7 +58,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
         <span class="coins" id="wallet"></span>
       </div>
       <div class="habitat">
-        <button id="clearing" aria-label="Mit ${escape(pet.name)} spielen" title="Mit deinem Tier spielen">
+        <button id="clearing" aria-label="Mit ${escape(pet.name)} spielen" title="Mit deinem Haustier spielen">
           <canvas aria-hidden="true"></canvas>
           <span id="actName">Spielen</span>
         </button>
@@ -122,7 +122,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
       <p>Eine richtige Antwort merkt 1, 2 oder 3 Münzen vor. Löse eine Aufgabe mit einem anderen Ergebnis, um beide Beträge zu bekommen.</p>
       <p>Beim fünften Treffer in Folge erhältst du 5 Münzen extra, beim zehnten 10. Das erste Sichern eines Themas bringt 10 Münzen. Mit Musterlösung zählt die Aufgabe nicht.</p>
       <p>Vorgemerkt · ${pet.wallet.pending} · Serie ${pet.wallet.run} / 10</p>
-      <p>Fehler kosten nichts. Dein Tier kann jederzeit ohne Futter schlafen.</p>
+      <p>Fehler kosten nichts. Dein Haustier kann jederzeit ohne Futter schlafen.</p>
     </details>`
     function stock() {
       const effect = pet.transformation
@@ -141,7 +141,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
       const effect = pet.transformation
       receipt.textContent = effect
         ? `${transformations[effect.food].name} · Noch ${minutesLeft(effect)} Min. Wechseln ersetzt den Effekt.`
-        : `Jede Portion verzaubert Tier und Landschaft für ${durationMinutes} Minuten. Die XP bleiben.`
+        : `Jede Portion verzaubert dein Haustier und die Landschaft für ${durationMinutes} Minuten. Die XP bleiben.`
       stock()
     }
     updateFood()
@@ -213,7 +213,7 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
   function showTricks() {
     receipt.textContent = `${known.length} von ${trickKeys.length} Tricks gelernt. Sichere die Themen, um weitere Tricks zu lernen.`
     goods.innerHTML = `<p>Jedes erstmals gesicherte Thema bringt ${topicXp} Erfahrungspunkte (XP).
-      Dein Tier hat ${learned * topicXp} XP durch Lernen und ${life.foodXp} XP durch Zauberfutter gesammelt.</p>
+      Dein Haustier hat ${learned * topicXp} XP durch Lernen und ${life.foodXp} XP durch Zauberfutter gesammelt.</p>
       <div class="stages">${stages.map((s, i) => `
       <span class="${i <= stage ? 'reached' : ''}" ${i === stage ? 'aria-current="step"' : ''}>
         <b>${s.at} XP</b>${s.name}
