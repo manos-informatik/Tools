@@ -537,7 +537,7 @@ test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen
   const p = await saved(page)
   p.pet.kind = 'cat'
   p.pet.name = 'Momo'
-  p.pet.coins = 99
+  p.pet.coins = 119
   p.pet.wallet = { pending: 1, result: '37', run: 1 }
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
   await page.reload()
@@ -550,7 +550,7 @@ test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen
   await expect(change).toHaveText('+2')
   await expect(change).toHaveCSS('animation-name', 'coin-change')
   await expect(purse.locator('.pixel-coin')).toHaveCSS('animation-name', 'coin-hop')
-  await expect(purse).toHaveAttribute('data-value', '101')
+  await expect(purse).toHaveAttribute('data-value', '121')
   await page.clock.fastForward(1100)
   await enter(page)
   await expect(change).toHaveCount(0)
@@ -561,13 +561,13 @@ test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen
   await expect(page.locator('#wallet .pixel-coin')).toHaveCSS('animation-name', 'coin-dip')
   await page.locator('[data-section=gear]').press('Enter')
   await page.locator('#item-bow').press('Enter')
-  await expect(wallet).toHaveText('−30')
+  await expect(wallet).toHaveText('−50')
   await expect(purse).toHaveAttribute('data-value', '31')
   await page.clock.fastForward(1100)
   await page.locator('#item-bow').press('Enter')
   await expect(wallet).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await expect(change).toHaveText('−70')
+  await expect(change).toHaveText('−90')
   await expect(page.locator('#petMenu')).toBeFocused()
   await page.reload()
   await expect(change).toHaveCount(0)
@@ -598,7 +598,7 @@ test('Zuhause und Zubehör bleiben auch auf kleinen Bildschirmen benutzbar', asy
   for (const key of ['basket', 'ball']) await page.locator('#item-' + key).click()
   await page.locator('#landscapes').click()
   await page.locator('#item-snow').click()
-  expect((await saved(page)).pet.coins).toBe(1_000_000 - 30 - 80 - 90 - 30 - 90)
+  expect((await saved(page)).pet.coins).toBe(1_000_000 - 50 - 100 - 125 - 50 - 150)
   await page.reload()
   await page.locator('#petMenu').click()
   await expect(page.locator('.portrait')).toContainText('Baby')
@@ -1506,7 +1506,7 @@ test('Zuhause trennt Gegenstände und fünf gleich teure Landschaften', async ({
   const balance = (await saved(page)).pet.coins
   for (const id of ['coast', 'orbit', 'city', 'snow', 'dusk']) {
     const button = page.locator('#item-' + id)
-    await expect(button).toContainText('90')
+    await expect(button).toContainText('150')
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')
     views.add(await scenery(page))
@@ -1516,7 +1516,7 @@ test('Zuhause trennt Gegenstände und fünf gleich teure Landschaften', async ({
   await page.locator('#item-coast').click()
   await page.locator('#item-coast').click()
   expect(await scenery(page)).toBe(lake)
-  expect((await saved(page)).pet.coins).toBe(balance - 450)
+  expect((await saved(page)).pet.coins).toBe(balance - 5 * 150)
 })
 
 test('Kurswahl steht direkt über der Aufgabenkarte', async ({ page }) => {

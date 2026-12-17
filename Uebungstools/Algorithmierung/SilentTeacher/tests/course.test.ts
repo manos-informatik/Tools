@@ -21,7 +21,7 @@ import {
 } from '../src/learning'
 import { deserialize } from '../src/storage'
 import { buy, feed, menu, foods, minutesLeft, type Pet } from '../src/pet'
-import { useItem, petProgress, stages, trickKeys, tricks, itemKeys, slot } from '../src/pet-items'
+import { useItem, petProgress, stages, trickKeys, tricks, itemKeys, items, slot, wearable, movable } from '../src/pet-items'
 import { scores } from '../src/scores'
 import { recordAnswer } from '../src/rewards'
 import { random } from './random'
@@ -701,7 +701,10 @@ test('Frühere Lernstände behalten Kurserfolge, Vorräte und Ausstattung', () =
   for (const c of catalog.filter(c => c.group === 'Arrays')) p.stats[c.id].interval = 1
   for (let i = 0; i < 16; i++) practiceHit(p.pet)
   p.pet.inventory.rainbow = 1
-  assert.ok(useItem(p.pet, 'ball', 0))
+  // This save predates the price increase. Keep the original purchase and balance.
+  p.pet.coins -= 30
+  p.pet.life.owned.push('ball')
+  p.pet.life.active.push('ball')
   const { displayed, ...old } = structuredClone(p)
   Object.assign(old.pet.life, { opened: 2, finds: { ruby: 1 } })
   const migrated = deserialize(JSON.stringify(old))
@@ -713,11 +716,19 @@ test('Frühere Lernstände behalten Kurserfolge, Vorräte und Ausstattung', () =
   assert.equal(older.pet.coins, p.pet.coins)
 })
 
-test('Der Spielball kostet 30 Münzen und bleibt nach dem Laden kostenlos aufstellbar', () => {
+test('Käufliches Zubehör und Gegenstände kosten jeweils 50 bis 300 Münzen', () => {
+  for (const category of [wearable, movable]) {
+    const prices = itemKeys.filter(category).filter(key => !('at' in items[key])).map(key => items[key].price)
+    assert.equal(Math.min(...prices), 50)
+    assert.equal(Math.max(...prices), 300)
+  }
+})
+
+test('Der Spielball kostet 50 Münzen und bleibt nach dem Laden kostenlos aufstellbar', () => {
   const p = start()
-  p.pet.coins = 29
+  p.pet.coins = 49
   assert.equal(useItem(p.pet, 'ball', 0), false)
-  assert.equal(p.pet.coins, 29)
+  assert.equal(p.pet.coins, 49)
   p.pet.coins++
   assert.ok(useItem(p.pet, 'ball', 0))
   assert.equal(p.pet.coins, 0)
@@ -738,7 +749,7 @@ test('Zubehör und Einrichtung kosten nur beim ersten Kauf und belegen je einen 
   assert.ok(equip('bow'))
   assert.ok(equip('pillow'))
   assert.deepEqual(p.pet.life.active, ['shades', 'bow'])
-  assert.equal(p.pet.coins, 190)
+  assert.equal(p.pet.coins, 70)
   assert.deepEqual(deserialize(JSON.stringify(p)).pet, p.pet)
 })
 
