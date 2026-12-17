@@ -155,6 +155,18 @@ test('Der Hilfsprompt enthält den Java-Code und lässt sich ohne Zwischenablage
   expect(await field.evaluate((e: HTMLTextAreaElement) => [e.selectionStart, e.selectionEnd])).toEqual([0, text.length])
 })
 
+test('Java zeigt != als zwei Zeichen ohne Schriftligaturen', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#teacher').click()
+  await page.locator('#level').selectOption('2')
+  await page.locator('summary').filter({ hasText: 'Vergleiche' }).click()
+  await page.locator('.jump[data-id=ne]').click()
+  const operator = page.locator('#exercise .expression .tok-op')
+  await expect(operator).toHaveText('!=')
+  await expect(operator).toHaveCSS('font-variant-ligatures', 'none')
+  await expect(page.locator('#exercise pre code')).toHaveCSS('font-variant-ligatures', 'none')
+})
+
 test('Flussdiagramme im Lernmodus mit Symbolauswahl, Java, Hilfsprompt und Bild', async ({ page }) => {
   await page.goto('./')
   const open = async (id: string) => {

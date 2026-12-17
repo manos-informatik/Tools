@@ -248,6 +248,8 @@ h2 {
 code,
 pre {
   font-family: var(--mono);
+  /* Keep Java operators such as != and <= visible as separate characters. */
+  font-variant-ligatures: none;
 }
 #exercise {
   animation: appear 0.18s ease-out;
@@ -524,6 +526,7 @@ input::placeholder {
   background: #101d31;
   color: var(--text);
   font: .9rem/1.5 var(--mono);
+  font-variant-ligatures: none;
   resize: vertical;
 }
 #promptStatus:not(:empty) { width: 100%; padding: 6px 0; }
