@@ -133,7 +133,6 @@ const magic = {
   penguin: ['#826ed4', '#463588', '#b4e2ff'], dragon: ['#62e3fa', '#546dda', '#d2fffb'],
 }
 const ears = {
-  pig: ['ppph.......hppp','prrff.....ffrrp','prrfff...fffrrp','prfff.....fffrp','pf...........fp'],
   weasel: ['.fff.......fff.','fhwhf.....fhwhf','fwppf.....fppwf','.fsf.......fsf.'],
   cat: ['fh...........hf', 'fhh.........hhf', 'fppf.......fppf', 'fpprf.....frppf', 'ffffffffffhffff'],
   fox: ['kk...........kk', 'kkk.........kkk', 'khff.......ffhk', 'kfwff.....ffwfk', 'fwwsf.....fswwf', 'ffsf.......fsff'],
@@ -208,7 +207,7 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   g.clearRect(0, 0, canvas.width, canvas.height)
   const [f, s, h] = style.coat ? colors[style.coat].slice(1,4) as string[] : (stage >= 4 ? magic : coats)[kind]
   const trim = colors[style.trim][1]
-  const palette: Record<string, string> = { ...base, f, s, h, z: trim || '#ff6b85' }
+  const palette: Record<string, string> = { ...base, f, s, h }
   function box(x: number, y: number, w: number, height: number, color: string) {
     g.fillStyle = color
     g.fillRect(x, y, w, height)
@@ -243,6 +242,7 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   const face = move?.face
   const walk = pose === 'walk'
   const happy = pose === 'happy'
+  const pig = kind === 'pig'
   const penguin = kind === 'penguin'
   const step = walk ? [0, 1, 0, -1][frame % 4] : move?.step ?? 0
   const bounce = !walk ? 0 : kind === 'rabbit' ? [0, 1, 2, 1][frame % 4] : frame % 2
@@ -324,7 +324,7 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
       ? ['.www....','wwhww...','whhf....','ffff....','.sfffff.','..ssffff','....ssss']
       : tails[kind]
     const wag = kind === 'dog' && (happy || walk) ? [0, 2, 0, -2][frame % 4] : sway
-    stamp(10 - tail[0].length, back + (tucked ? 6 : 7) - tail.length - Number(kind === 'pig')*3, tail, true,
+    stamp(10 - tail[0].length, back + (tucked ? 6 : 7) - tail.length - Number(pig)*3, tail, true,
       kind === 'rabbit' ? 0 : Math.max(tail[0].length - 9, wag), true)
     if (kind === 'weasel' && !tucked) stamp(5, back, [
       '..hhhhhhhhhhffffff..','.hffffffffffffffhff.', 'fffffffffffffffffffs',
@@ -346,7 +346,7 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
       stamp(6 - lift, back - 4 - lift, wings[lift])
       palette.t = base.t
     }
-    const paw = kind === 'fox' || kind === 'pig' ? 'sss' : 'www'
+    const paw = kind === 'fox' || pig ? 'sss' : 'www'
     if (move?.belly) {
       stamp(8,17,['.wwwwwww.', 'wwwwwwwww','wwwwwwwww','.wwwwwww.'],false,0,true)
       for (const i of [0,1]) stamp(8+i*5, 14+(i===step?1:0), ['sss','ff.','ff.','ff.'])
@@ -397,14 +397,21 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
     g.rotate(move.tilt * Math.PI / 180)
     g.translate(-7, -8)
   }
-  if (kind !== 'dog' && !penguin) {
+  if (kind !== 'dog' && !penguin && !pig) {
     const tilt = kind === 'rabbit' ? -sway : kind === 'fox' && !walk && lift === 2 ? -1 : 0
     stamp(kind === 'rabbit' ? 2 : 0, 2 - ears[kind].length, ears[kind], true, tilt, true)
     if (kind === 'dragon' && stage >= 2) {
       stamp(0, -6, ['y.............y','ly...........yl','.oy.........yo.'])
     }
   }
-  stamp(0, 0, [
+  // Draw the piglet's folded ears and cheeks together so they share one outline.
+  if (pig) stamp(-1, -4, [
+    '.hhhh.......hhhh.', 'hfffff.....fffffh', 'hfprrff...ffrrpfh', 'fpsrrff...ffrrspf',
+    'fs.sffhhhhhffs.sf', '..fhfffffffffff..', '..hffffffffffff..', '.hfffffffffffffs.',
+    '.ffffffffffffffs.', '.ffffffffffffffs.', '.ffffffffffffffs.', '..ffffffffffffs..',
+    '...sffffffffss...', '.....sssssss.....',
+  ], true, 0, true)
+  else stamp(0, 0, [
     '...hhhhhhhhh...', '.hhfffffffffff.', '.hffffffffffff.', 'ffffffffffffffs',
     'ffffffffffffffs', 'ffffffffffffffs', 'ffffffffffffffs', '.sffffwwwffffs.', '..sswwwwwwwss.',
   ], true, 0, true)
@@ -429,16 +436,26 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
   if (stage >= 3) stamp(4, -1, ['.h.w.h.', 'hswhwsh', '.hhwhh.'], false)
   if (stage >= 4) stamp(5, -1, ['..y..','.ycy.','..y..'], false)
   if (kind === 'weasel') stamp(0,4,['ww...........ww','wwww..www..wwww','wwwwwwwwwwwwwww','.wwwwwwwwwwwww.','..wwwwwwwwwww..'],false,0,true)
-  if (kind === 'pig') stamp(4, 5 - Number((happy || pose === 'eat') && frame%2===0),
-    ['..zzzz..','.zzzzzz.', 'zzkzzkzz','.zzzzzz.','..ssss..'], false)
+  if (pig) {
+    // Keep the snout inside the cheeks, with space below for the mouth.
+    palette.z = trim || '#ff758e'
+    palette.n = trim ? colors[style.trim][2] : '#dc4465'
+    palette.q = trim ? colors[style.trim][3] : '#ffced2'
+    palette.j = style.trim === 5 ? '#ffdfde' : trim ? ink : '#831536'
+    const glasses = active.includes('shades') || active.includes('visor')
+    const lifted = !glasses && (face === 'lick' || face === 'yawn' || ((happy || pose === 'eat') && frame % 2 === 0))
+    stamp(4, lifted ? 3 : 4, ['.zzzzz.', 'zqqqqqz', 'zqjqjqz', 'zqjqjqz', '.nnnnn.'], false)
+    if (face === 'lick') stamp(6, 8, glasses ? ['...', 'rrr'] : ['rrr', '.p.'], false)
+    if (face === 'yawn') stamp(6, 8, glasses ? ['...', 'krk'] : ['kkk', 'krk'], false)
+  }
   else if (kind === 'dragon') stamp(4, 6, ['.hhhhhh.', 'ffkffkff', '.hhhhhh.'], false)
   else if (penguin) {
     stamp(6, 5, ['.yy.', 'oyyo', '.oo.'], false)
     if (style.pattern === 2) stamp(2, 1, ['.ww','www'], false,0,true)
   }
   else stamp(5, 6 - Number(kind === 'rabbit' && lift === 2), ['wwkkww', 'wwwwww', '.wwww.'], false,0,true)
-  if ((kind === 'dog' && happy) || face === 'lick') stamp(7, 7, ['rr', 'pp'], false)
-  if (face === 'yawn') stamp(6, 6, ['.kk.', 'kkkk', 'kppk', '.kk.'], false)
+  if ((kind === 'dog' && happy) || (!pig && face === 'lick')) stamp(7, 7, ['rr', 'pp'], false)
+  if (!pig && face === 'yawn') stamp(6, 6, ['.kk.', 'kkkk', 'kppk', '.kk.'], false)
   const closed = sleep || face === 'closed' || face === 'peek' || face === 'yawn' || (walk && frame % 37 === 0)
   for (const x of [3, 11]) {
     let eye = ['.kk.', 'k..k']
@@ -451,16 +468,17 @@ export function drawPet(canvas: HTMLCanvasElement, kind: Animal, pose: Pose, fra
       palette.i = eyes[iris][1]
       eye = iris ? ['.uk.', 'kikk', '.ii.'] : ['.uk.', '.kk.', '.kk.']
     }
-    stamp(x - 1, 3, eye, false)
-    stamp(x === 3 ? 1 : 13, 6, ['pp'], false)
+    stamp(x - 1 - Number(pig && x === 3), 3, eye, false)
+    if (pig) stamp(x === 3 ? 1 : 12, 6, ['rr'], false)
+    else stamp(x === 3 ? 1 : 13, 6, ['pp'], false)
   }
-  if (style.pattern === 4) stamp(1,6,['s.s........s.s','..s........s..'],false)
+  if (style.pattern === 4) stamp(1,6,pig ? ['s.s.......s.s','.s.........s.'] : ['s.s........s.s','..s........s..'],false)
   if (active.includes('scarf')) {
     // When lying down, fold the loose end to the side instead of below the paws.
     if (tucked) stamp(-3, 8, ['...cccccccccccc.', '.ccvvvvvvvvvvvvc', 'cvv.mcccccccccm.'], false)
     else stamp(1, 9, extras.scarf)
   }
-  if (active.includes('shades')) stamp(0, 3, extras.shades, false)
+  if (active.includes('shades')) stamp(0, pig ? 2 : 3, extras.shades, false)
   if (active.includes('visor')) stamp(0, 2, extras.visor, false)
   if (active.includes('racer')) stamp(-2, -4, extras.racer)
   if (active.includes('headset')) stamp(-2, -4, extras.headset, false)
