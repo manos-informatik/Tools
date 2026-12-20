@@ -51,7 +51,7 @@
 - [x] Reine Addition auch aus Wiederholungen und freiem Üben entfernt. Alte Lernstände behalten ihre Ergebnisse und Belohnungen.
 - [x] Antworten per Klick, Touch oder Tastatur sofort auswerten. „Weiter“ erscheint nach der Auswahl.
 - [x] Bei Wahrheitswerten und Negation die Aufgabenform wechseln und beide Ergebnisse abfragen.
-- [x] Eingabe für das Testguthaben im Kurs und beim freien Üben wiederhergestellt.
+- [x] Die Eingabe für das Testguthaben aus Kurs und freiem Üben entfernt und beide Wege geprüft.
 - [x] 37 Logiktests, 2.520 Java-Vergleiche, 88 Browsertests und den lokalen Test des Veröffentlichungspfads bestanden.
 
 ## Erfolge und Spielwiese

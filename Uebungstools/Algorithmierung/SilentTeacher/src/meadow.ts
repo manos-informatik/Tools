@@ -34,7 +34,7 @@ export function fitRow(list: Piece[], width: number) {
   return list
 }
 
-type Friend = Pick<ReturnType<typeof companion>, 'visit' | 'interruptVisit' | 'bed'>
+type Friend = Pick<ReturnType<typeof companion>, 'visit' | 'interruptVisit' | 'bed' | 'firelight'>
 
 export function meadow(save: () => void, friend: Friend) {
   const trail = el('trail')
@@ -86,6 +86,7 @@ export function meadow(save: () => void, friend: Friend) {
       node.style.left = piece.x + 'px'
       node.style.width = piece.w + 'px'
     }
+    friend.firelight()
   }
   const observer = new ResizeObserver(layout)
   observer.observe(field)
@@ -161,6 +162,7 @@ export function meadow(save: () => void, friend: Friend) {
     node.id = 'place-' + id
     node.className = lights ? 'garland' : 'prop' + (id === bed ? ' bedding' : '')
     node.innerHTML = pixels(id).repeat(lights ? 4 : 1)
+    if (id === 'fire') node.innerHTML += pixels('fire',1) + pixels('fire',2)
     node.setAttribute('aria-label', items[id].name + ' · Zum Spielen antippen · ' +
       (id === 'ball' ? 'Mit Schwung werfen' : 'Zum Verschieben anheben') + ' oder mit ← und → verschieben')
     let origin: { x: number; y: number; center: number; top: number; saved?: number } | undefined
@@ -293,6 +295,7 @@ export function meadow(save: () => void, friend: Friend) {
     bed = beds.find(k => active.includes(k))
     pieces = active.filter(movable).filter(k => !beds.includes(k) || k === bed)
     field.replaceChildren(...pieces.map(piece))
+    friend.firelight()
     trail.classList.toggle('decorated', !!field.childElementCount)
     if (!pieces.length) friend.bed(null)
     else layout()

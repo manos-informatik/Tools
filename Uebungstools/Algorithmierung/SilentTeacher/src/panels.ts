@@ -4,7 +4,7 @@ import { awardList, showcase } from './award-view'
 import { defaults, limits, type Policy } from './config'
 import { due, mastered, nextTopic, type Progress } from './learning'
 import { coinUnit } from './pet'
-import { download, deserialize } from './storage'
+import { download, readProgress } from './storage'
 import { el, escape, icon, problem, steps } from './view'
 import type { Level, Task } from './model'
 
@@ -93,12 +93,17 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
   panel('Lernstand laden', '<div id="confirm" role="status">Datei wird geprüft …</div>')
   const preview = el('confirm')
   let next: Progress
+  let warning = ''
   try {
     if (file.size > 2_000_000) throw Error()
-    next = deserialize(await file.text())
+    const raw = await file.text()
+    if (/\.slprogress$/i.test(file.name) && !raw.startsWith('SLP2.')) throw Error()
+    const imported = readProgress(raw)
+    next = imported.state
+    warning = imported.warning
   } catch {
     if (!modal.open || !preview.isConnected) return
-    preview.innerHTML = `<p>Ungültige Datei. Wähle eine Java-Lernstand-Datei (.json). Dein Stand bleibt erhalten.</p>
+    preview.innerHTML = `<p>Ungültige Datei. Wähle einen unveränderten Lernstand (.slprogress oder ältere .json). Dein Stand bleibt erhalten.</p>
       <div class="actions"><button id="retry" class="secondary">Andere Datei wählen</button></div>`
     el('retry').onclick = () => el('file').click()
     el('retry').focus()
@@ -108,6 +113,7 @@ export async function loadPanel(p: Progress, file: File, load: (state: Progress)
   const older = next.turns < p.turns
   preview.innerHTML = `
     <small>${escape(file.name)}</small>
+    ${warning ? '<p class="caution">' + escape(warning) + '</p>' : ''}
     <h3>${concept(next.current.id).title} · Aufgabe ${next.turns + Number(!next.checked)}</h3>
     <div class="stats">
       <div><b>${p.turns}</b>Hier bearbeitet</div>
@@ -141,6 +147,7 @@ export function progressPanel(p: Progress, activeId: string, reset: () => void, 
       <button id="reset" class="danger">Zurücksetzen</button>
     </div>
     <div id="progressStatus" role="status"></div>
+    <label class="quiet"><input id="quiet" type="checkbox" ${p.pet.life.quiet ? 'checked' : ''}> Hintergrundanimationen ausschalten</label>
     <details id="achievements">
       <summary>Erfolge <small>${all.filter(a => a.earned).length} / ${all.length}</small>
         <span class="showcase" id="progressAwards">${showcase(p)}</span>
@@ -157,6 +164,10 @@ export function progressPanel(p: Progress, activeId: string, reset: () => void, 
     ${topics(p, activeId)}`,
   )
   awardList(p, el('awardList'), el('progressAwards'), save)
+  el<HTMLInputElement>('quiet').onchange = () => {
+    p.pet.life.quiet = el<HTMLInputElement>('quiet').checked
+    save()
+  }
   for (const button of content.querySelectorAll<HTMLButtonElement>('button[data-id], #resumeTopics')) {
     button.onclick = () => {
       close()

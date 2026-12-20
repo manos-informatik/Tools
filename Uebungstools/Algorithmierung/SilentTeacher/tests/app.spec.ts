@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
+import { unpack } from '../src/save-format'
 import { storageKey } from '../src/config'
 import { materialize, mastered, type Progress } from '../src/learning'
 import { catalog, groups } from '../src/catalog'
@@ -10,7 +11,7 @@ import { trickKeys, tricks } from '../src/pet-items'
 import { activities, pastimes } from '../src/pet-motion'
 
 const saved = async (page: Page): Promise<Progress> =>
-  page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey)
+  unpack(await page.evaluate((key) => localStorage.getItem(key)!, storageKey)).state
 const enter = (page: Page) => page.keyboard.press('Enter')
 const scenery = (page: Page, selector = '#scene') => page.locator(selector).evaluate((c: HTMLCanvasElement) => {
   const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
@@ -44,6 +45,101 @@ test.beforeEach(({ page }) => {
   })
 })
 test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]))
+
+test('Schwein und Wiesel behalten nach Wechsel und Neustart ihr eigenes Aussehen', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#petMenu').click()
+  for (const [kind, coat, eye] of [['pig',3,1],['weasel',5,4]] as const) {
+    await page.locator('[data-animal='+kind+']').click()
+    await page.locator('#adopt .primary').click()
+    await page.locator('#petMenu').click()
+    await page.locator('[data-section=gear]').click()
+    await page.locator('#appearance').click()
+    const before = await scenery(page,'#model')
+    await page.locator('[data-style=pattern][data-option="1"]').click()
+    expect(await scenery(page,'#model')).not.toBe(before)
+    await page.locator('#natural').click()
+    expect(await scenery(page,'#model')).toBe(before)
+    await page.locator('[data-style=coat][data-option="'+coat+'"]').click()
+    expect(await scenery(page,'#model')).not.toBe(before)
+    await page.locator('[data-style=eye][data-option="'+eye+'"]').click()
+    await expect(page.locator('[data-style=pattern][data-option="2"]')).toBeDisabled()
+    await page.locator('#keepStyle').click()
+    if (kind === 'pig') await page.locator('#editPet').click()
+  }
+  await page.reload()
+  const {kind, life} = (await saved(page)).pet
+  expect(kind).toBe('weasel')
+  expect(life.styles.pig).toMatchObject({coat:3,eye:1,other:1})
+  expect(life.styles.weasel).toMatchObject({coat:5,eye:4,other:4})
+})
+
+test('Beschädigte Datei ersetzt keinen Lernstand und die alte JSON-Vorschau erklärt die Münzgrenze', async ({ page }) => {
+  await page.goto('./')
+  await solve(page, materialize((await saved(page)).current))
+  const raw = await page.evaluate(key=>localStorage.getItem(key)!,storageKey)
+  const load = (name:string, data:string) => page.locator('#file').setInputFiles({
+    name, mimeType:'application/octet-stream', buffer:Buffer.from(data),
+  })
+  await load('Test.slprogress',raw.slice(0,-12))
+  await expect(page.locator('#confirm')).toContainText('Ungültige Datei')
+  expect(await page.evaluate(key=>localStorage.getItem(key),storageKey)).toBe(raw)
+  const old = await saved(page)
+  old.pet.coins = 1_000_000
+  await load('Test.json',JSON.stringify(old))
+  await expect(page.locator('#confirm .caution')).toContainText('Münzstand')
+  await page.locator('#apply').click()
+  await page.reload()
+  const current = await saved(page)
+  expect(current.pet.coins).toBeLessThan(4)
+  expect(current.turns).toBe(1)
+})
+
+test('Entdeckerbuch zählt richtige Lösungen und spielt die freigeschaltete Szene ab', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#petMenu').click()
+  await page.locator('[data-animal=cat]').click()
+  await page.locator('#adopt .primary').click()
+  for (let i=0;i<3;i++) {
+    await solve(page,materialize((await saved(page)).current))
+    if (i<2) await enter(page)
+  }
+  await expect(page.locator('#feedback')).toContainText('Petri Heil')
+  await page.reload()
+  await page.locator('#petMenu').click()
+  await page.locator('[data-section=awards]').click()
+  await page.locator('#book').click()
+  await expect(page.locator('#story-gravity')).toBeDisabled()
+  await page.locator('#story-fishing').click()
+  await expect(page.locator('#actName')).toHaveText('Petri Heil')
+})
+
+test('Bewegte Landschaft und Lagerfeuer lassen sich gemeinsam dauerhaft beruhigen', async ({ page }) => {
+  await page.setViewportSize({width:1280,height:800})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:10Z'))
+  await page.goto('./')
+  const p = await saved(page)
+  p.pet.kind = 'pig'
+  p.pet.name = 'Rosi'
+  p.pet.life.owned = ['fire']
+  p.pet.life.active = ['fire']
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
+  await page.reload()
+  const fire = page.locator('#place-fire svg').first()
+  await expect(fire).toHaveCSS('animation-name','embers')
+  const first = await scenery(page)
+  await page.clock.fastForward(8000)
+  expect(await scenery(page)).not.toBe(first)
+  await page.locator('#progress').click()
+  await page.locator('#quiet').check()
+  await page.reload()
+  await expect(fire).toHaveCSS('animation-name','none')
+  const still = await scenery(page)
+  await page.clock.fastForward(8000)
+  expect(await scenery(page)).toBe(still)
+})
 
 test('Musik startet nur auf Wunsch und lässt sich wieder ausschalten', async ({ page }) => {
   await page.goto('./')
@@ -301,7 +397,7 @@ test('Von der Schule nach Hause und zurück mit zwei getrennten Browserprofilen'
   await expect(page.getByRole('button', { name: 'Fortschritt laden', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Fortschritt speichern', exact: true }).click()
   const file = await download
-  expect(file.suggestedFilename()).toMatch(/^Java-Lernstand-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/)
+  expect(file.suggestedFilename()).toMatch(/^Java-Lernstand-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.slprogress$/)
   await expect(page.locator('#transferStatus')).toContainText(file.suggestedFilename())
 
   const home = await browser.newContext({ offline: true, viewport: { width: 360, height: 720 } })
@@ -354,7 +450,7 @@ test('Von der Schule nach Hause und zurück mit zwei getrennten Browserprofilen'
     await home.close()
   }
 })
-test('JSON-Rundreise, Zurücksetzen und ungültiger Import', async ({ page }) => {
+test('Datei-Rundreise, Zurücksetzen und ungültiger Import', async ({ page }) => {
   await page.goto('./')
   await page.locator('#answer').fill('12')
   await enter(page)
@@ -495,37 +591,25 @@ test('Vollbild im unterstützten Browser', async ({ page }) => {
 
 async function fundTestAccount(page: Page) {
   const state = await saved(page)
-  state.pet.coins = 1_000_000
+  state.pet.life.practice = 2250
+  state.pet.coins = 10_000
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(state)])
   await page.reload()
 }
 
-test('Lehrkraft schreibt im Kurs und beim freien Üben genau eine Million gut', async ({ page }) => {
+test('Das frühere Testwort vergibt im Kurs und beim freien Üben kein Geld', async ({ page }) => {
   await page.goto('./')
-  const before = await saved(page)
-  const answer = page.locator('#answer')
-  for (const other of ['lehrkraft', 'LEHRKRAFT', 'Lehrkraft ']) {
-    await answer.fill(other)
+  for (const practice of [false, true]) {
+    if (practice) {
+      await page.locator('#teacher').click()
+      await page.locator('summary:has(.current-group)').click()
+      await page.locator('.jump[data-id=init]').click()
+    }
+    await page.locator('#answer').fill('Lehrkraft')
     await enter(page)
+    await expect(page.locator('#feedback.error')).toBeVisible()
     expect((await saved(page)).pet.coins).toBe(0)
   }
-  await answer.fill('Lehrkraft')
-  expect((await saved(page)).pet.coins).toBe(0)
-  await enter(page)
-  await expect(page.locator('#feedback')).toContainText('+1.000.000 Münzen')
-  await expect(answer).toHaveValue('')
-  await expect(answer).toBeFocused()
-  await page.reload()
-  await expect(page.locator('#purse')).toHaveAttribute('data-value', '1000000')
-  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 1_000_000 } })
-  await page.locator('#teacher').click()
-  await page.locator('summary:has(.current-group)').click()
-  await page.locator('.jump[data-id=init]').click()
-  await answer.fill('Lehrkraft')
-  await page.locator('#submit').click()
-  await expect(answer).toBeEditable()
-  await expect(answer).toHaveValue('')
-  expect(await saved(page)).toEqual({ ...before, pet: { ...before.pet, coins: 2_000_000 } })
 })
 
 test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen des Ladens', async ({ page }) => {
@@ -537,6 +621,7 @@ test('Münzzähler zeigt Einnahmen, einzelne Käufe und die Summe beim Verlassen
   const p = await saved(page)
   p.pet.kind = 'cat'
   p.pet.name = 'Momo'
+  p.pet.life.practice = 31
   p.pet.coins = 119
   p.pet.wallet = { pending: 1, result: '37', run: 1 }
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])
@@ -598,7 +683,7 @@ test('Zuhause und Zubehör bleiben auch auf kleinen Bildschirmen benutzbar', asy
   for (const key of ['basket', 'ball']) await page.locator('#item-' + key).click()
   await page.locator('#landscapes').click()
   await page.locator('#item-snow').click()
-  expect((await saved(page)).pet.coins).toBe(1_000_000 - 50 - 100 - 125 - 50 - 150)
+  expect((await saved(page)).pet.coins).toBe(10_000 - 50 - 100 - 125 - 50 - 150)
   await page.reload()
   await page.locator('#petMenu').click()
   await expect(page.locator('.portrait')).toContainText('Baby')
@@ -846,7 +931,7 @@ test('Streicheln und Füttern wecken das Tier für 15 Sekunden, Aufgaben lassen 
   const menu = page.locator('#petMenu')
   const answer = page.locator('#answer')
   await menu.press('Enter')
-  await expect(page.locator('[data-animal]')).toHaveCount(6)
+  await expect(page.locator('[data-animal]')).toHaveCount(8)
   await page.locator('[data-animal=dragon]').press('Enter')
   await page.locator('#nickname').fill('Pico')
   await enter(page)
@@ -1016,6 +1101,7 @@ test('Futter-XP bleiben nach Aufstieg, Erneuern und Ablauf bei ausgeblendetem Ti
   const p = await saved(page)
   p.pet.kind = 'cat'
   p.pet.name = 'Momo'
+  p.pet.life.practice = 50
   p.pet.coins = 200
   for (const c of catalog.slice(1, 5)) p.stats[c.id].interval = 1
   await page.evaluate(([key, data]) => localStorage.setItem(key, data), [storageKey, JSON.stringify(p)])

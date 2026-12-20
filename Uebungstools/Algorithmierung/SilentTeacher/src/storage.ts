@@ -6,6 +6,11 @@ import { animals, durationMinutes, menu, minute } from './pet'
 import { items, petProgress, slot, unlocked, movable, type Item } from './pet-items'
 import { isMix } from './mix'
 import { achievements } from './achievements'
+import { pack, unpack, rememberBook } from './save-format'
+import { readSkin } from './skin'
+import { secrets } from './secrets'
+import { wallet, reward } from './rewards'
+import type { Animal } from './pet'
 
 function insist(ok: unknown): asserts ok {
   if (!ok) throw Error('Ungültiger Java-Lernstand')
@@ -87,7 +92,7 @@ const retired = ['add', 'sub', 'order', 'brackets', 'negative', 'exact', 'signed
 
 export function deserialize(raw: string, now = Date.now()): Progress {
   insist(raw.length < 2_000_000)
-  const data = JSON.parse(raw) as Progress
+  const { state: data, book } = unpack(raw)
   insist(data.version === 1)
   const p = start()
   for (const k of Object.keys(limits) as (keyof Policy)[]) {
@@ -178,6 +183,21 @@ export function deserialize(raw: string, now = Date.now()): Progress {
       state.practice = number(life.practice)
       if (oldHits !== undefined) insist(state.practice % 5 === oldHits)
       const { learned, hits } = petProgress(p)
+      if (life.discoveries !== undefined) {
+        insist(life.discoveries && typeof life.discoveries === 'object' && !Array.isArray(life.discoveries))
+        for (const [id, count] of Object.entries(life.discoveries)) {
+          insist(Object.hasOwn(secrets, id))
+          state.discoveries[id as keyof typeof secrets] = number(count, 3)
+        }
+      }
+      if (life.quiet !== undefined) state.quiet = flag(life.quiet)
+      if (life.styles !== undefined) {
+        insist(life.styles && typeof life.styles === 'object' && !Array.isArray(life.styles))
+        for (const [kind, style] of Object.entries(life.styles)) {
+          insist(Object.hasOwn(animals, kind))
+          state.styles[kind as Animal] = readSkin(style, learned)
+        }
+      }
       number(hits)
       state.gold = number(life.gold, sum)
       const list = (keys: Item[]) => {
@@ -268,13 +288,45 @@ export function deserialize(raw: string, now = Date.now()): Progress {
     const result = check(materialize(p.current), p.draft)
     insist(result.valid && (p.current.revealed || result.correct === p.stats[p.current.id].streak > 0))
   }
+  if (book) {
+    insist(book.opening + book.earned <= maxIncome(p))
+    rememberBook(p, book)
+  }
   return p
+}
+
+// The open series cannot have already earned its tenth-answer bonus.
+// Pending coins are credited with the next different answer.
+function maxIncome(p: Progress) {
+  const { hits, learned } = petProgress(p)
+  const { run, pending } = p.pet.wallet
+  const completed = hits - run
+  insist(completed >= 0)
+  const bonus = Math.floor(completed / 10) * 15 + (completed % 10 >= 5 ? 5 : 0) + (run >= 5 ? 5 : 0)
+  return hits * Math.max(...reward.correct) - pending + bonus + learned * reward.topic
+}
+
+export function readProgress(raw: string) {
+  const state = deserialize(raw)
+  let warning = ''
+  if (raw.trimStart().startsWith('{')) {
+    // Older versions only recorded a partial count of practice answers.
+    const { hits } = petProgress(state)
+    if (hits < state.pet.wallet.run || !hits) state.pet.wallet = wallet()
+    const limit = maxIncome(state)
+    if (state.pet.coins > limit) {
+      state.pet.coins = limit
+      warning = 'Der alte Münzstand passt nicht zum Lernfortschritt. Übernommen werden höchstens ' + limit + ' Münzen. Deine Lernerfolge bleiben erhalten.'
+    }
+    rememberBook(state)
+  }
+  return { state, warning }
 }
 
 export function restore() {
   try {
     const raw = localStorage.getItem(storageKey)
-    if (raw) return { state: deserialize(raw), warning: '' }
+    if (raw) return readProgress(raw)
     return { state: start(), warning: '' }
   } catch {
     return { state: start(), warning: 'Lernstand nicht lesbar. Über „Fortschritt laden“ kannst du deine Datei öffnen.' }
@@ -282,7 +334,7 @@ export function restore() {
 }
 export function save(p: Progress) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(p))
+    localStorage.setItem(storageKey, pack(p))
     return true
   } catch {
     return false
@@ -290,14 +342,14 @@ export function save(p: Progress) {
 }
 
 export function download(p: Progress) {
-  const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' })
+  const blob = new Blob([pack(p)], { type: 'application/octet-stream' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   const now = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
   const date = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-')
   const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(pad).join('-')
-  link.download = `Java-Lernstand-${date}_${time}.json`
+  link.download = `Java-Lernstand-${date}_${time}.slprogress`
   link.href = url
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 4000)

@@ -92,6 +92,8 @@ export function landscape(canvas: HTMLCanvasElement) {
   if (!context) return () => {}
   const screen = context
   let theme: Item | undefined
+  let quiet = false
+  const opened = Date.now()
   const still = document.createElement('canvas')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let timer: number | undefined
@@ -101,7 +103,7 @@ export function landscape(canvas: HTMLCanvasElement) {
     clearTimeout(timer)
     const effect = active?.food
     // Derive the flight window from the saved portion so restoring it never replays the sleigh.
-    const start = active ? active.expiresAt - durationMinutes * minute : 0
+    const start = active ? active.expiresAt - durationMinutes * minute : opened
     const width = canvas.clientWidth,
       height = canvas.clientHeight
     if (!width || !height || screen.isContextLost?.()) return
@@ -117,6 +119,9 @@ export function landscape(canvas: HTMLCanvasElement) {
     const background = layerContext
     let g = background
     const layers: ((time: number) => void)[] = []
+    const ambient: ((time:number, ctx:CanvasRenderingContext2D) => void)[] = []
+    const animateEdges = !effect && !quiet && !reduced.matches && width > 900
+    const edgeWidth = Math.floor((width - 830)/2/scale)
     const lake = Math.floor(h * 0.815)
     const rand = generator(341)
     const detail = generator(71)
@@ -369,7 +374,7 @@ export function landscape(canvas: HTMLCanvasElement) {
         if (flight > 0 && flight < 1) sleigh(screen, (w+48)*flight-48, h*.145 + 3*Math.sin(time*.9))
       })
     }
-    if (coast || orbit) vista(g, orbit, w, lake, h)
+    if (coast || orbit) vista(g, orbit, w, lake, h, animateEdges ? ambient : undefined)
     else {
       ridge(
         [0.63, 0.515, 0.59, 0.56, 0.67, 0.68, 0.73, 0.68, 0.59, 0.62, 0.49, 0.59, 0.61],
@@ -391,6 +396,11 @@ export function landscape(canvas: HTMLCanvasElement) {
           box(x, roof, 14, lake - roof, '#171639')
           box(x, roof, 14, 1, light)
           box(x + 12, roof, 2, lake - roof, '#43326b')
+          if (animateEdges && x%48 === 0 && (x+14 < edgeWidth || x > w-edgeWidth)) ambient.push(time => {
+            g.globalAlpha = .4+.35*Math.sin(time*.47+x)
+            box(x+6,roof+4,2,2,light)
+            g.globalAlpha = 1
+          })
           for (let y = roof + 4; y < lake; y += 5)
             for (let j = 2; j <= 10; j += 4) if (skyline() > .38) box(x + j, y, 2, 2, light)
         }
@@ -489,8 +499,55 @@ export function landscape(canvas: HTMLCanvasElement) {
     fade.addColorStop(1, '#050f22')
     box(0, h * 0.895, w, h, fade)
     g = screen
+    if (animateEdges) layers.push(time => {
+      screen.save()
+      // The moving palm tips complete the silhouette, even on smaller displays.
+      for (const layer of ambient) layer(time,screen)
+      if (autumn) {
+        for(const i of [0,1]) {
+          const t = (time + 13*i)%26 / 14
+          if (t>1) continue
+          screen.globalAlpha = .62*Math.sin(Math.PI*t)
+          paint(screen,'leaf', (i?w-edgeWidth/2:edgeWidth/2) + 8*Math.sin(t*10),h*(.37+t*.46))
+        }
+      } else if (snow) {
+        screen.beginPath()
+        for (const x of [0,w-edgeWidth]) screen.rect(x,0,edgeWidth,h)
+        screen.clip()
+        for (let x=0;x<w;x+=2) {
+          const y = h*(.21+.055*Math.sin(x*13/w + .4*Math.sin(time*.25))+.018*Math.cos(x*28/w+time*.34))
+          const ribbon = screen.createLinearGradient(0,y-h*.13,0,y+h*.06)
+          ribbon.addColorStop(0,'#2bf1ba00')
+          ribbon.addColorStop(.68,'#79ffdb53')
+          ribbon.addColorStop(1,'#44eada00')
+          box(x,y-h*.13,2,h*.2,ribbon)
+        }
+      } else if (city) {
+        for(const side of [-1,1]) {
+          const u = (time+12*side+30)%30 / 11
+          if (u>1) continue
+          box(side<0?edgeWidth*u:w-edgeWidth*u,lake-5,4,1,'#ffd3b9b0')
+        }
+      } else {
+        // Keep reflections in the open water between the two headlands.
+        for (let j=0;j<14;j++) {
+          const x = (j%2 ? w*.56 : w*.44) + Math.sin(j*59)*w*.04
+          const y = lake+2+j%6
+          screen.globalAlpha = .2+.18*Math.sin(time*.9+j*16)
+          box(x+Math.sin(time*.42+j)*4,y,2+j%7,1,orbit?'#efbaff':coast?'#ffdead':'#83dfff')
+        }
+        if (!coast && !orbit) {
+          const t = (time%75-45)/2.8
+          if (t>0 && t<1) {
+            screen.globalAlpha = .52*Math.sin(Math.PI*t)
+            paint(screen,'fish',w*.48-24*t,lake-3-9*Math.sin(t*Math.PI))
+          }
+        }
+      }
+      screen.restore()
+    })
     function frame() {
-      const moving = !reduced.matches && !document.hidden && layers.length > 0
+      const moving = !quiet && !reduced.matches && !document.hidden && layers.length > 0
       const time = moving ? Math.max(0, Date.now() - start) / 1000 : 0
       screen.drawImage(still, 0, 0)
       for (const layer of layers) layer(time)
@@ -504,7 +561,7 @@ export function landscape(canvas: HTMLCanvasElement) {
         }
         const wait = effect === 'star' && time % 34 < 7 ? 7000 - time % 34 * 1000
           : effect === 'star' && time % 34 > 9.5 ? 41000 - time % 34 * 1000 : 65
-        timer = window.setTimeout(frame, wait)
+        timer = window.setTimeout(frame, effect ? wait : 240)
       }
     }
     frame()
@@ -521,8 +578,10 @@ export function landscape(canvas: HTMLCanvasElement) {
   canvas.addEventListener('contextrestored', draw)
   new ResizeObserver(draw).observe(canvas)
   draw()
-  return (next: Pet['transformation'], sky?: Item) => {
-    if (active === next && sky === theme) return
+  return (next: Pet['transformation'], sky?: Item, still = false) => {
+    if (active === next && sky === theme && quiet === still) return
+    quiet = still
+    document.body.classList.toggle('quiet-scene',quiet)
     theme = sky
     canvas.dataset.sky = sky ?? ''
     active = next

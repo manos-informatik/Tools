@@ -49,7 +49,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
     // Only wake the clock at the next visible minute boundary, including expiry.
     if (effect) timer = window.setTimeout(tick, effect.expiresAt - now - (minutes - 1) * minute)
     setScenery(pet.hidden ? null : effect, pet.hidden ? undefined : pet.life.active.find(key => slot(key) === 'sky'))
-    const look = { stage, active: pet.life.active, effect: effect?.food }
+    const look = { stage, active: pet.life.active, effect: effect?.food, style: pet.kind ? pet.life.styles[pet.kind] : undefined }
     const changed = pet !== current
     if (changed) {
       current = pet
@@ -106,7 +106,7 @@ export function petPanel(progress: () => Progress, persist: () => void, setScene
     name.placeholder = animals[selected]
     for (const button of buttons) {
       const kind = button.dataset.animal as Animal
-      drawPet(button.querySelector('canvas')!, kind, 'idle')
+      drawPet(button.querySelector('canvas')!, kind, 'idle', 0, { stage: 0, active: [], style: pet.life.styles[kind] })
       button.onclick = () => {
         selected = kind
         for (const b of buttons) b.setAttribute('aria-pressed', String(b === button))

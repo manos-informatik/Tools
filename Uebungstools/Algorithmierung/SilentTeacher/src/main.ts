@@ -2,6 +2,7 @@ import { catalog, concept } from './catalog'
 import { check, answerText } from './check'
 import { landscape } from './landscape'
 import { musicButton } from './music'
+import { discover, secrets } from './secrets'
 import { offerPrompt } from './task-prompt'
 import {
   advance,
@@ -58,7 +59,7 @@ el('warning').textContent = loaded.warning
 const graphics = el<HTMLCanvasElement>('kitten').getContext('2d')
 el('petBar').hidden = !graphics
 const friend = graphics ? petPanel(() => p, persist, (effect, sky) => {
-  setScenery(effect, sky)
+  setScenery(effect, sky, p.pet.life.quiet)
   setMusic(sky)
 }) : { sync() {}, react() {} }
 const syncPlan = planControls(() => p, () => replaceProgress(p))
@@ -216,15 +217,6 @@ form.onsubmit = (e) => {
     advance(p)
   } else {
     const raw = state().draft
-    if (!input.hidden && raw === 'Lehrkraft') {
-      p.pet.coins += 1_000_000
-      state().draft = ''
-      persist()
-      render()
-      feedback.className = 'success'
-      feedback.textContent = 'Testguthaben · +1.000.000 Münzen'
-      return
-    }
     const result = check(item(), raw)
     if (!result.valid) {
       feedback.className = 'error'
@@ -249,8 +241,10 @@ form.onsubmit = (e) => {
         recordAnswer(p.pet, round.level, item(), result.correct, true)
       }
     } else submit(p, raw)
+    const found = result.correct && !round.revealed ? discover(p.pet) : []
     persist()
     render(true, p.pet.coins - before)
+    if (found.length) feedback.append(' · Entdeckerbuch +', String(found.length), ' · ', found.map(id => secrets[id].name).join(', '))
     if (round.revealed) return
     const award = !earnedBefore && stats.interval > 0
       ? achievements(p).find(a => a.earned && a.section === section)
@@ -304,7 +298,7 @@ el('progress').onclick = () =>
     if (id === null) resumeSkipped(p)
     else jumpTo(p, id)
     replaceProgress(p)
-  }, persist)
+  }, () => { persist(); friend.sync() })
 el('saveFile').onclick = () => saveFile(p, el('transferStatus'))
 el('mainAwards').onclick = () => {
   el('progress').click()

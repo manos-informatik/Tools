@@ -9,6 +9,8 @@ import { pixels, type Sprite } from './pet-art'
 import { itemKeys, items, petProgress, stages, topicXp, trickKeys, tricks, unlocked, useItem, wearable, movable,
   landscapePrice, slot, type Trick } from './pet-items'
 import { petScene } from './pet-scene'
+import { dressing } from './dressing'
+import { pages as discoveries, sceneFor } from './secrets'
 import { el, escape, icon } from './view'
 
 const coin = pixels('coin')
@@ -72,9 +74,13 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
       <div class="pet-nav" role="group" aria-label="Bereich wählen">
         ${sections.map(id => `<button data-section="${id}">${pixels(pages[id][1])}<span>${pages[id][0]}</span></button>`).join('')}
       </div>
-      <div id="homeTabs" role="group" aria-label="Zuhause einrichten" hidden>
+      <div id="homeTabs" role="group" aria-label="Bereich anpassen" hidden>
         <button id="objects">Gegenstände</button>
         <button id="landscapes">Landschaften</button>
+        <button id="wear">Anziehen</button>
+        <button id="appearance">Aussehen</button>
+        <button id="badges">Abzeichen</button>
+        <button id="book">Entdeckerbuch</button>
       </div>
       <div id="shelf">
         <p id="receipt" role="status"></p>
@@ -83,13 +89,22 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
           <button id="editPet" class="secondary">Haustier ändern</button>
           <button id="hidePet">Ausblenden</button>
         </div>
+        <label class="quiet"><input id="quiet" type="checkbox" ${life.quiet ? 'checked' : ''}> Hintergrundanimationen ausschalten</label>
       </div>
     </div>`)
   const scene = petScene(el('clearing').querySelector('canvas')!, pet, stage, el('actName'))
+  el<HTMLInputElement>('quiet').onchange = () => {
+    life.quiet = el<HTMLInputElement>('quiet').checked
+    save()
+    scene.refresh()
+  }
+  let stopPreview: (() => void) | undefined
   const modal = el<HTMLDialogElement>('modal')
   modal.addEventListener('close', scene.stop, { once: true })
+  modal.addEventListener('close', () => stopPreview?.(), { once: true })
   el('clearing').onclick = scene.interact
   el('editPet').onclick = () => {
+    stopPreview?.()
     modal.removeEventListener('close', scene.stop)
     scene.stop()
     edit()
@@ -247,9 +262,18 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
     awardList(p, el('awardList'), el('homeAwards'), save)
   }
 
+  function tabs(ids: string[]) {
+    el('homeTabs').hidden = !ids.length
+    for (const b of el('homeTabs').querySelectorAll('button')) {
+      b.hidden = !ids.includes(b.id)
+      b.setAttribute('aria-pressed', String(b.id === ids[0]))
+    }
+  }
   function select(key: Section) {
+    stopPreview?.()
     updateFood = undefined
-    el('homeTabs').hidden = key !== 'home'
+    tabs(key === 'home' ? ['objects','landscapes'] : key === 'gear' ? ['wear','appearance'] :
+      key === 'awards' ? ['badges','book'] : [])
     for (const id of sections) tab(id).setAttribute('aria-pressed', String(id === key))
     if (key === 'food') foodShop()
     else if (key === 'tricks') showTricks()
@@ -259,6 +283,31 @@ export function petStore(p: Progress, save: () => void, eat: (food: Food, levelU
   }
   for (const id of sections) tab(id).onclick = () => select(id)
   el('objects').onclick = () => outfit(false)
+  el('wear').onclick = () => select('gear')
+  el('appearance').onclick = () => {
+    stopPreview?.()
+    tabs(['appearance','wear'])
+    el('shelf').scrollTop = 0
+    stopPreview = dressing(pet, learned, stage, () => { save(); scene.refresh() })
+  }
+  el('badges').onclick = () => select('awards')
+  el('book').onclick = () => {
+    tabs(['book','badges'])
+    const found = discoveries.filter(id => life.discoveries[id] === 3)
+    receipt.textContent = found.length + ' von ' + discoveries.length + ' entdeckt. Löse mit der passenden Kombination drei Aufgaben richtig. Fehler kosten keinen Fortschritt.'
+    goods.innerHTML = '<div class="trick-list">' + discoveries.map(id => {
+      const entry = sceneFor(id)
+      const known = found.includes(id)
+      return `<button id="story-${id}" ${known ? '' : 'disabled'}>
+        ${pixels(entry.prop ?? 'spark')}<span><strong>${known ? entry.name : 'Unentdeckt'}</strong>
+        <small>${entry.hint}</small></span><span>${known ? 'Abspielen' : (life.discoveries[id] ?? 0) + ' / 3'}</span></button>`
+    }).join('') + '</div>'
+    el('shelf').scrollTop = 0
+    for (const id of found) el('story-' + id).onclick = () => {
+      scene.replay(id)
+      el('clearing').scrollIntoView({ block: 'nearest' })
+    }
+  }
   el('landscapes').onclick = () => outfit(false, true)
   el('growth').onclick = () => select('tricks')
   el('homeAwards').onclick = () => {
