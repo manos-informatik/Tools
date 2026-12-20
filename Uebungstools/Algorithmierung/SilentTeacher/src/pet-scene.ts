@@ -1,4 +1,6 @@
 import { vista } from './vista'
+import { sceneFor, type Discovery } from './secrets'
+import { showDiscovery } from './story'
 import type { Food, Pet } from './pet'
 import { lanternProjection } from './lantern'
 import { drawPet, paint, type Pose, type Sprite } from './pet-art'
@@ -219,8 +221,17 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     }
     const show = (id: Sprite, x: number, y: number, scale = 1) => paint(g, id, x, y, scale)
     if (has('fire')) {
-      show('fire', 159, 33)
-      show('spark', 162 + tick % 3, 30 - tick % 6)
+      const n = reduced.matches || pet.life.quiet ? 0 : Math.floor(Date.now()/410)
+      const heat = g.createRadialGradient(165,41,0,165,41,20)
+      heat.addColorStop(0, n%3 ? '#ff9c4270' : '#ffae5580')
+      heat.addColorStop(1,'#ff912300')
+      g.fillStyle = heat
+      g.fillRect(145,21,40,33)
+      paint(g,'fire',159,33,1,n)
+      if (n%19>15) {
+        g.fillStyle='#ffcb6e'
+        g.fillRect(164+n%2,32-(n%19-15)*2,1,1)
+      }
     }
     if (has('ball') && action !== 'ball' && action !== 'compare') show('ball', ballX-5, 38)
     if (has('car')) {
@@ -234,6 +245,17 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       if (has('quilt')) show('quilt', 62, 41)
     }
     switch (action) {
+      case 'truffle':
+        for (let j=0;j<4;j++) {
+          g.fillStyle = '#bf7745'
+          g.fillRect(107+j*2, 45-(tick+j)%5, 2, 1)
+        }
+        if (t > .48) show('truffle', 112, 40-9*arc)
+        break
+      case 'appleToss': show('apple', 108+3*arc, 34-28*arc); break
+      case 'scout': show('butterfly', 115+9*arc, 15+4*Math.sin(t*7)); break
+      case 'pounce': x += 24*arc; show('mouse', 114+t*36, 39); break
+      case 'sprint': x += 28*Math.sin(t*2*Math.PI); flip = t > .25 && t < .75; break
       case 'arcade':
         to(63)
         show('spark', 31 + 6*Math.sin(t*10), 18 + 4*Math.cos(t*10))
@@ -305,7 +327,7 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
       for (let i = 0; i < 3; i++) show('spark', x + (flip ? 1 : -1) * (19 + i * 7), 36 - (tick + i * 4) % 9)
     }
     if (effect === 'cloud' && (!action || action === 'lantern')) pose = recline(typeof pose === 'object' ? pose : undefined)
-    drawPet(sprite, kind, pose, tick, { stage, effect, active: usingBed ? active : active.filter(k => !bedding.includes(k)) })
+    drawPet(sprite, kind, pose, tick, { stage, effect, style: pet.life.styles[kind], active: usingBed ? active : active.filter(k => !bedding.includes(k)) })
     const size = 30 + 2*stage
     g.save()
     const lift = effect === 'cloud' && !napAction(action) ? 2 + Math.round(3 * arc) : 0
@@ -329,10 +351,17 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
   function rest() {
     window.clearTimeout(timer)
     label.textContent = 'Spielen'
-    draw('idle', 0)
-    if (!reduced.matches && live() && pet.transformation?.food !== 'cloud') {
-      timer = window.setTimeout(idlePlay, 9500 + Math.random()*5000)
+    const start = Date.now(), wait = 9500 + Math.random()*5000
+    function idle() {
+      if (!live()) return
+      draw('idle', 0)
+      if (reduced.matches || pet.life.quiet) return
+      const canPlay = pet.transformation?.food !== 'cloud'
+      if (canPlay && Date.now()-start >= wait) return idlePlay()
+      if (pet.life.active.includes('fire')) timer = window.setTimeout(idle,410)
+      else if (canPlay) timer = window.setTimeout(idlePlay, wait)
     }
+    idle()
   }
   function play(action: Action) {
     window.clearTimeout(timer)
@@ -365,6 +394,25 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
     last = options[Math.floor(Math.random()*options.length)]
     remaining = remaining.filter(key => key !== last)
     play(last)
+  }
+  function replay(id: Discovery) {
+    window.clearTimeout(timer)
+    const secret = sceneFor(id)
+    const backdrop = document.createElement('canvas')
+    backdrop.width = width
+    backdrop.height = height
+    clearing(backdrop.getContext('2d')!, secret.sky && secret.sky !== 'lake' ? [secret.sky] : [])
+    label.textContent = secret.name
+    let tick = 0
+    function step() {
+      if (!live()) return
+      g.drawImage(backdrop,0,0)
+      const still = reduced.matches
+      showDiscovery(g, sprite, pet, stage, id, still ? .56 : tick/40)
+      if (still || ++tick > 40) timer = window.setTimeout(rest, still ? 4000 : 500)
+      else timer = window.setTimeout(step,100)
+    }
+    step()
   }
   function idlePlay() {
     if (!live()) return
@@ -400,5 +448,5 @@ export function petScene(canvas: HTMLCanvasElement, pet: Pet, stage: number, lab
   reduced.addEventListener('change', pause)
   document.addEventListener('visibilitychange', pause)
   refresh()
-  return { play, interact, refresh, stop }
+  return { play, replay, interact, refresh, stop }
 }

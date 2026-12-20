@@ -41,7 +41,7 @@ Jede Landschaft hat ein eigenes Instrumentalstück. Wenn du die Landschaft wechs
 
 ## Dein Haustier
 
-Über **Haustier wählen** am unteren Rand kannst du eine Katze, einen Hund, ein Kaninchen, einen Fuchs, einen Pinguin oder einen Drachen auswählen und dem Tier einen Namen geben. Die Auswahl ist freiwillig.
+Über **Haustier wählen** am unteren Rand kannst du eine Katze, einen Hund, ein Kaninchen, einen Fuchs, einen Pinguin, einen Drachen, ein Schwein oder ein Wiesel auswählen und deinem Haustier einen Namen geben. Die Auswahl ist freiwillig.
 
 - Tippe das Tier an oder wähle es mit Tab und drücke Enter. Es streckt sich und läuft am unteren Rand entlang. Beim Streicheln schnurrt die Katze lautlos und knetet mit den Vorderpfoten. Der Hund wedelt und das Kaninchen hoppelt.
 - Dein Tier wird langsamer, gähnt und legt den Kopf ab. Spätestens 15 Sekunden nach dem letzten Streicheln, Füttern oder Spielen schläft es wieder. Die Aufgaben wecken es nicht. Über dem Tier schweben zwei kleine Schlafzeichen. Ab und zu siehst du, wovon es träumt. Bei reduzierter Bewegung bleiben Tier und Schlafzeichen ruhig.
@@ -49,7 +49,7 @@ Jede Landschaft hat ein eigenes Instrumentalstück. Wenn du die Landschaft wechs
 - Am Münzzähler steigt der gewonnene Betrag kurz in Grün auf. Beim Einkaufen siehst du jede Ausgabe in Orange. Wenn du den Laden schließt, zeigt der untere Zähler die Summe deiner Ausgaben. Bei reduzierter Bewegung erscheinen die Beträge ohne Animation.
 - Während du übst, reagiert dein schlafendes Tier mit kleinen Zeichen. Nach jedem dritten Treffer siehst du kurz seinen Lieblingstraum. Wenn du eine schwierige Aufgabe nach mehreren Versuchen löst, freut es sich besonders.
 
-Öffne **Haustier** und tippe in der Landschaft auf dein Tier. Jedes hat drei eigene Beschäftigungen. Die Katze spielt zum Beispiel mit Wolle, der Hund gräbt einen Knochen aus und der Pinguin jongliert mit Fischen.
+Öffne **Haustier** und tippe in der Landschaft auf dein Tier. Jedes hat drei eigene Beschäftigungen. Die Katze spielt zum Beispiel mit Wolle, der Hund gräbt einen Knochen aus und der Pinguin jongliert mit Fischen. Das Schwein sucht Trüffel oder stupst einen Apfel in die Luft. Das Wiesel hält Ausschau, springt nach einer Maus und schlägt Haken.
 
 - **Zauberfutter** bietet fünf Sorten. Mit **Füttern** gibst du deinem Tier eine Portion aus dem Vorrat. Jedes Tier freut sich auf seine eigene Art.
 - Unter **Zubehör** kostet die rote Schleife 50 Münzen, die goldene Krone 250 und der Sternenumhang 300. Mit 5 gesicherten Themen erhältst du den Himmelsschal und mit 30 den Lorbeerkranz kostenlos.
@@ -59,6 +59,21 @@ Jede Landschaft hat ein eigenes Instrumentalstück. Wenn du die Landschaft wechs
 - **Erfolge** zeigt deine Abzeichen für abgeschlossene Abschnitte. Wenn du ein Thema nach einer falschen Wiederholung erneut sicherst, erhältst du ein goldenes Herz.
 
 Du musst dein Tier nie versorgen. Unter **Haustier** kannst du es umbenennen, wechseln oder ausblenden. Alle Käufe, Erfahrungspunkte, Abzeichen und Tricks bleiben erhalten.
+
+## Aussehen und Entdeckerbuch
+
+Unter **Haustier → Zubehör → Aussehen** wählst du zwei Körperfarben und die Augenfarbe. Die Vorschau zeigt deine Auswahl ohne Kleidung und Futtereffekte. Mit **Übernehmen** speicherst du sie für diese Tierart. Mit **Original** und anschließend **Übernehmen** setzt du sie zurück. Beim Wechsel zu einem anderen Haustier bleiben die Farben gespeichert.
+
+| Gesicherte Themen | Neue Auswahl |
+| --- | --- |
+| 5 | Flecken, Streifen und Sommersprossen |
+| 10 | Unterschiedliche Farben für das linke und rechte Auge |
+| 20 | Rosé, Minze und Flieder |
+| 30 | Abendrot und Meeresbrise |
+| 50 | Galaxie |
+| 70 | Sonnenkrone |
+
+Unter **Haustier → Erfolge → Entdeckerbuch** findest du Hinweise auf 16 kleine Szenen. Kombiniere zum Beispiel das Schwein mit der Sonnenblume oder das Wiesel mit der Waldhütte. Löse mit der passenden Kombination drei Aufgaben richtig. Die Treffer zählen auch im freien Üben. Fehler oder ein Wechsel zwischendurch löschen keine Treffer. Du kannst jede entdeckte Szene im Buch abspielen. Deine Einrichtung bleibt dabei erhalten.
 
 ## Auf der Spielwiese
 
@@ -94,7 +109,7 @@ Unter **Haustier → Zauberfutter** kannst du eine Portion kaufen und verfütter
 | Schneekristall | 75 | +8 | Eine Schneeflocke begleitet dein Tier. Beim Schlafen träumt es von verschneiten Bergen. | Eiskristalle leuchten über dem verschneiten Ufer. Pro Portion fliegt der Weihnachtsmann einmal vorbei. |
 | Sternenfutter | 100 | +10 | Beim Laufen hinterlässt dein Tier kleine Sterne. | Goldene Sternbilder und gelegentliche Sternschnuppen |
 
-Jede Sorte wirkt in allen sechs Landschaften. Den Zauber siehst du am Tier, hinter der Aufgabe und in der Vorschau im Zuhause. Bei reduzierter Bewegung bleiben die Landschaften still.
+Jede Sorte wirkt in allen sechs Landschaften. Den Zauber siehst du am Tier, hinter der Aufgabe und in der Vorschau im Zuhause. Die Landschaften haben auch ohne Futter kleine Bewegungen, etwa sanfte Reflexe auf dem Bergsee oder Palmblätter im Wind. Am Lagerfeuer flackern die Flammen. Unter **Fortschritt** oder im Haustiermenü kannst du **Hintergrundanimationen ausschalten**. Die Einstellung wird im Lernstand gespeichert. Bei reduzierter Bewegung bleiben die Landschaften still.
 
 Mit **Wechseln** ersetzt du die aktuelle Verwandlung durch eine andere. Mit **Erneuern** behältst du sie. Beides kostet eine Portion, gibt XP und startet die fünf Minuten neu. Wenn du das Tier ausblendest, siehst du die normale Landschaft. Die Einrichtung im Zuhause bleibt unverändert.
 
@@ -117,12 +132,16 @@ Auf der Hauptseite erscheinen alle verdienten Abzeichen unter **Erfolge**, auch 
 
 ## In der Schule anfangen und zu Hause weiterlernen
 
-1. Klicke unter der Aufgabe auf **Fortschritt speichern**. Dein Browser lädt eine Datei mit dem Namen `Java-Lernstand-YYYY-MM-DD_HH-MM-SS.json` herunter. Datum und Uhrzeit helfen dir, den neuesten Stand zu finden.
+1. Klicke unter der Aufgabe auf **Fortschritt speichern**. Dein Browser lädt eine Datei mit dem Namen `Java-Lernstand-YYYY-MM-DD_HH-MM-SS.slprogress` herunter. Datum und Uhrzeit helfen dir, den neuesten Stand zu finden.
 2. Nimm die Datei zum Beispiel auf einem USB-Stick mit. Öffne zu Hause die Anwendung online oder als Offline-Version.
 3. Klicke auf **Fortschritt laden**, wähle deine Datei und prüfe die Vorschau. Erst **Lernstand übernehmen** ersetzt den Stand auf diesem Gerät. Die aktuelle Aufgabe und deine bisherige Eingabe bleiben erhalten.
 4. Speichere nach dem Lernen zu Hause erneut und lade die neue Datei in der Schule. Die App synchronisiert die Geräte nicht automatisch.
 
-Die Dateien enthalten Einstiegsniveau, Schwerpunkte, Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Positionen, Zubehör, Vorräten, Münzen und Vormerkungen. Die Auswahl im freien Üben bleibt temporär. Alte Additionsaufgaben entfallen beim Laden. Bereits verdiente Münzen, XP und Tricks bleiben erhalten. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks. Ältere Lernstände mit den bisherigen Standardkriterien wechseln automatisch von drei auf zwei verschiedene Treffer. Individuell abweichende Kriterien bleiben erhalten.
+Die Dateien enthalten Einstiegsniveau, Schwerpunkte, Statistiken, Lernkriterien, Wiederholungen, die ausgestellten Abzeichen und den gesamten Haustierstand einschließlich Einrichtung, Positionen, Zubehör, Vorräten, Münzen und Vormerkungen. Die Auswahl im freien Üben bleibt temporär. Alte Additionsaufgaben entfallen beim Laden. Aussehen, Entdeckungen, XP und Tricks bleiben erhalten. Auch ältere Dateien mit dem Namen `Java-Lernstand.json` lassen sich laden. Bereits gesicherte Themen zählen rückwirkend für Abzeichen, Entwicklung und Tricks. Ältere Lernstände mit den bisherigen Standardkriterien wechseln automatisch von drei auf zwei verschiedene Treffer. Individuell abweichende Kriterien bleiben erhalten.
+
+Neue Lernstände werden als komprimierte `.slprogress`-Dateien mit Prüfsumme gespeichert. Der Münzstand ergibt sich aus Startguthaben, Einnahmen und Ausgaben. Die App prüft die möglichen Einnahmen anhand der Treffer, Serien und gesicherten Themen. Bei einer beschädigten Datei bleibt der aktuelle Stand erhalten. Wenn das Guthaben einer alten JSON-Datei die berechnete Obergrenze überschreitet, zeigt die Vorschau den begrenzten Betrag vor dem Laden an. Bei sehr alten Ständen können Treffer aus dem freien Üben fehlen. Bewahre die Originaldatei auf.
+
+Die Prüfungen erschweren einfache Änderungen. Auf einem Gerät, das die Lernenden selbst kontrollieren, lässt sich die Echtheit eines Offline-Lernstands nicht garantieren.
 
 ## Offline weitergeben
 
@@ -177,7 +196,7 @@ Dafür müssen `javac` und `java` im Suchpfad liegen. Geprüft wurde mit JDK 17 
 
 - `npm test` erzeugt 1.000 Aufgaben je Einzelthema, kontrolliert Werte, Variabilität, Abhängigkeiten und Eingabeprüfung und simuliert verschiedene Lernverläufe.
 - `npm run test:java` prüft standardmäßig 36 Beispiele je Java-Generator mit kompiliertem Java. Bei den drei Diagrammvergleichen prüft der Test die tatsächliche Ausgabefolge gegen die des Diagramms. Die beiden Symbolübungen kommen ohne Code aus. Für Processing simuliert der Test die Untergrenze und den letzten darstellbaren `float` vor der Obergrenze.
-- `npm run test:browser` verwendet den letzten Build. Die Tests in Chromium und Firefox prüfen unter anderem Einstiegsniveau, Schwerpunktwahl, wiederholte Eingabe von 7, Ausfall der Grafik, Spielwiese, Musiksteuerung, Hilfsprompts, alle 70 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 30 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 18 Beschäftigungen, alle zwölf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die zehn Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
+- `npm run test:browser` verwendet den letzten Build. Die Tests in Chromium und Firefox prüfen unter anderem Einstiegsniveau, Schwerpunktwahl, wiederholte Eingabe von 7, Ausfall der Grafik, Spielwiese, Musiksteuerung, Hilfsprompts, alle 70 Kompetenzen, Themensprünge, Bedienung per Tastatur und Touch, die 40 Futterreaktionen, fünf Verwandlungen mit passenden Hintergründen, die Minutenuhr und den Aufstieg durch XP, die Wolkenfahrt, Zubehör in Ruhe und Bewegung, das Einschlafen, 24 Beschäftigungen, das Aussehen pro Haustier, das Entdeckerbuch, alle zwölf Tricks in der Sandbox und beim Aufwecken, Käufe, den Münzzähler und die zehn Abzeichen, Dateitransfer zwischen zwei Browserprofilen, Vollbild, Layouts von 320 bis 1440 Pixeln, einen lokalen Pages-Unterpfad und den Offlinebetrieb mit gesperrtem Netzwerk.
 
 Die Schul-PCs verwenden Microsoft Edge. Auf einem Gerät mit installiertem Edge startet der folgende Befehl in PowerShell die gezielten Prüfungen. Ohne `-g Schul-PC` läuft die gesamte Testsuite in Edge.
 

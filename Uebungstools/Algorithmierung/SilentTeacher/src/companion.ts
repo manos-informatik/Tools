@@ -82,7 +82,7 @@ export function companion(knownTricks: () => Trick[]) {
     drawPet(canvas, animal, pose, step, style)
   }
   function update(next: Look) {
-    if (next.stage === look.stage && next.active === look.active && next.effect === look.effect) return
+    if (next.stage === look.stage && next.active === look.active && next.effect === look.effect && next.style === look.style) return
     const changed = next.effect !== look.effect
     appearance(next)
     if (changed) {
@@ -126,12 +126,23 @@ export function companion(knownTricks: () => Trick[]) {
     showFrame()
   }
 
+  function firelight(left = x) {
+    const fire = document.getElementById('place-fire')
+    const dx = fire ? left + button.offsetWidth/2 - fire.offsetLeft : Infinity
+    const near = Math.abs(dx)<128
+    button.classList.toggle('warm',near)
+    if (near) {
+      button.style.setProperty('--fire-side',dx<0 ? '-1' : '1')
+      button.style.setProperty('--heat', String(1-Math.abs(dx)/145))
+    }
+  }
   function place(offset = 0) {
     const limit = Math.max(0, trail.clientWidth - button.offsetWidth)
     x = Math.max(0, Math.min(x, limit))
     const left = Math.max(0, Math.min(x + offset, limit))
     button.style.transform = `translate(${Math.round(left)}px, ${-altitude}px)`
     button.style.setProperty('--altitude', altitude + 'px')
+    firelight(left)
   }
   new ResizeObserver(() => place()).observe(trail)
 
@@ -228,13 +239,16 @@ export function companion(knownTricks: () => Trick[]) {
       if (animate && frame && sleepMove) draw({
         head: frame === 2 ? 13 : 14, back: 17, sway: 1,
         face: sleepMove === 1 && frame === 2 ? 'peek' : 'closed',
-        curl: sleepMove === 2 && (kind === 'cat' || kind === 'fox'),
+        curl: sleepMove === 2 && (kind === 'cat' || kind === 'fox' || kind === 'weasel'),
         step: sleepMove === 2 ? 1 : 0,
       })
       else draw('sleep', animate ? frame : 0)
       const winter = look.effect === 'ice'
       const dream = index === 0 && (winter ? cycle % 2 === 0 : animate && cycle % 4 === 1)
-      if (dream) reaction.querySelector('.dream')!.innerHTML = pixels(winter ? 'winter' : hard ? 'question' : dreams[kind])
+      if (dream) {
+        const second = kind === 'pig' ? 'truffle' : kind === 'weasel' ? 'butterfly' : dreams[kind]
+        reaction.querySelector('.dream')!.innerHTML = pixels(winter ? 'winter' : hard ? 'question' : cycle % 8 === 5 ? second : dreams[kind])
+      }
       reaction.classList.toggle('dreaming', dream)
       if (!animate) return
       const next = (index + 1) % nap.length
@@ -301,12 +315,15 @@ export function companion(knownTricks: () => Trick[]) {
     const start = performance.now()
     const glide = look.effect === 'cloud' ? flight() : undefined
     const bites = food ? 6 : 0
-    const greeting = food ? celebration(kind, food) : waking && !glide ? stretchFrames : []
+    const greeting = food ? celebration(kind, food) : glide ? []
+      : kind === 'pig' ? (waking ? activities.truffle : activities.tummy).moves
+      : kind === 'weasel' ? activities.scout.moves : waking ? stretchFrames : []
     const walkAt = bites + greeting.length + (food ? 0 : 10)
     const known = waking && !food && !glide ? knownTricks() : []
     const trick = known.length && Math.random() < .5 ? pick(known) : undefined
     const moves = trick ? performances[trick] : activities[pick(pastimes[kind])].moves
     const playAt = 42 + Math.floor(Math.random() * 16)
+    const fireside = !glide && !food && Math.random() < .4 ? document.getElementById('place-fire') : null
     let returnFrom: number | undefined
     let previous = start
     let lastFrame = -1
@@ -348,9 +365,11 @@ export function companion(knownTricks: () => Trick[]) {
           if (look.effect === 'star' && frame !== lastFrame && frame % 3 === 0) leaveStar()
         }
       }
-      if (home !== null && elapsed > settleAt - 2200 && !floating) {
+      if ((home !== null || fireside?.isConnected) && elapsed > settleAt - 2200 && !floating) {
         returnFrom ??= x
-        const destination = home - button.offsetWidth / 2
+        const flame = fireside?.offsetLeft ?? 0
+        const rest = home ?? (flame + (flame > trail.clientWidth/2 ? -1 : 1)*(32+button.offsetWidth/2))
+        const destination = rest - button.offsetWidth / 2
         direction = destination < returnFrom ? -1 : 1
         x = returnFrom + (destination - returnFrom) * ease((elapsed - settleAt + 2200) / 2200)
         place()
@@ -494,5 +513,5 @@ export function companion(knownTricks: () => Trick[]) {
   }
   button.onpointerdown = (event) => button.setPointerCapture(event.pointerId)
   button.onclick = () => interact()
-  return { show, interact, update, react, bed, visit, interruptVisit, difficulty(value: boolean) { hard = value } }
+  return { show, interact, update, react, bed, visit, interruptVisit, firelight, difficulty(value: boolean) { hard = value } }
 }

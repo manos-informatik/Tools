@@ -8,6 +8,8 @@ export const animals = {
   fox: 'Fuchs',
   penguin: 'Pinguin',
   dragon: 'Drache',
+  pig: 'Schwein',
+  weasel: 'Wiesel',
 }
 export type Animal = keyof typeof animals
 

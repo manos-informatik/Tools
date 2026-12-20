@@ -364,7 +364,7 @@
 }
 .animals {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 20px;
 }
@@ -489,11 +489,11 @@
     gap: 6px;
   }
   .animals button {
-    font-size: 0.82rem;
+    font-size: clamp(.67rem, 3.2vw, .82rem);
     gap: 3px;
   }
   .animals canvas {
-    width: 64px;
+    width: min(100%, 64px);
   }
   .food {
     grid-template-columns: 32px 1fr 1.1fr;
@@ -679,6 +679,31 @@
 }
 #homeTabs button { flex: 1; padding-inline: 3px; font-size: .86rem; min-height: 38px; }
 #homeTabs [aria-pressed="true"] { background: #1b4159; color: #86efff; }
+.quiet { display: flex; align-items: center; gap: 8px; color: var(--ice); font-size: .85rem; margin: 14px 0; }
+.quiet input { accent-color: var(--primary); width: 18px; height: 18px; }
+[id^="story-"]:disabled > svg { filter: brightness(0) opacity(.55); }
+[id^="story-"]:disabled small { color: #bfd2eb; }
+.mirror {
+  display: flex; align-items: center; justify-content: space-around;
+  background: radial-gradient(ellipse at 30% 65%, #305478, #0b172b 70%);
+  border: 1px solid var(--edge); border-radius: 14px;
+  position: sticky; top: 0; z-index: 1;
+}
+#model { width: 132px; image-rendering: pixelated; }
+.mirror button { width: 100%; padding: 0 12px; }
+#swatches fieldset { margin: 10px 0; padding: 5px 0; border: 0; }
+#swatches legend { color: var(--ice); font-weight: 600; font-size: .92rem; }
+#swatches button { display: inline-flex; vertical-align: middle; scroll-margin-block-start: 150px; padding: 4px; min-height: 36px; font-size: .8rem; }
+#swatches [data-style="pattern"] { padding-inline: 8px; }
+#swatches i { background: var(--swatch); width: 28px; height: 28px; border-radius: 8px; border: 1px solid #ffffff4d;
+  display: grid; place-items: center; color: white; font: bold .8rem var(--mono); text-shadow: 0 1px 3px #000; }
+#swatches button:disabled i { background: linear-gradient(#07122899,#07122899),var(--swatch); }
+#swatches [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--primary); background: #193248; }
+@media(max-height: 730px), (max-width: 450px) {
+  #model { width: 86px; }
+  .mirror button { min-height: 36px; font-size: .82rem; }
+}
+@media(max-height: 570px) { .mirror { position: static; } }
 #store #shelf {
   flex: 1;
   overflow: auto;
@@ -1105,6 +1130,35 @@
 }
 #place-plant { transform-origin: 50% 100%; }
 #place-fire.playing::before { content: ''; position: absolute; inset: -15px 0 0; }
+#place-fire svg + svg { position: absolute; inset: 0; opacity: 0; }
+#place-fire::before {
+  content: ''; position: absolute; inset: -70% -130% -36%; pointer-events: none;
+  background: radial-gradient(ellipse, #ffae4859, #ff772330 36%, transparent 70%);
+}
+#companion.warm canvas { filter: drop-shadow(0 0 6px rgb(255 160 60 / calc(.6 * var(--heat)))); }
+#companion.warm::after {
+  content: ''; pointer-events: none; position: absolute; left: 10%; bottom: -3%; width: 80%; height: 12%;
+  background: radial-gradient(ellipse,#020517,transparent 71%); opacity: var(--heat);
+  translate: calc(31% * var(--fire-side)) var(--altitude,0px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet-scene) #place-fire svg { animation: embers 1.8s steps(1) infinite; }
+  body:not(.quiet-scene) #place-fire svg:nth-child(2) { animation-delay: -.6s; }
+  body:not(.quiet-scene) #place-fire svg:nth-child(3) { animation-delay: -1.2s; }
+  body:not(.quiet-scene) #place-fire::before { animation: warmth 2.8s ease-in-out infinite alternate; }
+  body:not(.quiet-scene) #place-fire::after {
+    content: ''; pointer-events: none; position: absolute; top: 16%; left: 45%;
+    background: #ffd28b; width: 3px; height: 3px; animation: ember 8s linear infinite;
+  }
+  body:not(.quiet-scene) #companion.warm::after { animation: warmth 2.8s ease-in-out infinite alternate; }
+}
+@keyframes warmth { from { scale: .91; } to { scale: 1.07; } }
+@keyframes embers { 0% { opacity: 1; } 33.333%,100% { opacity: 0; } }
+@keyframes ember {
+  0%,72% { opacity: 0; translate: 0; }
+  78% { opacity: .8; translate: 3px -6px; }
+  100% { opacity: 0; translate: -5px -25px; }
+}
 #place-car.reverse svg { transform: scaleX(-1); }
 #meadow .lifted, #meadow .airborne {
   z-index: 8;

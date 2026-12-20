@@ -16,6 +16,7 @@ export type Motion = {
   face?: 'open' | 'lick' | 'wink' | 'bright' | 'drowsy' | 'yawn' | 'closed' | 'peek'
   curl?: boolean
   slide?: boolean
+  belly?: boolean
   sparkle?: boolean
 }
 
@@ -63,6 +64,10 @@ export const settleFrames: Motion[] = [
 
 // Short gestures can share a pose while each meal has its own choreography.
 const gestures = {
+  root: [{head:11,step:1},{head:13,back:13,reach:2,sway:2},{head:14,reach:1,look:-1},
+    {head:13,reach:2,sway:-1},{head:11,sway:2},{head:8,face:'open'}],
+  scout: [{head:10,look:-1},{head:8,look:-2},{head:7,back:13,paw:1,face:'open'},
+    {head:6,back:12,paw:2,face:'open',sway:1},{head:7,look:1,face:'open'},{head:9}],
   lick: [{ head: 10 }, { face: 'lick' }, { head: 8, face: 'lick' }, {}],
   nod: [{ head: 10 }, { head: 12, back: 15 }, { head: 11 }, {}],
   wink: [{ look: -1 }, { look: -2, face: 'wink' }, { look: -2, face: 'wink' }, {}],
@@ -101,9 +106,21 @@ export const pastimes = {
   fox: ['stalk', 'grass', 'curl'],
   penguin: ['slide', 'trip', 'juggle'],
   dragon: ['sneeze', 'rings', 'fly'],
+  pig: ['truffle', 'appleToss', 'tummy'],
+  weasel: ['scout', 'pounce', 'sprint'],
 } as const
 export type Pastime = typeof pastimes[Animal][number]
 export const activities: Record<Pastime, { label: string, moves: Motion[] }> = {
+  truffle: { label: 'Trüffel suchen', moves: sequence('root', 'root', 'peek', 'lick') },
+  appleToss: { label: 'Apfel hochstupsen', moves: sequence('root', 'hop', 'peek', 'lick') },
+  tummy: { label: 'Bauch zeigen', moves: [
+    { head: 12, back: 16, tilt: -8 }, { head: 13, back: 17, tilt: -14 },
+    ...Array.from({ length: 10 }, (_, i) => ({ belly: true, head: 14-Math.round(Math.sin(i*.35)), back: 17,
+      tilt: -18 + Math.sin(i*.9)*8, step: Math.floor(i/2)%2, face: 'closed' as const })), ...sequence('wag','wink'),
+  ] },
+  scout: { label: 'Ausschau halten', moves: sequence('scout', 'left', 'scout', 'right') },
+  pounce: { label: 'Mäusesprung', moves: sequence('tiptoe','bow','leap','peek') },
+  sprint: { label: 'Haken schlagen', moves: sequence('right','hop','left','leap','wink') },
   wash: { label: 'Pfoten putzen', moves: sequence('lick', 'wash', 'wash') },
   butterfly: { label: 'Schmetterling jagen', moves: sequence('peek', 'bow', 'leap', 'wave') },
   yarn: { label: 'Mit Wolle spielen', moves: sequence('knead', 'hop', 'knead', 'wave') },
@@ -151,6 +168,14 @@ export const performances: Record<Trick, Motion[]> = {
 }
 
 const meals = {
+  pig: {
+    star: ['root','glow','hop','wag'], rainbow: ['wag','wink','root','glow'],
+    cloud: ['nod','wag','hover','lick'], magicBerry: ['root','leap','hover','wink'], ice: ['shake','hop','root','wave'],
+  },
+  weasel: {
+    star: ['scout','leap','glow','right'], rainbow: ['tiptoe','scout','glow','left'],
+    cloud: ['scout','wink','hover'], magicBerry: ['left','leap','hover','scout'], ice: ['right','shake','scout','hop'],
+  },
   cat: {
     star: ['peek', 'leap', 'glow', 'wave'],
     rainbow: ['wash', 'right', 'glow', 'knead'], cloud: ['bow', 'hover', 'knead'],

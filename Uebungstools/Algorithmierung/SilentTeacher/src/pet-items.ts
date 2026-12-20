@@ -1,6 +1,8 @@
 import { catalog } from './catalog'
 import type { Progress } from './learning'
 import type { Food, Pet } from './pet'
+import type { Skin, Wardrobe } from './skin'
+import type { Discovery } from './secrets'
 
 export const topicXp = 10
 export const stages = [
@@ -63,6 +65,9 @@ export function unlocked(key: Item, learned: number) {
 export function newLife() {
   return {
     practice: 0, gold: 0, foodXp: 0,
+    styles: {} as Wardrobe,
+    discoveries: {} as Partial<Record<Discovery, number>>,
+    quiet: false,
     owned: [] as Item[], active: [] as Item[],
     spots: {} as Partial<Record<Place, number>>,
   }
@@ -101,7 +106,7 @@ export function petProgress(p: Progress) {
   const known = trickKeys.filter(key => progress(key) === tricks[key].ids.length)
   return { learned, xp, stage, hits, progress, known }
 }
-export type Look = { stage: number, active: Item[], effect?: Food }
+export type Look = { stage: number, active: Item[], effect?: Food, style?: Skin }
 
 export function useItem(pet: Pet, key: Item, learned: number) {
   const { active, owned } = pet.life

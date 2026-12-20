@@ -1,5 +1,6 @@
 // Both the task background and the shop preview use this pixel landscape.
-export function vista(g: CanvasRenderingContext2D, orbit: boolean, w: number, lake: number, bottom: number) {
+export function vista(g: CanvasRenderingContext2D, orbit: boolean, w: number, lake: number, bottom: number,
+  breeze?: ((time: number, ctx: CanvasRenderingContext2D) => void)[]) {
   const u = Math.min(w / 3.8, lake)
   let seed = 127
   const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647
@@ -71,6 +72,13 @@ export function vista(g: CanvasRenderingContext2D, orbit: boolean, w: number, la
         const x = edge + dir * (j*.021*w + rand()*u*.03)
         const h = Math.round(u * (.13 + rand()*.40) * (1-j*.07))
         const lean = (rand()-.3)*.36
+        if (breeze && j%3 === 1) breeze.push((time, ctx) => {
+          ctx.fillStyle = '#d6ffff'
+          ctx.globalAlpha = .14 + .13*Math.sin(time*.6 + j*2 + dir)
+          for(let i=0;i<h*.72;i++)
+            ctx.fillRect(Math.floor(x+dir*(h-i)*lean), Math.floor(lake-h+i*.95),1,2)
+          ctx.globalAlpha = 1
+        })
         for (let i = 0; i < h; i++) {
           const dx = Math.ceil(Math.min(i*.44, h*.106))
           const at = x + dir * (h-i)*lean
@@ -87,11 +95,20 @@ export function vista(g: CanvasRenderingContext2D, orbit: boolean, w: number, la
         for (let i = 0; i <= h; i++) box(x + dir * h*.19*(i/h)**2, lake-i, 1+h*.05, 1, palm)
         for (const side of [-1,1]) for (let branch = 0; branch < 4; branch++) {
           const len = h * [.24,.39,.33,.2][branch]
+          const tips: number[][] = []
           for (let i = 0; i < len; i++) {
             const t = i/len
             const y = lake - h + len * ((branch*.46-1.22)*t + .95*t*t)
-            box(x + dir*h*.19 + h*.025 + side*i, y, 2, 1+len*(1-t)*(.16 + rand()*.24), palm)
+            const px = x + dir*h*.19 + h*.025 + side*i
+            const dy = 1+len*(1-t)*(.16 + rand()*.24)
+            if (breeze && t>.54) tips.push([Math.floor(px),Math.floor(y),Math.ceil(dy),t])
+            else box(px, y, 2, dy, palm)
           }
+          if (breeze) breeze.push((time,ctx) => {
+            ctx.fillStyle = palm
+            const wind = Math.sin(time*.7 + branch*.34 + dir)
+            for(const [px, y, dy, t] of tips) ctx.fillRect(px, y+Math.round(wind*(t-.54)*len*.18),2,dy)
+          })
         }
       }
     }
